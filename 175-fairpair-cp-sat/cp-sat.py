@@ -1,3 +1,5 @@
+from statistics import mean, pstdev
+
 from ortools.sat.python import cp_model
 
 
@@ -21,12 +23,12 @@ class Progress(cp_model.CpSolverSolutionCallback):
         print(
             f"{self.count:4d} "
             f"{t:9.3f} s "
-            f"Cost: {cost:9.0f} "
-            f"Bound: {bound:9.0f}"
+            f"Cost: {cost:9.2f} "
+            f"Bound: {bound:9.2f}"
         )
 
 
-def fairpair(elo, R, timeout=60):
+def fairpair(elo, R, timeout=5):
     N = len(elo)
 
     assert N % 2 == 0
@@ -106,9 +108,9 @@ def fairpair(elo, R, timeout=60):
     # Break global colour symmetry
     model.add(w[0, 0] == 1)
 
-    # Minimize total Elo gap
+    # Give larger Elo gaps slightly more weight.
     model.minimize(sum(
-        abs(elo[i] - elo[j]) * v
+        abs(elo[i] - elo[j]) ** 1.01 * v
         for (i, j, r), v in x.items()
     ))
 
@@ -132,7 +134,6 @@ def fairpair(elo, R, timeout=60):
 
     print("Cost:", cost)
     print("Lower bound:", bound)
-    print("Average Elo gap:", cost / (N * R / 2))
     print("Optimality gap:",
           100 * (cost - bound) / max(cost, 1),
           "%")
@@ -146,6 +147,9 @@ def fairpair(elo, R, timeout=60):
         for r in range(R)
     ]
 
+    total_gap = sum(abs(elo[i] - elo[j]) for games in rounds for i, j in games)
+    print("Average Elo gap:", total_gap / (N * R / 2))
+
     return rounds
 
 
@@ -154,26 +158,39 @@ def print_pairing_matrix(elo, rounds):
     labels = {i: str(elo[i]) for i in players}
     round_by_pair = {}
     colours = [[] for _ in elo]
+    elo_gap_totals = [0] * len(elo)
+    game_gaps = []
     for number, games in enumerate(rounds, 1):
         for white, black in games:
             round_by_pair[white, black] = number
             round_by_pair[black, white] = number
             colours[white].append("W")
             colours[black].append("B")
+            gap = abs(elo[white] - elo[black])
+            game_gaps.append(gap)
+            elo_gap_totals[white] += gap
+            elo_gap_totals[black] += gap
 
     width = max(len(label) for label in labels.values())
+    column_width = max(2, len(str(len(rounds))))
     print("\nLottningsmatris (Elo)")
-    header = " ".join(f"{labels[i]:>{width}}" for i in players)
-    print(f"{'':<{width}} | {header} | B = svart, W = vit")
+    header = "".join(f"{index % 10:>{column_width}}" for index in range(1, len(players) + 1))
+    colour_width = len(rounds)
+    print(f"{'':<{width}} | {header}")
     for i in players:
         cells = ("-" if i == j else round_by_pair.get((i, j), "") for j in players)
-        row = " ".join(f"{cell:>{width}}" for cell in cells)
-        print(f"{labels[i]:<{width}} | {row} | {''.join(colours[i])}")
+        row = "".join(f"{cell:>{column_width}}" for cell in cells)
+        sequence = "".join(colours[i])
+        print(f"{labels[i]:<{width}} | {row} | {sequence:<{colour_width}} | {elo_gap_totals[i]}")
+
+    if game_gaps:
+        print(f"\nGenomsnittligt Elo-gap per match: {mean(game_gaps):.2f}")
+        print(f"Standardavvikelse för Elo-gap per match: {pstdev(game_gaps):.2f}")
 
 
-elo = list(range(1500, 2100, 50))
+elo = list(range(1500, 3100, 50))
 
-rounds = fairpair(elo, R=4, timeout=60)
+rounds = fairpair(elo, R=5)
 
 if rounds is not None:
     for r, games in enumerate(rounds, 1):
