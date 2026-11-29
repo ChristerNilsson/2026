@@ -151,24 +151,29 @@ def fairpair(elo, R, timeout=60):
 
 def print_pairing_matrix(elo, rounds):
     players = sorted(range(len(elo)), key=lambda i: (-elo[i], i))
-    labels = {i: f"{i + 1} ({elo[i]})" for i in players}
+    labels = {i: str(elo[i]) for i in players}
     round_by_pair = {}
+    colours = [[] for _ in elo]
     for number, games in enumerate(rounds, 1):
         for white, black in games:
             round_by_pair[white, black] = number
             round_by_pair[black, white] = number
+            colours[white].append("W")
+            colours[black].append("B")
 
     width = max(len(label) for label in labels.values())
-    print("\nLottningsmatris (spelarnummer och Elo)")
-    print(f"{'':<{width}} | " + " ".join(f"{labels[i]:>{width}}" for i in players))
+    print("\nLottningsmatris (Elo)")
+    header = " ".join(f"{labels[i]:>{width}}" for i in players)
+    print(f"{'':<{width}} | {header} | B = svart, W = vit")
     for i in players:
         cells = ("-" if i == j else round_by_pair.get((i, j), "") for j in players)
-        print(f"{labels[i]:<{width}} | " + " ".join(f"{cell:>{width}}" for cell in cells))
+        row = " ".join(f"{cell:>{width}}" for cell in cells)
+        print(f"{labels[i]:<{width}} | {row} | {''.join(colours[i])}")
 
 
 elo = list(range(1500, 2100, 50))
 
-rounds = fairpair(elo, R=5, timeout=60)
+rounds = fairpair(elo, R=4, timeout=60)
 
 if rounds is not None:
     for r, games in enumerate(rounds, 1):
