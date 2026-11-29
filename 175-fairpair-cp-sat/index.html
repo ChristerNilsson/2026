@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairpair · Lottningsmatris</title>
+<style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #271b13; background: #faf6f0; }
+    body { margin: 0; }
+    main { width: min(72rem, calc(100% - 2rem)); margin: 3rem auto; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.5rem; margin: 1.2rem 0; }
+    button { background: #573824; color: white; border: 0; border-radius: .45rem; padding: .65em 1em; font: inherit; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .search-time { display: flex; align-items: center; gap: .5rem; }
+    .search-time input { width: 5rem; font: inherit; padding: .4em; }
+    .matrix { overflow: auto; max-height: 72vh; border: 1px solid #d5b997; background: white; }
+    table { border-spacing: 0; font-variant-numeric: tabular-nums; }
+    .matrix table { font: .875rem ui-monospace, monospace; }
+    th, td { padding: .25rem .55rem; text-align: center; white-space: nowrap; }
+    .matrix td { padding-inline: 0; min-width: 2ch; }
+    .matrix td.side { padding-inline: .8rem; }
+    .matrix thead th { position: sticky; top: 0; z-index: 2; background: #573824; color: white; padding-inline: 0; }
+    .matrix tbody th { position: sticky; left: 0; background: #faf6f0; border-right: 1px solid #d5b997; }
+    .matrix thead th:first-child { left: 0; z-index: 3; }
+    .matrix td[data-square="light"] { background: #f0d9b5; }
+    .matrix td[data-square="dark"] { background: #b58863; }
+    .matrix td.match[data-square] { color: white; background: #573824; font-weight: bold; }
+    dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: 1.2rem 0; }
+    dt { font-size: .875rem; }
+    dd { margin: 0; font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    details { margin-block: 1rem; }
+    summary { cursor: pointer; font-weight: 650; }
+    .rounds { display: flex; gap: 1rem; flex-wrap: wrap; }
+</style>
+<main>
+    <h1>Lottningsmatris</h1>
+    <form class="controls" id="controls">
+        <button type="submit" id="solve">Lotta</button>
+        <label class="search-time">Söktid (sekunder)
+            <input type="number" id="timeout" value="5" min="0" step="any" required>
+        </label>
+        <span>32 spelare · 5 ronder</span>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="result" hidden>
+        <div class="matrix" tabindex="0" role="region" aria-label="Lottningsmatris">
+            <table id="matrix" aria-label="Rondnummer för spelarmöten"></table>
+        </div>
+        <dl id="statistics"></dl>
+        <details>
+            <summary>Rondlista</summary>
+            <div class="rounds" id="rounds"></div>
+        </details>
+    </section>
+</main>
+<script type="module">
+    const elo = Array.from({ length: 32 }, (_, i) => 1500 + i * 50);
+    const roundCount = 5;
+    const controls = document.querySelector("#controls");
+    const timeoutInput = document.querySelector("#timeout");
+    const button = document.querySelector("#solve");
+    const status = document.querySelector("#status");
+    const result = document.querySelector("#result");
+    const matrix = document.querySelector("#matrix");
+    const stats = document.querySelector("#statistics");
+    const roundList = document.querySelector("#rounds");
+    const format = new Intl.NumberFormat("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function gapStats(gaps) {
+        const mean = gaps.reduce((total, gap) => total + gap, 0) / gaps.length;
+        const deviation = Math.sqrt(gaps.reduce((total, gap) => total + (gap - mean) ** 2, 0) / gaps.length);
+        return { mean, deviation };
+    }
+
+    function render({ rounds, cost, bound, blossomGaps }) {
+        const players = elo.map((_, i) => i).sort((a, b) => elo[b] - elo[a] || a - b);
+        const matches = elo.map(() => new Map());
+        const colours = elo.map(() => []);
+        const totals = elo.map(() => 0);
+        const gaps = [];
+        for (const [round, games] of rounds.entries()) {
+            for (const [white, black] of games) {
+                const gap = Math.abs(elo[white] - elo[black]);
+                gaps.push(gap);
+                matches[white].set(black, round + 1);
+                matches[black].set(white, round + 1);
+                colours[white].push("W");
+                colours[black].push("B");
+                totals[white] += gap;
+                totals[black] += gap;
+            }
+        }
+        const headings = players.map((player, i) =>
+            `<th scope="col" title="Elo ${elo[player]}">${(i + 1) % 10}</th>`).join("");
+        const rows = players.map((player, row) => {
+            const cells = players.map((opponent, col) => {
+                const round = matches[player].get(opponent);
+                const square = (row + col) % 2 === 0 ? "light" : "dark";
+                return `<td data-square="${square}"${round ? ' class="match"' : ""}>${player === opponent ? "–" : round ?? ""}</td>`;
+            }).join("");
+            return `<tr><th scope="row">${elo[player]}</th>${cells}<td class="side">${colours[player].join("")}</td><td class="side">${totals[player]}</td></tr>`;
+        }).join("");
+        matrix.innerHTML = `<thead><tr><th scope="col">Elo</th>${headings}<th scope="col" aria-label="Färgsekvens"></th><th scope="col" aria-label="Summa Elo-gap"></th></tr></thead><tbody>${rows}</tbody>`;
+
+        const { mean, deviation } = gapStats(gaps);
+        const summaries = [
+            ["Genomsnittligt Elo-gap", mean],
+            ["Standardavvikelse", deviation],
+            ["Viktad kostnad", cost],
+            ["Nedre gräns", bound],
+        ];
+        if (blossomGaps.length) {
+            const blossom = gapStats(blossomGaps);
+            summaries.push(["Blossom · Genomsnittligt Elo-gap", blossom.mean],
+                ["Blossom · Standardavvikelse", blossom.deviation]);
+        }
+        stats.innerHTML = summaries.map(([label, value]) => `<div><dt>${label}</dt><dd>${value === null ? "–" : format.format(value)}</dd></div>`).join("");
+        roundList.innerHTML = rounds.map((games, i) => `<table><caption>Rond ${i + 1}</caption><thead>
+            <tr><th scope="col">Vit</th><th scope="col">Svart</th><th scope="col">Elo-gap</th></tr></thead>
+            <tbody>${games.map(([w, b]) => `<tr><td>${elo[w]}</td><td>${elo[b]}</td><td>${Math.abs(elo[w] - elo[b])}</td></tr>`).join("")}</tbody></table>`).join("");
+        result.hidden = false;
+    }
+
+    timeoutInput.addEventListener("input", () => {
+        timeoutInput.setCustomValidity(timeoutInput.valueAsNumber === 0 ? "Ange en söktid större än noll." : "");
+    });
+
+    controls.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const timeout = timeoutInput.valueAsNumber;
+        button.disabled = true;
+        result.hidden = true;
+        status.textContent = "Laddar CP-SAT och söker lottning …";
+        let worker;
+        try {
+            worker = new Worker("./solver-worker.mjs", { type: "module" });
+            const answer = await new Promise((resolve, reject) => {
+                worker.onmessage = ({ data }) => data.error ? reject(new Error(data.error)) : resolve(data);
+                worker.onerror = event => reject(new Error(event.message || "Kunde inte starta WASM-lösaren."));
+                worker.postMessage({ elo, roundCount, timeout });
+            });
+            if (answer.hasSolution) {
+                render(answer);
+                const outcome = answer.status === "OPTIMAL" ? "Optimal lottning" : "Giltig lottning";
+                status.textContent = `${outcome} · ${format.format(answer.seconds)} s`;
+            } else {
+                status.textContent = answer.status === "UNKNOWN"
+                    ? "Ingen lottning hittades inom tidsgränsen." : `Lösarstatus ${answer.status}`;
+            }
+        } catch (error) {
+            status.textContent = `Lottningen kunde inte köras. ${error.message}`;
+        } finally {
+            worker?.terminate();
+            button.disabled = false;
+        }
+    });
+</script>
+</html>

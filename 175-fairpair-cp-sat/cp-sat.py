@@ -1,4 +1,7 @@
+from fractions import Fraction
+from math import gcd, lcm, sqrt
 from statistics import mean, pstdev
+from time import perf_counter
 
 from ortools.sat.python import cp_model
 
@@ -28,7 +31,28 @@ class Progress(cp_model.CpSolverSolutionCallback):
         )
 
 
-def fairpair(elo, R, timeout=5):
+class DeviationProgress(cp_model.CpSolverSolutionCallback):
+
+    def __init__(self, squared_gaps, best, total_gap, count, gap_unit):
+        super().__init__()
+        self.squared_gaps = squared_gaps
+        self.best = best
+        self.total_gap = total_gap
+        self.count = count
+        self.gap_unit = gap_unit
+
+    def on_solution_callback(self):
+        squared_sum = self.value(self.squared_gaps)
+        if squared_sum >= self.best:
+            return
+
+        self.best = squared_sum
+        variance_numerator = self.count * squared_sum - self.total_gap ** 2
+        deviation = sqrt(variance_numerator) * self.gap_unit / self.count
+        print(f"{self.wall_time:9.3f} s  Standard deviation improved: {deviation:.6g}", flush=True)
+
+
+def fairpair(elo, R, timeout=60):
     N = len(elo)
 
     assert N % 2 == 0
@@ -108,47 +132,63 @@ def fairpair(elo, R, timeout=5):
     # Break global colour symmetry
     model.add(w[0, 0] == 1)
 
-    # Give larger Elo gaps slightly more weight.
-    model.minimize(sum(
-        abs(elo[i] - elo[j]) ** 1.01 * v
-        for (i, j, r), v in x.items()
-    ))
+    # Express Elo gaps as integers without changing their variance ordering.
+    ratings = [Fraction(str(rating)) for rating in elo]
+    denominator = lcm(*(rating.denominator for rating in ratings))
+    scaled = [int((rating - ratings[0]) * denominator) for rating in ratings]
+    divisor = gcd(*scaled) or 1
+    gaps = {(i, j): abs(scaled[i] - scaled[j]) // divisor
+            for i, j, r in x if r == 0}
+    total_gap = sum(gaps[i, j] * v for (i, j, r), v in x.items())
+    model.minimize(total_gap)
 
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = timeout
     solver.parameters.num_search_workers = 4
-
+    solver.parameters.max_time_in_seconds = timeout
+    started = perf_counter()
     progress = Progress()
     status = solver.solve(model, progress)
 
-    print("\nStatus:", solver.status_name(status))
+    print("\nElo gap status:", solver.status_name(status))
     print("First solution:", progress.first_time)
-    print("Total time:", solver.wall_time)
-
-    if status not in (cp_model.FEASIBLE,
-                      cp_model.OPTIMAL):
+    if status not in (cp_model.FEASIBLE, cp_model.OPTIMAL):
+        print("Total time:", perf_counter() - started)
         return None
 
-    cost = solver.objective_value
-    bound = solver.best_objective_bound
+    selected = [key for key, variable in x.items() if solver.value(variable)]
+    initial_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
+    print(f"Average Elo gap: {mean(initial_gaps):.2f}", flush=True)
+    print(f"Standard deviation: {pstdev(initial_gaps):.2f}", flush=True)
 
-    print("Cost:", cost)
-    print("Lower bound:", bound)
-    print("Optimality gap:",
-          100 * (cost - bound) / max(cost, 1),
-          "%")
+    if status == cp_model.OPTIMAL:
+        optimal_gap = solver.value(total_gap)
+        model.add(total_gap == optimal_gap)
+        # At a fixed total gap, minimizing squared gaps also minimizes variance.
+        squared_gaps = sum(gaps[i, j] ** 2 * v for (i, j, r), v in x.items())
+        model.minimize(squared_gaps)
+        initial_squared_sum = solver.value(squared_gaps)
+        for variable in (*x.values(), *w.values()):
+            model.add_hint(variable, solver.value(variable))
 
-    rounds = [
-        [
-            (i, j)
-            for i, j, k in x
-            if k == r and solver.value(x[i, j, k])
-        ]
-        for r in range(R)
-    ]
+        remaining = timeout - (perf_counter() - started)
+        if remaining > 0:
+            solver.parameters.max_time_in_seconds = remaining
+            deviation_progress = DeviationProgress(
+                squared_gaps, initial_squared_sum, optimal_gap, len(selected), divisor / denominator
+            )
+            deviation_status = solver.solve(model, deviation_progress)
+            print("Standard deviation status:", solver.status_name(deviation_status))
+            if deviation_status in (cp_model.FEASIBLE, cp_model.OPTIMAL):
+                if solver.value(squared_gaps) < initial_squared_sum:
+                    selected = [key for key, variable in x.items() if solver.value(variable)]
 
-    total_gap = sum(abs(elo[i] - elo[j]) for games in rounds for i, j in games)
-    print("Average Elo gap:", total_gap / (N * R / 2))
+    print("Total time:", perf_counter() - started)
+    rounds = [[] for _ in range(R)]
+    for i, j, r in selected:
+        rounds[r].append((i, j))
+    match_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
+    print("Average Elo gap:", mean(match_gaps))
+    print("Standard deviation:", pstdev(match_gaps))
 
     return rounds
 
