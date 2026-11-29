@@ -6,6 +6,7 @@ const form = el('settings');
 const board = el('board');
 const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p: 'bonde' };
 const resignationThreshold = 666;
+const maxEngineMoveTime = 2000;
 const limits = {
   nodes: { label: 'Antal noder', min: 100, max: 10000000, value: 1000000, step: 1 },
   movetime: { label: 'Antal sekunder', min: 0.1, max: 30, value: 1, step: 0.1 },
@@ -17,6 +18,7 @@ let audio;
 const other = color => color === 'w' ? 'b' : 'w';
 const side = color => color === 'w' ? 'Vit' : 'Svart';
 const status = text => { el('status').textContent = text; };
+const lossColor = value => value < 30 ? 'good' : value < 100 ? 'medium' : 'bad';
 
 function playPieceSound() {
   if (audio?.state !== 'running') return;
@@ -104,10 +106,41 @@ function renderExport() {
   link.href = 'https://lichess.org/analysis/standard/' + game.chess.fen().replaceAll(' ', '_') + '?color=' + (game.player === 'w' ? 'white' : 'black');
 }
 
+function renderMoveHistory() {
+  const body = el('move-history');
+  const previousCount = body.rows.length;
+  const rows = new Map();
+  const moves = game.chess.history({ verbose: true });
+  body.replaceChildren();
+  moves.forEach((move, ply) => {
+    const number = move.before.split(' ')[5];
+    if (!rows.has(number)) {
+      const row = body.insertRow();
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = number;
+      row.append(heading);
+      row.insertCell();
+      row.insertCell();
+      rows.set(number, row);
+    }
+    const cell = rows.get(number).cells[move.color === 'w' ? 1 : 2];
+    cell.textContent = move.san;
+    const value = game.moveLoss?.get(ply);
+    if (value !== undefined) {
+      cell.className = lossColor(value);
+      cell.title = value + ' CPL';
+      cell.setAttribute('aria-label', move.san + ', ' + cell.title);
+    }
+  });
+  if (body.rows.length > previousCount) body.parentElement.parentElement.scrollTop = body.scrollHeight;
+}
+
 function render() {
   renderBoard();
   renderClocks();
   renderExport();
+  renderMoveHistory();
 }
 
 function finish(result, message) {
@@ -191,9 +224,8 @@ async function turn(playedScore) {
   status('Stockfish tänker …');
   renderClocks();
   try {
-    const clockLimit = 'wtime ' + Math.floor(remaining('w')) + ' btime ' + Math.floor(remaining('b')) +
-      ' winc ' + game.increment + ' binc ' + game.increment;
-    const reply = await game.engine.search(position(game.chess.history({ verbose: true })), clockLimit, { elo: game.elo });
+    const moveTime = Math.max(1, Math.min(maxEngineMoveTime, Math.floor(remaining(color) / 10)));
+    const reply = await game.engine.search(position(game.chess.history({ verbose: true })), 'movetime ' + moveTime, { elo: game.elo });
     if (current !== game || game.phase !== 'engine' || checkTimeout()) return;
     game.chess.move({
       from: reply.move.slice(0, 2),
@@ -256,7 +288,11 @@ async function evaluateMove() {
     game.playedScore = played.score;
     const value = loss(best.score, played.score);
     output.textContent = value === null ? '' : value + ' CPL';
-    if (value !== null) output.className = value < 30 ? 'good' : value < 100 ? 'medium' : 'bad';
+    if (value !== null) {
+      output.className = lossColor(value);
+      game.moveLoss.set(history.length, value);
+      renderMoveHistory();
+    }
   } catch (error) {
     if (current !== game) return;
     output.textContent = error.message;
@@ -272,6 +308,7 @@ async function evaluateMove() {
 el('undo').addEventListener('click', () => {
   if (game.phase !== 'review' || !game.undos) return;
   const move = game.chess.undo();
+  game.moveLoss.delete(game.chess.history().length);
   game.clocks[move.color] -= game.increment;
   game.undos--;
   el('review').hidden = true;
@@ -323,6 +360,7 @@ form.addEventListener('submit', async event => {
     chess,
     startFen: chess.fen(),
     player: values.get('color'),
+    moveLoss: new Map(),
     elo: Number(values.get('elo')),
     undos: Number(values.get('undos')),
     clocks: { w: time, b: time },

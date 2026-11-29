@@ -30,12 +30,13 @@ ligger i projektet, så själva partiet kan spelas utan internet.
 Välj inställningar och klicka på **Starta parti**. Inställningarna fälls ihop
 och kan öppnas igen. Klicka på en pjäs och sedan på målrutan. Efter varje
 eget drag pausar klockorna och CPL visas bredvid draget under brädet.
+Draglistan visar båda sidornas drag och färgmarkerar dina CPL-bedömda drag.
 Välj **Ok** eller **Undo**. När Stockfish har dragit fortsätter
 partiet direkt. En ångring förbrukar ett försök och tar bort
 dragets tidsinkrement. Speltiden som redan använts räknas fortfarande.
 
-Ditt Lichess-Elo styr motståndarens spelstyrka. Stockfish fördelar sin
-betänketid utifrån partiets klockor och inkrement. Domaren
+Ditt Lichess-Elo styr motståndarens spelstyrka. Stockfish söker i högst två
+sekunder per drag och använder en kortare söktid när klockan går ner. Domaren
 jämför bästa draget med det spelade draget från samma position vid vald
 sökgräns. Grönt står för 0–29 CPL, gult för 30–99 CPL och rött för 100 CPL
 eller mer. Vid forcerad matt lämnas CPL-fältet tomt. Stockfish ger upp om

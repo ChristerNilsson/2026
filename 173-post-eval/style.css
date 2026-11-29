@@ -2,10 +2,19 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0}
-main{width:min(630px,100% - 32px);margin:28px auto 40px}
+main{width:min(948px,100% - 32px);margin:28px auto 40px}
 h1{font-size:clamp(1.7rem,4vw,2.7rem);letter-spacing:-.045em;margin:0 0 22px}
 h2{font-size:1.15rem;margin:0 0 12px}
-.game-panel,.player{background:var(--panel);border:1px solid #39453c;border-radius:10px;padding:14px}
+.game-layout{display:grid;grid-template-columns:minmax(0,630px) minmax(0,300px);gap:18px;align-items:start}
+.game-panel,.player,.move-list{background:var(--panel);border:1px solid #39453c;border-radius:10px;padding:14px}
+.move-list-scroll{max-height:min(65vh,580px);overflow:auto}
+.move-list table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-variant-numeric:tabular-nums}
+.move-list th,.move-list td{text-align:left;padding:6px 8px;border-bottom:1px solid #39453c}
+.move-list thead th{position:sticky;top:0;background:var(--panel)}
+.move-list th:first-child{width:3.25rem;color:var(--muted)}
+.move-list tbody th{font-weight:400}
+.move-list td[class]{font-weight:700;background:color-mix(in srgb,currentColor 11%,transparent)}
+@media(max-width:690px){main{width:min(630px,100% - 32px)}.game-layout{grid-template-columns:minmax(0,1fr)}}
 .game-panel{display:grid;gap:12px;margin-top:8px}
 .game-panel > section:last-child{border-top:1px solid #39453c;padding-top:12px}
 #status{margin:0}

@@ -10,6 +10,7 @@
 <body>
 <main>
   <header><h1>Schack med draganalys</h1></header>
+  <div class="game-layout">
   <section class="play" aria-label="Parti">
       <div class="player"><strong id="top-name">Stockfish</strong><output id="top-clock">15:00</output></div>
       <div id="board" class="board" aria-label="Schackbräde"></div>
@@ -59,6 +60,16 @@
       </section>
     </div>
   </section>
+  <section class="move-list" aria-labelledby="move-list-title">
+    <h2 id="move-list-title">Draglista</h2>
+    <div class="move-list-scroll" tabindex="0">
+      <table aria-labelledby="move-list-title">
+        <thead><tr><th scope="col">Nr</th><th scope="col">Vit</th><th scope="col">Svart</th></tr></thead>
+        <tbody id="move-history"></tbody>
+      </table>
+    </div>
+  </section>
+  </div>
 </main>
 </body>
 </html>

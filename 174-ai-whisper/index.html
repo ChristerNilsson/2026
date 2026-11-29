@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schack mot Stockfish</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Schack mot Stockfish</h1>
+      <p id="instructions">Bläddra med <kbd>↑</kbd> <kbd>↓</kbd>. <kbd>→</kbd> går till dragen eller spelar det valda draget. <kbd>←</kbd> går tillbaka. Du kan också dra en pjäs på brädet.</p>
+    </header>
+    <form id="fen-form" class="position">
+      <label for="fen">FEN-ställning</label>
+      <input id="fen" type="text" placeholder="Tomt fält för vanlig startställning" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="fen-help fen-error">
+      <p id="fen-help" class="legend">Tryck Enter för att starta ett nytt parti från ställningen.</p>
+      <p id="fen-error" role="alert" hidden></p>
+    </form>
+    <div class="layout">
+      <section class="board-panel" aria-label="Schackställning">
+        <div class="board-frame">
+          <div id="board" role="img" aria-label="Schackbräde"></div>
+          <svg class="move-preview" viewBox="0 0 8 8" aria-hidden="true">
+            <defs>
+              <marker id="preview-head" viewBox="0 0 3 3" markerWidth=".42" markerHeight=".42" refX="1" refY="1.5" orient="auto" markerUnits="userSpaceOnUse">
+                <path d="M 0 0 L 3 1.5 L 0 3 Z" fill="currentColor"/>
+              </marker>
+            </defs>
+            <line id="preview-arrow" hidden stroke="currentColor" stroke-width=".16" stroke-linecap="round" marker-end="url(#preview-head)"/>
+          </svg>
+        </div>
+        <p id="status" role="status">Startar Stockfish…</p>
+      </section>
+      <section class="controls" aria-label="Drag och värdering">
+        <div class="move-columns">
+          <div>
+            <label for="pieces">Pjästyp</label>
+            <select id="pieces" size="16" aria-describedby="instructions" disabled></select>
+          </div>
+          <div>
+            <label for="moves">Drag <span id="count"></span></label>
+            <select id="moves" size="16" aria-describedby="instructions" disabled></select>
+          </div>
+        </div>
+        <div class="strength">
+          <label for="strength">Stockfishs styrka</label>
+          <select id="strength"></select>
+        </div>
+        <section class="history" aria-labelledby="history-title">
+          <h2 id="history-title">Ditt senaste drag</h2>
+          <p class="legend">Poäng som förlorades jämfört med motorns bästa drag.</p>
+          <ol id="history" aria-live="polite" aria-relevant="additions"></ol>
+        </section>
+      </section>
+    </div>
+  </main>
+  <dialog id="promotion" aria-labelledby="promotion-title">
+    <form method="dialog">
+      <h2 id="promotion-title">Välj pjäs vid promotion</h2>
+      <div class="promotion-options">
+        <button value="q" autofocus>Dam</button>
+        <button value="r">Torn</button>
+        <button value="b">Löpare</button>
+        <button value="n">Springare</button>
+        <button value="cancel">Avbryt</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
