@@ -149,6 +149,23 @@ def fairpair(elo, R, timeout=60):
     return rounds
 
 
+def print_pairing_matrix(elo, rounds):
+    players = sorted(range(len(elo)), key=lambda i: (-elo[i], i))
+    labels = {i: f"{i + 1} ({elo[i]})" for i in players}
+    round_by_pair = {}
+    for number, games in enumerate(rounds, 1):
+        for white, black in games:
+            round_by_pair[white, black] = number
+            round_by_pair[black, white] = number
+
+    width = max(len(label) for label in labels.values())
+    print("\nLottningsmatris (spelarnummer och Elo)")
+    print(f"{'':<{width}} | " + " ".join(f"{labels[i]:>{width}}" for i in players))
+    for i in players:
+        cells = ("-" if i == j else round_by_pair.get((i, j), "") for j in players)
+        print(f"{labels[i]:<{width}} | " + " ".join(f"{cell:>{width}}" for cell in cells))
+
+
 elo = list(range(1500, 2100, 50))
 
 rounds = fairpair(elo, R=5, timeout=60)
@@ -163,3 +180,5 @@ if rounds is not None:
                 elo[i], elo[j],
                 abs(elo[i] - elo[j])
             )
+
+    print_pairing_matrix(elo, rounds)
