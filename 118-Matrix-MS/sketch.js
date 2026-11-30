@@ -104,11 +104,11 @@
         matrix[col][row] = roundSymbol(entry.round);
 
         var opponent = sorted[col];
-        if (row === col || !player.rating || !opponent.rating) return;
+        if (row === col) return;
         var pairing = [entry.round, Math.min(row, col), Math.max(row, col)].join(":");
         if (countedPairings.has(pairing)) return;
         countedPairings.add(pairing);
-        totalEloGap += Math.abs(player.rating - opponent.rating);
+        totalEloGap += Math.abs((player.rating || 1400) - (opponent.rating || 1400));
       });
     });
 
