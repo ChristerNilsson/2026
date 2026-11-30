@@ -1,5 +1,10 @@
+import argparse
+import json
 from fractions import Fraction
+from io import StringIO
 from math import gcd, lcm, sqrt
+from pathlib import Path
+from random import randint
 from statistics import mean, pstdev
 from time import perf_counter
 
@@ -193,7 +198,7 @@ def fairpair(elo, R, timeout=60):
     return rounds
 
 
-def print_pairing_matrix(elo, rounds):
+def print_pairing_matrix(elo, rounds, file=None):
     players = sorted(range(len(elo)), key=lambda i: (-elo[i], i))
     labels = {i: str(elo[i]) for i in players}
     round_by_pair = {}
@@ -212,27 +217,65 @@ def print_pairing_matrix(elo, rounds):
             elo_gap_totals[black] += gap
 
     width = max(len(label) for label in labels.values())
-    column_width = max(2, len(str(len(rounds))))
-    print("\nLottningsmatris (Elo)")
-    header = "".join(f"{index % 10:>{column_width}}" for index in range(1, len(players) + 1))
+    column_width = max(len(str(len(players))), len(str(len(rounds)))) + 1
+    print("\nLottningsmatris (Elo)", file=file)
+    header = "".join(f"{player + 1:>{column_width}}" for player in players)
     colour_width = len(rounds)
-    print(f"{'':<{width}} | {header}")
+    print(f"{'':<{width}} | {header} | Färg  | Totalt Elo-gap", file=file)
     for i in players:
         cells = ("-" if i == j else round_by_pair.get((i, j), "") for j in players)
         row = "".join(f"{cell:>{column_width}}" for cell in cells)
         sequence = "".join(colours[i])
-        print(f"{labels[i]:<{width}} | {row} | {sequence:<{colour_width}} | {elo_gap_totals[i]}")
+        print(f"{labels[i]:<{width}} | {row} | {sequence:<{colour_width}} | {elo_gap_totals[i]}", file=file)
 
     if game_gaps:
-        print(f"\nGenomsnittligt Elo-gap per match: {mean(game_gaps):.2f}")
-        print(f"Standardavvikelse för Elo-gap per match: {pstdev(game_gaps):.2f}")
+        print(f"\nGenomsnittligt Elo-gap per match: {mean(game_gaps):.2f}", file=file)
+        print(f"Standardavvikelse för Elo-gap per match: {pstdev(game_gaps):.2f}", file=file)
 
 
-elo = list(range(1500, 1500 + 30 * 50, 50))
+def export_tournaments():
+    tournaments = []
+    matrices = StringIO()
+    for player_count in range(6, 33, 2):
+        elo = [randint(1600, 2000) for _ in range(player_count)]
+        print(f"\n{player_count} spelare, 5 ronder", flush=True)
+        rounds = fairpair(elo, R=5, timeout=60)
+        if rounds is None:
+            raise SystemExit(f"Ingen lottning hittades för {player_count} spelare.")
 
-rounds = fairpair(elo, R=5)
+        if tournaments:
+            print(file=matrices)
+        print(f"{player_count} spelare, 5 ronder", file=matrices)
+        print_pairing_matrix(elo, rounds, file=matrices)
+        tournaments.append({
+            "player_count": player_count,
+            "time_limit_seconds": 60,
+            "players": [{"id": i, "elo": rating} for i, rating in enumerate(elo, 1)],
+            "rounds": [
+                {
+                    "round": number,
+                    "games": [{"white": white + 1, "black": black + 1} for white, black in games],
+                }
+                for number, games in enumerate(rounds, 1)
+            ],
+        })
 
-if rounds is not None:
+    Path("lottningsmatriser.txt").write_text(matrices.getvalue(), encoding="utf-8")
+    Path("lottningar.json").write_text(json.dumps(tournaments, indent=2) + "\n", encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--export", action="store_true", help="Exportera fem ronder för 6–32 spelare (jämna antal).")
+    if parser.parse_args().export:
+        export_tournaments()
+        return
+
+    elo = list(range(1500, 1500 + 30 * 50, 50))
+    rounds = fairpair(elo, R=5)
+    if rounds is None:
+        return
+
     for r, games in enumerate(rounds, 1):
         print(f"\nRound {r}")
 
@@ -244,3 +287,7 @@ if rounds is not None:
             )
 
     print_pairing_matrix(elo, rounds)
+
+
+if __name__ == "__main__":
+    main()

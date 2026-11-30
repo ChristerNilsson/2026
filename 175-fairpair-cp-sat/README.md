@@ -20,3 +20,5 @@ Pythonversionen minimerar först det genomsnittliga Elo-gapet. När det lägsta 
 Viktad Blossom bygger en startlottning, en rond i taget, med unika motståndare. CP-SAT försöker först sätta färger på parningarna och använder sedan resultatet som söktips för den fullständiga modellen. Om färgsättningen misslyckas används bara parningarna som söktips. Stegen delar på den angivna söktiden.
 
 För lokal körning, starta `python -m http.server` i projektmappen och öppna [index.html](http://localhost:8000/index.html).
+
+Kör `python cp-sat.py --export` för att skapa [lottningsmatriser.txt](lottningsmatriser.txt) och [lottningar.json](lottningar.json) för fem ronder med varje jämnt spelarantal från 6 till 32. Varje turnering får högst 60 sekunders söktid. Spelarnas Elo slumpas oberoende som heltal från 1600 till 2000 vid varje export.

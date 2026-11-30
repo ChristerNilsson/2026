@@ -1,0 +1,4188 @@
+[
+  {
+    "player_count": 6,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1976
+      },
+      {
+        "id": 2,
+        "elo": 1976
+      },
+      {
+        "id": 3,
+        "elo": 1992
+      },
+      {
+        "id": 4,
+        "elo": 1935
+      },
+      {
+        "id": 5,
+        "elo": 1657
+      },
+      {
+        "id": 6,
+        "elo": 1839
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 5
+          },
+          {
+            "white": 2,
+            "black": 3
+          },
+          {
+            "white": 6,
+            "black": 4
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 3,
+            "black": 1
+          },
+          {
+            "white": 4,
+            "black": 2
+          },
+          {
+            "white": 5,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 1,
+            "black": 4
+          },
+          {
+            "white": 5,
+            "black": 3
+          },
+          {
+            "white": 6,
+            "black": 2
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 2,
+            "black": 1
+          },
+          {
+            "white": 3,
+            "black": 6
+          },
+          {
+            "white": 4,
+            "black": 5
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 1,
+            "black": 6
+          },
+          {
+            "white": 2,
+            "black": 5
+          },
+          {
+            "white": 3,
+            "black": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 8,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1900
+      },
+      {
+        "id": 2,
+        "elo": 1633
+      },
+      {
+        "id": 3,
+        "elo": 1757
+      },
+      {
+        "id": 4,
+        "elo": 1974
+      },
+      {
+        "id": 5,
+        "elo": 1788
+      },
+      {
+        "id": 6,
+        "elo": 1840
+      },
+      {
+        "id": 7,
+        "elo": 1945
+      },
+      {
+        "id": 8,
+        "elo": 1744
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 6
+          },
+          {
+            "white": 3,
+            "black": 7
+          },
+          {
+            "white": 4,
+            "black": 5
+          },
+          {
+            "white": 8,
+            "black": 2
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 2,
+            "black": 1
+          },
+          {
+            "white": 3,
+            "black": 8
+          },
+          {
+            "white": 6,
+            "black": 4
+          },
+          {
+            "white": 7,
+            "black": 5
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 4,
+            "black": 7
+          },
+          {
+            "white": 5,
+            "black": 3
+          },
+          {
+            "white": 6,
+            "black": 2
+          },
+          {
+            "white": 8,
+            "black": 1
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 1,
+            "black": 7
+          },
+          {
+            "white": 2,
+            "black": 5
+          },
+          {
+            "white": 4,
+            "black": 3
+          },
+          {
+            "white": 8,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 1,
+            "black": 4
+          },
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 5,
+            "black": 8
+          },
+          {
+            "white": 7,
+            "black": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 10,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1651
+      },
+      {
+        "id": 2,
+        "elo": 1833
+      },
+      {
+        "id": 3,
+        "elo": 1660
+      },
+      {
+        "id": 4,
+        "elo": 1649
+      },
+      {
+        "id": 5,
+        "elo": 1779
+      },
+      {
+        "id": 6,
+        "elo": 1966
+      },
+      {
+        "id": 7,
+        "elo": 1829
+      },
+      {
+        "id": 8,
+        "elo": 1784
+      },
+      {
+        "id": 9,
+        "elo": 1899
+      },
+      {
+        "id": 10,
+        "elo": 1986
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 8
+          },
+          {
+            "white": 2,
+            "black": 9
+          },
+          {
+            "white": 3,
+            "black": 4
+          },
+          {
+            "white": 7,
+            "black": 5
+          },
+          {
+            "white": 10,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 4,
+            "black": 1
+          },
+          {
+            "white": 5,
+            "black": 8
+          },
+          {
+            "white": 6,
+            "black": 7
+          },
+          {
+            "white": 9,
+            "black": 10
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 2,
+            "black": 6
+          },
+          {
+            "white": 5,
+            "black": 3
+          },
+          {
+            "white": 7,
+            "black": 10
+          },
+          {
+            "white": 8,
+            "black": 4
+          },
+          {
+            "white": 9,
+            "black": 1
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 1,
+            "black": 5
+          },
+          {
+            "white": 2,
+            "black": 7
+          },
+          {
+            "white": 6,
+            "black": 9
+          },
+          {
+            "white": 8,
+            "black": 3
+          },
+          {
+            "white": 10,
+            "black": 4
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 3,
+            "black": 1
+          },
+          {
+            "white": 4,
+            "black": 5
+          },
+          {
+            "white": 6,
+            "black": 8
+          },
+          {
+            "white": 7,
+            "black": 9
+          },
+          {
+            "white": 10,
+            "black": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 12,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1902
+      },
+      {
+        "id": 2,
+        "elo": 1750
+      },
+      {
+        "id": 3,
+        "elo": 1682
+      },
+      {
+        "id": 4,
+        "elo": 1999
+      },
+      {
+        "id": 5,
+        "elo": 1997
+      },
+      {
+        "id": 6,
+        "elo": 1687
+      },
+      {
+        "id": 7,
+        "elo": 1865
+      },
+      {
+        "id": 8,
+        "elo": 1610
+      },
+      {
+        "id": 9,
+        "elo": 1807
+      },
+      {
+        "id": 10,
+        "elo": 1608
+      },
+      {
+        "id": 11,
+        "elo": 1708
+      },
+      {
+        "id": 12,
+        "elo": 1896
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 7
+          },
+          {
+            "white": 2,
+            "black": 11
+          },
+          {
+            "white": 3,
+            "black": 10
+          },
+          {
+            "white": 5,
+            "black": 9
+          },
+          {
+            "white": 8,
+            "black": 6
+          },
+          {
+            "white": 12,
+            "black": 4
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 5,
+            "black": 1
+          },
+          {
+            "white": 6,
+            "black": 10
+          },
+          {
+            "white": 7,
+            "black": 4
+          },
+          {
+            "white": 9,
+            "black": 12
+          },
+          {
+            "white": 11,
+            "black": 8
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 1,
+            "black": 9
+          },
+          {
+            "white": 2,
+            "black": 6
+          },
+          {
+            "white": 4,
+            "black": 5
+          },
+          {
+            "white": 7,
+            "black": 12
+          },
+          {
+            "white": 10,
+            "black": 8
+          },
+          {
+            "white": 11,
+            "black": 3
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 3,
+            "black": 6
+          },
+          {
+            "white": 5,
+            "black": 7
+          },
+          {
+            "white": 8,
+            "black": 2
+          },
+          {
+            "white": 9,
+            "black": 4
+          },
+          {
+            "white": 10,
+            "black": 11
+          },
+          {
+            "white": 12,
+            "black": 1
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 2,
+            "black": 10
+          },
+          {
+            "white": 4,
+            "black": 1
+          },
+          {
+            "white": 6,
+            "black": 11
+          },
+          {
+            "white": 7,
+            "black": 9
+          },
+          {
+            "white": 8,
+            "black": 3
+          },
+          {
+            "white": 12,
+            "black": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 14,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1727
+      },
+      {
+        "id": 2,
+        "elo": 1855
+      },
+      {
+        "id": 3,
+        "elo": 1945
+      },
+      {
+        "id": 4,
+        "elo": 1872
+      },
+      {
+        "id": 5,
+        "elo": 1718
+      },
+      {
+        "id": 6,
+        "elo": 1867
+      },
+      {
+        "id": 7,
+        "elo": 1906
+      },
+      {
+        "id": 8,
+        "elo": 1980
+      },
+      {
+        "id": 9,
+        "elo": 1699
+      },
+      {
+        "id": 10,
+        "elo": 1782
+      },
+      {
+        "id": 11,
+        "elo": 1687
+      },
+      {
+        "id": 12,
+        "elo": 1840
+      },
+      {
+        "id": 13,
+        "elo": 1877
+      },
+      {
+        "id": 14,
+        "elo": 1971
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 12
+          },
+          {
+            "white": 5,
+            "black": 11
+          },
+          {
+            "white": 6,
+            "black": 3
+          },
+          {
+            "white": 8,
+            "black": 7
+          },
+          {
+            "white": 10,
+            "black": 9
+          },
+          {
+            "white": 13,
+            "black": 2
+          },
+          {
+            "white": 14,
+            "black": 4
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 3,
+            "black": 8
+          },
+          {
+            "white": 4,
+            "black": 2
+          },
+          {
+            "white": 7,
+            "black": 6
+          },
+          {
+            "white": 9,
+            "black": 5
+          },
+          {
+            "white": 10,
+            "black": 1
+          },
+          {
+            "white": 12,
+            "black": 11
+          },
+          {
+            "white": 13,
+            "black": 14
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 2,
+            "black": 7
+          },
+          {
+            "white": 5,
+            "black": 1
+          },
+          {
+            "white": 6,
+            "black": 4
+          },
+          {
+            "white": 8,
+            "black": 13
+          },
+          {
+            "white": 11,
+            "black": 9
+          },
+          {
+            "white": 12,
+            "black": 10
+          },
+          {
+            "white": 14,
+            "black": 3
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 1,
+            "black": 11
+          },
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 7,
+            "black": 14
+          },
+          {
+            "white": 8,
+            "black": 4
+          },
+          {
+            "white": 9,
+            "black": 12
+          },
+          {
+            "white": 10,
+            "black": 5
+          },
+          {
+            "white": 13,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 2,
+            "black": 6
+          },
+          {
+            "white": 3,
+            "black": 7
+          },
+          {
+            "white": 4,
+            "black": 13
+          },
+          {
+            "white": 9,
+            "black": 1
+          },
+          {
+            "white": 11,
+            "black": 10
+          },
+          {
+            "white": 12,
+            "black": 5
+          },
+          {
+            "white": 14,
+            "black": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 16,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1890
+      },
+      {
+        "id": 2,
+        "elo": 1721
+      },
+      {
+        "id": 3,
+        "elo": 1941
+      },
+      {
+        "id": 4,
+        "elo": 1718
+      },
+      {
+        "id": 5,
+        "elo": 1841
+      },
+      {
+        "id": 6,
+        "elo": 1705
+      },
+      {
+        "id": 7,
+        "elo": 1809
+      },
+      {
+        "id": 8,
+        "elo": 1665
+      },
+      {
+        "id": 9,
+        "elo": 1612
+      },
+      {
+        "id": 10,
+        "elo": 1923
+      },
+      {
+        "id": 11,
+        "elo": 1631
+      },
+      {
+        "id": 12,
+        "elo": 1684
+      },
+      {
+        "id": 13,
+        "elo": 1866
+      },
+      {
+        "id": 14,
+        "elo": 1950
+      },
+      {
+        "id": 15,
+        "elo": 1880
+      },
+      {
+        "id": 16,
+        "elo": 1624
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 14
+          },
+          {
+            "white": 2,
+            "black": 11
+          },
+          {
+            "white": 6,
+            "black": 12
+          },
+          {
+            "white": 8,
+            "black": 4
+          },
+          {
+            "white": 9,
+            "black": 16
+          },
+          {
+            "white": 10,
+            "black": 3
+          },
+          {
+            "white": 13,
+            "black": 5
+          },
+          {
+            "white": 15,
+            "black": 7
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 3,
+            "black": 13
+          },
+          {
+            "white": 4,
+            "black": 2
+          },
+          {
+            "white": 7,
+            "black": 5
+          },
+          {
+            "white": 8,
+            "black": 6
+          },
+          {
+            "white": 10,
+            "black": 14
+          },
+          {
+            "white": 11,
+            "black": 9
+          },
+          {
+            "white": 12,
+            "black": 16
+          },
+          {
+            "white": 15,
+            "black": 1
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 1,
+            "black": 13
+          },
+          {
+            "white": 5,
+            "black": 15
+          },
+          {
+            "white": 6,
+            "black": 9
+          },
+          {
+            "white": 7,
+            "black": 10
+          },
+          {
+            "white": 11,
+            "black": 8
+          },
+          {
+            "white": 12,
+            "black": 4
+          },
+          {
+            "white": 14,
+            "black": 3
+          },
+          {
+            "white": 16,
+            "black": 2
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 2,
+            "black": 12
+          },
+          {
+            "white": 3,
+            "black": 7
+          },
+          {
+            "white": 4,
+            "black": 6
+          },
+          {
+            "white": 9,
+            "black": 8
+          },
+          {
+            "white": 10,
+            "black": 1
+          },
+          {
+            "white": 13,
+            "black": 15
+          },
+          {
+            "white": 14,
+            "black": 5
+          },
+          {
+            "white": 16,
+            "black": 11
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 3,
+            "black": 1
+          },
+          {
+            "white": 5,
+            "black": 10
+          },
+          {
+            "white": 6,
+            "black": 2
+          },
+          {
+            "white": 7,
+            "black": 13
+          },
+          {
+            "white": 8,
+            "black": 16
+          },
+          {
+            "white": 11,
+            "black": 4
+          },
+          {
+            "white": 12,
+            "black": 9
+          },
+          {
+            "white": 15,
+            "black": 14
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 18,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1879
+      },
+      {
+        "id": 2,
+        "elo": 1931
+      },
+      {
+        "id": 3,
+        "elo": 1993
+      },
+      {
+        "id": 4,
+        "elo": 1992
+      },
+      {
+        "id": 5,
+        "elo": 1715
+      },
+      {
+        "id": 6,
+        "elo": 1671
+      },
+      {
+        "id": 7,
+        "elo": 1956
+      },
+      {
+        "id": 8,
+        "elo": 1816
+      },
+      {
+        "id": 9,
+        "elo": 1963
+      },
+      {
+        "id": 10,
+        "elo": 1799
+      },
+      {
+        "id": 11,
+        "elo": 1961
+      },
+      {
+        "id": 12,
+        "elo": 1746
+      },
+      {
+        "id": 13,
+        "elo": 1821
+      },
+      {
+        "id": 14,
+        "elo": 1839
+      },
+      {
+        "id": 15,
+        "elo": 1742
+      },
+      {
+        "id": 16,
+        "elo": 1760
+      },
+      {
+        "id": 17,
+        "elo": 1766
+      },
+      {
+        "id": 18,
+        "elo": 1621
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 17
+          },
+          {
+            "white": 2,
+            "black": 11
+          },
+          {
+            "white": 3,
+            "black": 4
+          },
+          {
+            "white": 5,
+            "black": 18
+          },
+          {
+            "white": 6,
+            "black": 16
+          },
+          {
+            "white": 9,
+            "black": 7
+          },
+          {
+            "white": 10,
+            "black": 8
+          },
+          {
+            "white": 13,
+            "black": 14
+          },
+          {
+            "white": 15,
+            "black": 12
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 4,
+            "black": 2
+          },
+          {
+            "white": 7,
+            "black": 11
+          },
+          {
+            "white": 8,
+            "black": 1
+          },
+          {
+            "white": 9,
+            "black": 3
+          },
+          {
+            "white": 10,
+            "black": 14
+          },
+          {
+            "white": 12,
+            "black": 5
+          },
+          {
+            "white": 15,
+            "black": 6
+          },
+          {
+            "white": 16,
+            "black": 18
+          },
+          {
+            "white": 17,
+            "black": 13
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 1,
+            "black": 13
+          },
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 4,
+            "black": 7
+          },
+          {
+            "white": 6,
+            "black": 12
+          },
+          {
+            "white": 11,
+            "black": 9
+          },
+          {
+            "white": 14,
+            "black": 8
+          },
+          {
+            "white": 16,
+            "black": 5
+          },
+          {
+            "white": 17,
+            "black": 10
+          },
+          {
+            "white": 18,
+            "black": 15
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 2,
+            "black": 7
+          },
+          {
+            "white": 5,
+            "black": 15
+          },
+          {
+            "white": 9,
+            "black": 4
+          },
+          {
+            "white": 10,
+            "black": 1
+          },
+          {
+            "white": 11,
+            "black": 3
+          },
+          {
+            "white": 12,
+            "black": 16
+          },
+          {
+            "white": 13,
+            "black": 8
+          },
+          {
+            "white": 14,
+            "black": 17
+          },
+          {
+            "white": 18,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 1,
+            "black": 14
+          },
+          {
+            "white": 2,
+            "black": 9
+          },
+          {
+            "white": 4,
+            "black": 11
+          },
+          {
+            "white": 6,
+            "black": 5
+          },
+          {
+            "white": 7,
+            "black": 3
+          },
+          {
+            "white": 8,
+            "black": 17
+          },
+          {
+            "white": 12,
+            "black": 18
+          },
+          {
+            "white": 13,
+            "black": 10
+          },
+          {
+            "white": 15,
+            "black": 16
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 20,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1814
+      },
+      {
+        "id": 2,
+        "elo": 1878
+      },
+      {
+        "id": 3,
+        "elo": 1917
+      },
+      {
+        "id": 4,
+        "elo": 1888
+      },
+      {
+        "id": 5,
+        "elo": 1928
+      },
+      {
+        "id": 6,
+        "elo": 1926
+      },
+      {
+        "id": 7,
+        "elo": 1862
+      },
+      {
+        "id": 8,
+        "elo": 1617
+      },
+      {
+        "id": 9,
+        "elo": 1766
+      },
+      {
+        "id": 10,
+        "elo": 1949
+      },
+      {
+        "id": 11,
+        "elo": 1824
+      },
+      {
+        "id": 12,
+        "elo": 1712
+      },
+      {
+        "id": 13,
+        "elo": 1909
+      },
+      {
+        "id": 14,
+        "elo": 1888
+      },
+      {
+        "id": 15,
+        "elo": 1698
+      },
+      {
+        "id": 16,
+        "elo": 1685
+      },
+      {
+        "id": 17,
+        "elo": 1867
+      },
+      {
+        "id": 18,
+        "elo": 1689
+      },
+      {
+        "id": 19,
+        "elo": 1915
+      },
+      {
+        "id": 20,
+        "elo": 1970
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 8
+          },
+          {
+            "white": 2,
+            "black": 17
+          },
+          {
+            "white": 6,
+            "black": 20
+          },
+          {
+            "white": 10,
+            "black": 3
+          },
+          {
+            "white": 11,
+            "black": 9
+          },
+          {
+            "white": 13,
+            "black": 4
+          },
+          {
+            "white": 14,
+            "black": 7
+          },
+          {
+            "white": 15,
+            "black": 12
+          },
+          {
+            "white": 16,
+            "black": 18
+          },
+          {
+            "white": 19,
+            "black": 5
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 1,
+            "black": 11
+          },
+          {
+            "white": 3,
+            "black": 20
+          },
+          {
+            "white": 5,
+            "black": 6
+          },
+          {
+            "white": 7,
+            "black": 2
+          },
+          {
+            "white": 8,
+            "black": 12
+          },
+          {
+            "white": 9,
+            "black": 16
+          },
+          {
+            "white": 14,
+            "black": 10
+          },
+          {
+            "white": 17,
+            "black": 4
+          },
+          {
+            "white": 18,
+            "black": 15
+          },
+          {
+            "white": 19,
+            "black": 13
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 4,
+            "black": 14
+          },
+          {
+            "white": 5,
+            "black": 3
+          },
+          {
+            "white": 6,
+            "black": 19
+          },
+          {
+            "white": 7,
+            "black": 1
+          },
+          {
+            "white": 8,
+            "black": 16
+          },
+          {
+            "white": 11,
+            "black": 17
+          },
+          {
+            "white": 12,
+            "black": 18
+          },
+          {
+            "white": 13,
+            "black": 2
+          },
+          {
+            "white": 15,
+            "black": 9
+          },
+          {
+            "white": 20,
+            "black": 10
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 2,
+            "black": 4
+          },
+          {
+            "white": 9,
+            "black": 1
+          },
+          {
+            "white": 10,
+            "black": 6
+          },
+          {
+            "white": 11,
+            "black": 12
+          },
+          {
+            "white": 14,
+            "black": 13
+          },
+          {
+            "white": 16,
+            "black": 15
+          },
+          {
+            "white": 17,
+            "black": 7
+          },
+          {
+            "white": 18,
+            "black": 8
+          },
+          {
+            "white": 19,
+            "black": 3
+          },
+          {
+            "white": 20,
+            "black": 5
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 1,
+            "black": 17
+          },
+          {
+            "white": 2,
+            "black": 14
+          },
+          {
+            "white": 3,
+            "black": 6
+          },
+          {
+            "white": 4,
+            "black": 19
+          },
+          {
+            "white": 7,
+            "black": 11
+          },
+          {
+            "white": 8,
+            "black": 15
+          },
+          {
+            "white": 10,
+            "black": 5
+          },
+          {
+            "white": 12,
+            "black": 16
+          },
+          {
+            "white": 13,
+            "black": 20
+          },
+          {
+            "white": 18,
+            "black": 9
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 22,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1907
+      },
+      {
+        "id": 2,
+        "elo": 1950
+      },
+      {
+        "id": 3,
+        "elo": 1670
+      },
+      {
+        "id": 4,
+        "elo": 1780
+      },
+      {
+        "id": 5,
+        "elo": 1956
+      },
+      {
+        "id": 6,
+        "elo": 1770
+      },
+      {
+        "id": 7,
+        "elo": 1691
+      },
+      {
+        "id": 8,
+        "elo": 1818
+      },
+      {
+        "id": 9,
+        "elo": 1649
+      },
+      {
+        "id": 10,
+        "elo": 1908
+      },
+      {
+        "id": 11,
+        "elo": 1815
+      },
+      {
+        "id": 12,
+        "elo": 1963
+      },
+      {
+        "id": 13,
+        "elo": 1761
+      },
+      {
+        "id": 14,
+        "elo": 1806
+      },
+      {
+        "id": 15,
+        "elo": 1958
+      },
+      {
+        "id": 16,
+        "elo": 1700
+      },
+      {
+        "id": 17,
+        "elo": 1686
+      },
+      {
+        "id": 18,
+        "elo": 1764
+      },
+      {
+        "id": 19,
+        "elo": 1899
+      },
+      {
+        "id": 20,
+        "elo": 1694
+      },
+      {
+        "id": 21,
+        "elo": 1895
+      },
+      {
+        "id": 22,
+        "elo": 1918
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 12
+          },
+          {
+            "white": 7,
+            "black": 3
+          },
+          {
+            "white": 8,
+            "black": 14
+          },
+          {
+            "white": 9,
+            "black": 16
+          },
+          {
+            "white": 11,
+            "black": 21
+          },
+          {
+            "white": 13,
+            "black": 6
+          },
+          {
+            "white": 15,
+            "black": 5
+          },
+          {
+            "white": 18,
+            "black": 4
+          },
+          {
+            "white": 19,
+            "black": 10
+          },
+          {
+            "white": 20,
+            "black": 17
+          },
+          {
+            "white": 22,
+            "black": 2
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 2,
+            "black": 19
+          },
+          {
+            "white": 5,
+            "black": 22
+          },
+          {
+            "white": 6,
+            "black": 11
+          },
+          {
+            "white": 7,
+            "black": 20
+          },
+          {
+            "white": 10,
+            "black": 1
+          },
+          {
+            "white": 12,
+            "black": 15
+          },
+          {
+            "white": 14,
+            "black": 4
+          },
+          {
+            "white": 16,
+            "black": 3
+          },
+          {
+            "white": 17,
+            "black": 9
+          },
+          {
+            "white": 18,
+            "black": 13
+          },
+          {
+            "white": 21,
+            "black": 8
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 1,
+            "black": 21
+          },
+          {
+            "white": 3,
+            "black": 17
+          },
+          {
+            "white": 4,
+            "black": 6
+          },
+          {
+            "white": 5,
+            "black": 12
+          },
+          {
+            "white": 8,
+            "black": 19
+          },
+          {
+            "white": 13,
+            "black": 11
+          },
+          {
+            "white": 14,
+            "black": 18
+          },
+          {
+            "white": 15,
+            "black": 2
+          },
+          {
+            "white": 16,
+            "black": 7
+          },
+          {
+            "white": 20,
+            "black": 9
+          },
+          {
+            "white": 22,
+            "black": 10
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 6,
+            "black": 14
+          },
+          {
+            "white": 7,
+            "black": 17
+          },
+          {
+            "white": 9,
+            "black": 3
+          },
+          {
+            "white": 10,
+            "black": 5
+          },
+          {
+            "white": 11,
+            "black": 8
+          },
+          {
+            "white": 12,
+            "black": 2
+          },
+          {
+            "white": 13,
+            "black": 4
+          },
+          {
+            "white": 15,
+            "black": 22
+          },
+          {
+            "white": 19,
+            "black": 1
+          },
+          {
+            "white": 20,
+            "black": 16
+          },
+          {
+            "white": 21,
+            "black": 18
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 2,
+            "black": 5
+          },
+          {
+            "white": 3,
+            "black": 20
+          },
+          {
+            "white": 4,
+            "black": 11
+          },
+          {
+            "white": 8,
+            "black": 1
+          },
+          {
+            "white": 9,
+            "black": 7
+          },
+          {
+            "white": 10,
+            "black": 15
+          },
+          {
+            "white": 14,
+            "black": 13
+          },
+          {
+            "white": 17,
+            "black": 16
+          },
+          {
+            "white": 18,
+            "black": 6
+          },
+          {
+            "white": 21,
+            "black": 19
+          },
+          {
+            "white": 22,
+            "black": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 24,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1756
+      },
+      {
+        "id": 2,
+        "elo": 1832
+      },
+      {
+        "id": 3,
+        "elo": 1776
+      },
+      {
+        "id": 4,
+        "elo": 1991
+      },
+      {
+        "id": 5,
+        "elo": 1763
+      },
+      {
+        "id": 6,
+        "elo": 1697
+      },
+      {
+        "id": 7,
+        "elo": 1898
+      },
+      {
+        "id": 8,
+        "elo": 1648
+      },
+      {
+        "id": 9,
+        "elo": 1766
+      },
+      {
+        "id": 10,
+        "elo": 1787
+      },
+      {
+        "id": 11,
+        "elo": 1775
+      },
+      {
+        "id": 12,
+        "elo": 1745
+      },
+      {
+        "id": 13,
+        "elo": 1963
+      },
+      {
+        "id": 14,
+        "elo": 1815
+      },
+      {
+        "id": 15,
+        "elo": 1641
+      },
+      {
+        "id": 16,
+        "elo": 1827
+      },
+      {
+        "id": 17,
+        "elo": 1667
+      },
+      {
+        "id": 18,
+        "elo": 1912
+      },
+      {
+        "id": 19,
+        "elo": 1848
+      },
+      {
+        "id": 20,
+        "elo": 1645
+      },
+      {
+        "id": 21,
+        "elo": 1928
+      },
+      {
+        "id": 22,
+        "elo": 1894
+      },
+      {
+        "id": 23,
+        "elo": 1900
+      },
+      {
+        "id": 24,
+        "elo": 1676
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 11
+          },
+          {
+            "white": 3,
+            "black": 5
+          },
+          {
+            "white": 7,
+            "black": 19
+          },
+          {
+            "white": 10,
+            "black": 2
+          },
+          {
+            "white": 12,
+            "black": 9
+          },
+          {
+            "white": 14,
+            "black": 16
+          },
+          {
+            "white": 15,
+            "black": 6
+          },
+          {
+            "white": 17,
+            "black": 8
+          },
+          {
+            "white": 18,
+            "black": 13
+          },
+          {
+            "white": 21,
+            "black": 4
+          },
+          {
+            "white": 23,
+            "black": 22
+          },
+          {
+            "white": 24,
+            "black": 20
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 2,
+            "black": 14
+          },
+          {
+            "white": 4,
+            "black": 23
+          },
+          {
+            "white": 5,
+            "black": 1
+          },
+          {
+            "white": 8,
+            "black": 6
+          },
+          {
+            "white": 9,
+            "black": 3
+          },
+          {
+            "white": 12,
+            "black": 11
+          },
+          {
+            "white": 13,
+            "black": 7
+          },
+          {
+            "white": 15,
+            "black": 24
+          },
+          {
+            "white": 16,
+            "black": 10
+          },
+          {
+            "white": 20,
+            "black": 17
+          },
+          {
+            "white": 21,
+            "black": 18
+          },
+          {
+            "white": 22,
+            "black": 19
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 1,
+            "black": 12
+          },
+          {
+            "white": 4,
+            "black": 13
+          },
+          {
+            "white": 5,
+            "black": 9
+          },
+          {
+            "white": 6,
+            "black": 20
+          },
+          {
+            "white": 7,
+            "black": 18
+          },
+          {
+            "white": 8,
+            "black": 15
+          },
+          {
+            "white": 10,
+            "black": 14
+          },
+          {
+            "white": 11,
+            "black": 3
+          },
+          {
+            "white": 16,
+            "black": 22
+          },
+          {
+            "white": 17,
+            "black": 24
+          },
+          {
+            "white": 19,
+            "black": 2
+          },
+          {
+            "white": 23,
+            "black": 21
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 2,
+            "black": 22
+          },
+          {
+            "white": 3,
+            "black": 10
+          },
+          {
+            "white": 9,
+            "black": 1
+          },
+          {
+            "white": 11,
+            "black": 5
+          },
+          {
+            "white": 13,
+            "black": 23
+          },
+          {
+            "white": 14,
+            "black": 12
+          },
+          {
+            "white": 17,
+            "black": 15
+          },
+          {
+            "white": 18,
+            "black": 4
+          },
+          {
+            "white": 19,
+            "black": 16
+          },
+          {
+            "white": 20,
+            "black": 8
+          },
+          {
+            "white": 21,
+            "black": 7
+          },
+          {
+            "white": 24,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 4,
+            "black": 19
+          },
+          {
+            "white": 6,
+            "black": 17
+          },
+          {
+            "white": 8,
+            "black": 24
+          },
+          {
+            "white": 9,
+            "black": 11
+          },
+          {
+            "white": 10,
+            "black": 1
+          },
+          {
+            "white": 12,
+            "black": 5
+          },
+          {
+            "white": 13,
+            "black": 21
+          },
+          {
+            "white": 14,
+            "black": 3
+          },
+          {
+            "white": 15,
+            "black": 20
+          },
+          {
+            "white": 16,
+            "black": 2
+          },
+          {
+            "white": 22,
+            "black": 7
+          },
+          {
+            "white": 23,
+            "black": 18
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 26,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1736
+      },
+      {
+        "id": 2,
+        "elo": 1896
+      },
+      {
+        "id": 3,
+        "elo": 1918
+      },
+      {
+        "id": 4,
+        "elo": 1906
+      },
+      {
+        "id": 5,
+        "elo": 1684
+      },
+      {
+        "id": 6,
+        "elo": 1804
+      },
+      {
+        "id": 7,
+        "elo": 1883
+      },
+      {
+        "id": 8,
+        "elo": 1640
+      },
+      {
+        "id": 9,
+        "elo": 1967
+      },
+      {
+        "id": 10,
+        "elo": 1790
+      },
+      {
+        "id": 11,
+        "elo": 1941
+      },
+      {
+        "id": 12,
+        "elo": 1681
+      },
+      {
+        "id": 13,
+        "elo": 1740
+      },
+      {
+        "id": 14,
+        "elo": 1685
+      },
+      {
+        "id": 15,
+        "elo": 1745
+      },
+      {
+        "id": 16,
+        "elo": 1984
+      },
+      {
+        "id": 17,
+        "elo": 1812
+      },
+      {
+        "id": 18,
+        "elo": 1956
+      },
+      {
+        "id": 19,
+        "elo": 1734
+      },
+      {
+        "id": 20,
+        "elo": 1853
+      },
+      {
+        "id": 21,
+        "elo": 1639
+      },
+      {
+        "id": 22,
+        "elo": 1678
+      },
+      {
+        "id": 23,
+        "elo": 1877
+      },
+      {
+        "id": 24,
+        "elo": 1791
+      },
+      {
+        "id": 25,
+        "elo": 1860
+      },
+      {
+        "id": 26,
+        "elo": 1869
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 15
+          },
+          {
+            "white": 2,
+            "black": 4
+          },
+          {
+            "white": 5,
+            "black": 21
+          },
+          {
+            "white": 7,
+            "black": 16
+          },
+          {
+            "white": 9,
+            "black": 18
+          },
+          {
+            "white": 11,
+            "black": 3
+          },
+          {
+            "white": 13,
+            "black": 19
+          },
+          {
+            "white": 14,
+            "black": 8
+          },
+          {
+            "white": 17,
+            "black": 20
+          },
+          {
+            "white": 22,
+            "black": 12
+          },
+          {
+            "white": 23,
+            "black": 26
+          },
+          {
+            "white": 24,
+            "black": 10
+          },
+          {
+            "white": 25,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 4,
+            "black": 9
+          },
+          {
+            "white": 10,
+            "black": 6
+          },
+          {
+            "white": 12,
+            "black": 5
+          },
+          {
+            "white": 13,
+            "black": 15
+          },
+          {
+            "white": 16,
+            "black": 3
+          },
+          {
+            "white": 17,
+            "black": 24
+          },
+          {
+            "white": 18,
+            "black": 11
+          },
+          {
+            "white": 19,
+            "black": 14
+          },
+          {
+            "white": 21,
+            "black": 8
+          },
+          {
+            "white": 22,
+            "black": 1
+          },
+          {
+            "white": 23,
+            "black": 2
+          },
+          {
+            "white": 25,
+            "black": 20
+          },
+          {
+            "white": 26,
+            "black": 7
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 4,
+            "black": 7
+          },
+          {
+            "white": 5,
+            "black": 19
+          },
+          {
+            "white": 6,
+            "black": 17
+          },
+          {
+            "white": 8,
+            "black": 22
+          },
+          {
+            "white": 9,
+            "black": 11
+          },
+          {
+            "white": 10,
+            "black": 13
+          },
+          {
+            "white": 14,
+            "black": 1
+          },
+          {
+            "white": 15,
+            "black": 24
+          },
+          {
+            "white": 18,
+            "black": 16
+          },
+          {
+            "white": 20,
+            "black": 23
+          },
+          {
+            "white": 21,
+            "black": 12
+          },
+          {
+            "white": 26,
+            "black": 25
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 1,
+            "black": 19
+          },
+          {
+            "white": 2,
+            "black": 26
+          },
+          {
+            "white": 3,
+            "black": 18
+          },
+          {
+            "white": 6,
+            "black": 20
+          },
+          {
+            "white": 7,
+            "black": 23
+          },
+          {
+            "white": 11,
+            "black": 4
+          },
+          {
+            "white": 12,
+            "black": 8
+          },
+          {
+            "white": 14,
+            "black": 21
+          },
+          {
+            "white": 15,
+            "black": 10
+          },
+          {
+            "white": 16,
+            "black": 9
+          },
+          {
+            "white": 22,
+            "black": 5
+          },
+          {
+            "white": 24,
+            "black": 13
+          },
+          {
+            "white": 25,
+            "black": 17
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 7,
+            "black": 2
+          },
+          {
+            "white": 8,
+            "black": 5
+          },
+          {
+            "white": 9,
+            "black": 3
+          },
+          {
+            "white": 12,
+            "black": 14
+          },
+          {
+            "white": 13,
+            "black": 1
+          },
+          {
+            "white": 16,
+            "black": 11
+          },
+          {
+            "white": 17,
+            "black": 10
+          },
+          {
+            "white": 18,
+            "black": 4
+          },
+          {
+            "white": 19,
+            "black": 15
+          },
+          {
+            "white": 20,
+            "black": 26
+          },
+          {
+            "white": 21,
+            "black": 22
+          },
+          {
+            "white": 23,
+            "black": 25
+          },
+          {
+            "white": 24,
+            "black": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 28,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1740
+      },
+      {
+        "id": 2,
+        "elo": 1923
+      },
+      {
+        "id": 3,
+        "elo": 1960
+      },
+      {
+        "id": 4,
+        "elo": 1896
+      },
+      {
+        "id": 5,
+        "elo": 1650
+      },
+      {
+        "id": 6,
+        "elo": 1610
+      },
+      {
+        "id": 7,
+        "elo": 1815
+      },
+      {
+        "id": 8,
+        "elo": 1622
+      },
+      {
+        "id": 9,
+        "elo": 1901
+      },
+      {
+        "id": 10,
+        "elo": 1621
+      },
+      {
+        "id": 11,
+        "elo": 1754
+      },
+      {
+        "id": 12,
+        "elo": 1904
+      },
+      {
+        "id": 13,
+        "elo": 1745
+      },
+      {
+        "id": 14,
+        "elo": 1969
+      },
+      {
+        "id": 15,
+        "elo": 1714
+      },
+      {
+        "id": 16,
+        "elo": 1850
+      },
+      {
+        "id": 17,
+        "elo": 1943
+      },
+      {
+        "id": 18,
+        "elo": 1641
+      },
+      {
+        "id": 19,
+        "elo": 1874
+      },
+      {
+        "id": 20,
+        "elo": 1796
+      },
+      {
+        "id": 21,
+        "elo": 1633
+      },
+      {
+        "id": 22,
+        "elo": 1611
+      },
+      {
+        "id": 23,
+        "elo": 1918
+      },
+      {
+        "id": 24,
+        "elo": 1782
+      },
+      {
+        "id": 25,
+        "elo": 1707
+      },
+      {
+        "id": 26,
+        "elo": 1943
+      },
+      {
+        "id": 27,
+        "elo": 1958
+      },
+      {
+        "id": 28,
+        "elo": 1902
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 25
+          },
+          {
+            "white": 2,
+            "black": 27
+          },
+          {
+            "white": 5,
+            "black": 15
+          },
+          {
+            "white": 6,
+            "black": 22
+          },
+          {
+            "white": 7,
+            "black": 4
+          },
+          {
+            "white": 10,
+            "black": 8
+          },
+          {
+            "white": 12,
+            "black": 23
+          },
+          {
+            "white": 13,
+            "black": 11
+          },
+          {
+            "white": 16,
+            "black": 19
+          },
+          {
+            "white": 17,
+            "black": 14
+          },
+          {
+            "white": 18,
+            "black": 21
+          },
+          {
+            "white": 20,
+            "black": 24
+          },
+          {
+            "white": 26,
+            "black": 3
+          },
+          {
+            "white": 28,
+            "black": 9
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 3,
+            "black": 14
+          },
+          {
+            "white": 8,
+            "black": 18
+          },
+          {
+            "white": 9,
+            "black": 12
+          },
+          {
+            "white": 11,
+            "black": 20
+          },
+          {
+            "white": 13,
+            "black": 15
+          },
+          {
+            "white": 16,
+            "black": 4
+          },
+          {
+            "white": 17,
+            "black": 2
+          },
+          {
+            "white": 19,
+            "black": 7
+          },
+          {
+            "white": 21,
+            "black": 6
+          },
+          {
+            "white": 22,
+            "black": 10
+          },
+          {
+            "white": 23,
+            "black": 28
+          },
+          {
+            "white": 24,
+            "black": 1
+          },
+          {
+            "white": 25,
+            "black": 5
+          },
+          {
+            "white": 27,
+            "black": 26
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 3,
+            "black": 17
+          },
+          {
+            "white": 4,
+            "black": 28
+          },
+          {
+            "white": 6,
+            "black": 8
+          },
+          {
+            "white": 7,
+            "black": 16
+          },
+          {
+            "white": 10,
+            "black": 5
+          },
+          {
+            "white": 11,
+            "black": 24
+          },
+          {
+            "white": 12,
+            "black": 2
+          },
+          {
+            "white": 14,
+            "black": 27
+          },
+          {
+            "white": 15,
+            "black": 1
+          },
+          {
+            "white": 18,
+            "black": 25
+          },
+          {
+            "white": 19,
+            "black": 9
+          },
+          {
+            "white": 20,
+            "black": 13
+          },
+          {
+            "white": 21,
+            "black": 22
+          },
+          {
+            "white": 26,
+            "black": 23
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 1,
+            "black": 11
+          },
+          {
+            "white": 2,
+            "black": 23
+          },
+          {
+            "white": 5,
+            "black": 13
+          },
+          {
+            "white": 7,
+            "black": 20
+          },
+          {
+            "white": 8,
+            "black": 21
+          },
+          {
+            "white": 9,
+            "black": 4
+          },
+          {
+            "white": 10,
+            "black": 6
+          },
+          {
+            "white": 12,
+            "black": 14
+          },
+          {
+            "white": 17,
+            "black": 26
+          },
+          {
+            "white": 22,
+            "black": 18
+          },
+          {
+            "white": 24,
+            "black": 16
+          },
+          {
+            "white": 25,
+            "black": 15
+          },
+          {
+            "white": 27,
+            "black": 3
+          },
+          {
+            "white": 28,
+            "black": 19
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 4,
+            "black": 19
+          },
+          {
+            "white": 5,
+            "black": 18
+          },
+          {
+            "white": 13,
+            "black": 1
+          },
+          {
+            "white": 14,
+            "black": 26
+          },
+          {
+            "white": 15,
+            "black": 11
+          },
+          {
+            "white": 16,
+            "black": 20
+          },
+          {
+            "white": 21,
+            "black": 10
+          },
+          {
+            "white": 22,
+            "black": 8
+          },
+          {
+            "white": 23,
+            "black": 9
+          },
+          {
+            "white": 24,
+            "black": 7
+          },
+          {
+            "white": 25,
+            "black": 6
+          },
+          {
+            "white": 27,
+            "black": 17
+          },
+          {
+            "white": 28,
+            "black": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 30,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1732
+      },
+      {
+        "id": 2,
+        "elo": 1863
+      },
+      {
+        "id": 3,
+        "elo": 1867
+      },
+      {
+        "id": 4,
+        "elo": 1881
+      },
+      {
+        "id": 5,
+        "elo": 1872
+      },
+      {
+        "id": 6,
+        "elo": 1657
+      },
+      {
+        "id": 7,
+        "elo": 1981
+      },
+      {
+        "id": 8,
+        "elo": 1626
+      },
+      {
+        "id": 9,
+        "elo": 1943
+      },
+      {
+        "id": 10,
+        "elo": 1635
+      },
+      {
+        "id": 11,
+        "elo": 1768
+      },
+      {
+        "id": 12,
+        "elo": 1680
+      },
+      {
+        "id": 13,
+        "elo": 1937
+      },
+      {
+        "id": 14,
+        "elo": 1872
+      },
+      {
+        "id": 15,
+        "elo": 1893
+      },
+      {
+        "id": 16,
+        "elo": 1910
+      },
+      {
+        "id": 17,
+        "elo": 1717
+      },
+      {
+        "id": 18,
+        "elo": 1699
+      },
+      {
+        "id": 19,
+        "elo": 1789
+      },
+      {
+        "id": 20,
+        "elo": 1754
+      },
+      {
+        "id": 21,
+        "elo": 1959
+      },
+      {
+        "id": 22,
+        "elo": 1875
+      },
+      {
+        "id": 23,
+        "elo": 1780
+      },
+      {
+        "id": 24,
+        "elo": 1983
+      },
+      {
+        "id": 25,
+        "elo": 1944
+      },
+      {
+        "id": 26,
+        "elo": 1849
+      },
+      {
+        "id": 27,
+        "elo": 1941
+      },
+      {
+        "id": 28,
+        "elo": 1921
+      },
+      {
+        "id": 29,
+        "elo": 1935
+      },
+      {
+        "id": 30,
+        "elo": 1653
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 17
+          },
+          {
+            "white": 3,
+            "black": 26
+          },
+          {
+            "white": 5,
+            "black": 2
+          },
+          {
+            "white": 10,
+            "black": 6
+          },
+          {
+            "white": 11,
+            "black": 19
+          },
+          {
+            "white": 13,
+            "black": 7
+          },
+          {
+            "white": 14,
+            "black": 22
+          },
+          {
+            "white": 16,
+            "black": 4
+          },
+          {
+            "white": 18,
+            "black": 8
+          },
+          {
+            "white": 23,
+            "black": 20
+          },
+          {
+            "white": 24,
+            "black": 21
+          },
+          {
+            "white": 25,
+            "black": 9
+          },
+          {
+            "white": 27,
+            "black": 29
+          },
+          {
+            "white": 28,
+            "black": 15
+          },
+          {
+            "white": 30,
+            "black": 12
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 2,
+            "black": 14
+          },
+          {
+            "white": 4,
+            "black": 28
+          },
+          {
+            "white": 6,
+            "black": 12
+          },
+          {
+            "white": 7,
+            "black": 24
+          },
+          {
+            "white": 8,
+            "black": 30
+          },
+          {
+            "white": 9,
+            "black": 27
+          },
+          {
+            "white": 10,
+            "black": 18
+          },
+          {
+            "white": 15,
+            "black": 16
+          },
+          {
+            "white": 19,
+            "black": 17
+          },
+          {
+            "white": 20,
+            "black": 11
+          },
+          {
+            "white": 22,
+            "black": 3
+          },
+          {
+            "white": 23,
+            "black": 1
+          },
+          {
+            "white": 25,
+            "black": 21
+          },
+          {
+            "white": 26,
+            "black": 5
+          },
+          {
+            "white": 29,
+            "black": 13
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 3,
+            "black": 2
+          },
+          {
+            "white": 4,
+            "black": 22
+          },
+          {
+            "white": 5,
+            "black": 14
+          },
+          {
+            "white": 6,
+            "black": 8
+          },
+          {
+            "white": 11,
+            "black": 23
+          },
+          {
+            "white": 12,
+            "black": 10
+          },
+          {
+            "white": 13,
+            "black": 16
+          },
+          {
+            "white": 17,
+            "black": 20
+          },
+          {
+            "white": 19,
+            "black": 1
+          },
+          {
+            "white": 21,
+            "black": 7
+          },
+          {
+            "white": 24,
+            "black": 9
+          },
+          {
+            "white": 26,
+            "black": 15
+          },
+          {
+            "white": 27,
+            "black": 25
+          },
+          {
+            "white": 29,
+            "black": 28
+          },
+          {
+            "white": 30,
+            "black": 18
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 1,
+            "black": 11
+          },
+          {
+            "white": 2,
+            "black": 4
+          },
+          {
+            "white": 5,
+            "black": 3
+          },
+          {
+            "white": 7,
+            "black": 25
+          },
+          {
+            "white": 8,
+            "black": 10
+          },
+          {
+            "white": 14,
+            "black": 26
+          },
+          {
+            "white": 15,
+            "black": 22
+          },
+          {
+            "white": 16,
+            "black": 29
+          },
+          {
+            "white": 17,
+            "black": 23
+          },
+          {
+            "white": 18,
+            "black": 12
+          },
+          {
+            "white": 20,
+            "black": 19
+          },
+          {
+            "white": 21,
+            "black": 9
+          },
+          {
+            "white": 24,
+            "black": 27
+          },
+          {
+            "white": 28,
+            "black": 13
+          },
+          {
+            "white": 30,
+            "black": 6
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 3,
+            "black": 14
+          },
+          {
+            "white": 9,
+            "black": 7
+          },
+          {
+            "white": 10,
+            "black": 30
+          },
+          {
+            "white": 11,
+            "black": 17
+          },
+          {
+            "white": 12,
+            "black": 8
+          },
+          {
+            "white": 13,
+            "black": 27
+          },
+          {
+            "white": 15,
+            "black": 4
+          },
+          {
+            "white": 18,
+            "black": 6
+          },
+          {
+            "white": 20,
+            "black": 1
+          },
+          {
+            "white": 22,
+            "black": 5
+          },
+          {
+            "white": 23,
+            "black": 19
+          },
+          {
+            "white": 25,
+            "black": 24
+          },
+          {
+            "white": 26,
+            "black": 2
+          },
+          {
+            "white": 28,
+            "black": 16
+          },
+          {
+            "white": 29,
+            "black": 21
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "player_count": 32,
+    "time_limit_seconds": 60,
+    "players": [
+      {
+        "id": 1,
+        "elo": 1884
+      },
+      {
+        "id": 2,
+        "elo": 1645
+      },
+      {
+        "id": 3,
+        "elo": 1919
+      },
+      {
+        "id": 4,
+        "elo": 1670
+      },
+      {
+        "id": 5,
+        "elo": 1787
+      },
+      {
+        "id": 6,
+        "elo": 1913
+      },
+      {
+        "id": 7,
+        "elo": 1664
+      },
+      {
+        "id": 8,
+        "elo": 1762
+      },
+      {
+        "id": 9,
+        "elo": 1822
+      },
+      {
+        "id": 10,
+        "elo": 1662
+      },
+      {
+        "id": 11,
+        "elo": 1979
+      },
+      {
+        "id": 12,
+        "elo": 1637
+      },
+      {
+        "id": 13,
+        "elo": 1714
+      },
+      {
+        "id": 14,
+        "elo": 1799
+      },
+      {
+        "id": 15,
+        "elo": 1826
+      },
+      {
+        "id": 16,
+        "elo": 1667
+      },
+      {
+        "id": 17,
+        "elo": 1895
+      },
+      {
+        "id": 18,
+        "elo": 1893
+      },
+      {
+        "id": 19,
+        "elo": 1705
+      },
+      {
+        "id": 20,
+        "elo": 1929
+      },
+      {
+        "id": 21,
+        "elo": 1661
+      },
+      {
+        "id": 22,
+        "elo": 1688
+      },
+      {
+        "id": 23,
+        "elo": 1793
+      },
+      {
+        "id": 24,
+        "elo": 1786
+      },
+      {
+        "id": 25,
+        "elo": 1827
+      },
+      {
+        "id": 26,
+        "elo": 1820
+      },
+      {
+        "id": 27,
+        "elo": 1670
+      },
+      {
+        "id": 28,
+        "elo": 1942
+      },
+      {
+        "id": 29,
+        "elo": 1755
+      },
+      {
+        "id": 30,
+        "elo": 1702
+      },
+      {
+        "id": 31,
+        "elo": 1619
+      },
+      {
+        "id": 32,
+        "elo": 1802
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "games": [
+          {
+            "white": 1,
+            "black": 17
+          },
+          {
+            "white": 2,
+            "black": 31
+          },
+          {
+            "white": 4,
+            "black": 16
+          },
+          {
+            "white": 6,
+            "black": 20
+          },
+          {
+            "white": 10,
+            "black": 7
+          },
+          {
+            "white": 11,
+            "black": 3
+          },
+          {
+            "white": 14,
+            "black": 5
+          },
+          {
+            "white": 15,
+            "black": 9
+          },
+          {
+            "white": 21,
+            "black": 12
+          },
+          {
+            "white": 24,
+            "black": 8
+          },
+          {
+            "white": 25,
+            "black": 32
+          },
+          {
+            "white": 26,
+            "black": 23
+          },
+          {
+            "white": 27,
+            "black": 22
+          },
+          {
+            "white": 28,
+            "black": 18
+          },
+          {
+            "white": 29,
+            "black": 19
+          },
+          {
+            "white": 30,
+            "black": 13
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "games": [
+          {
+            "white": 2,
+            "black": 12
+          },
+          {
+            "white": 4,
+            "black": 27
+          },
+          {
+            "white": 5,
+            "black": 24
+          },
+          {
+            "white": 6,
+            "black": 3
+          },
+          {
+            "white": 7,
+            "black": 21
+          },
+          {
+            "white": 13,
+            "black": 19
+          },
+          {
+            "white": 14,
+            "black": 9
+          },
+          {
+            "white": 15,
+            "black": 25
+          },
+          {
+            "white": 16,
+            "black": 22
+          },
+          {
+            "white": 18,
+            "black": 17
+          },
+          {
+            "white": 20,
+            "black": 11
+          },
+          {
+            "white": 23,
+            "black": 8
+          },
+          {
+            "white": 28,
+            "black": 1
+          },
+          {
+            "white": 30,
+            "black": 29
+          },
+          {
+            "white": 31,
+            "black": 10
+          },
+          {
+            "white": 32,
+            "black": 26
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "games": [
+          {
+            "white": 3,
+            "black": 28
+          },
+          {
+            "white": 7,
+            "black": 16
+          },
+          {
+            "white": 8,
+            "black": 5
+          },
+          {
+            "white": 9,
+            "black": 26
+          },
+          {
+            "white": 10,
+            "black": 2
+          },
+          {
+            "white": 11,
+            "black": 1
+          },
+          {
+            "white": 12,
+            "black": 4
+          },
+          {
+            "white": 17,
+            "black": 20
+          },
+          {
+            "white": 18,
+            "black": 6
+          },
+          {
+            "white": 19,
+            "black": 27
+          },
+          {
+            "white": 21,
+            "black": 31
+          },
+          {
+            "white": 22,
+            "black": 30
+          },
+          {
+            "white": 24,
+            "black": 23
+          },
+          {
+            "white": 25,
+            "black": 14
+          },
+          {
+            "white": 29,
+            "black": 13
+          },
+          {
+            "white": 32,
+            "black": 15
+          }
+        ]
+      },
+      {
+        "round": 4,
+        "games": [
+          {
+            "white": 1,
+            "black": 18
+          },
+          {
+            "white": 2,
+            "black": 21
+          },
+          {
+            "white": 9,
+            "black": 32
+          },
+          {
+            "white": 12,
+            "black": 10
+          },
+          {
+            "white": 13,
+            "black": 24
+          },
+          {
+            "white": 15,
+            "black": 5
+          },
+          {
+            "white": 17,
+            "black": 6
+          },
+          {
+            "white": 20,
+            "black": 3
+          },
+          {
+            "white": 22,
+            "black": 4
+          },
+          {
+            "white": 23,
+            "black": 14
+          },
+          {
+            "white": 26,
+            "black": 25
+          },
+          {
+            "white": 27,
+            "black": 16
+          },
+          {
+            "white": 28,
+            "black": 11
+          },
+          {
+            "white": 29,
+            "black": 8
+          },
+          {
+            "white": 30,
+            "black": 19
+          },
+          {
+            "white": 31,
+            "black": 7
+          }
+        ]
+      },
+      {
+        "round": 5,
+        "games": [
+          {
+            "white": 3,
+            "black": 17
+          },
+          {
+            "white": 4,
+            "black": 30
+          },
+          {
+            "white": 5,
+            "black": 23
+          },
+          {
+            "white": 6,
+            "black": 1
+          },
+          {
+            "white": 8,
+            "black": 13
+          },
+          {
+            "white": 10,
+            "black": 21
+          },
+          {
+            "white": 14,
+            "black": 32
+          },
+          {
+            "white": 16,
+            "black": 2
+          },
+          {
+            "white": 18,
+            "black": 11
+          },
+          {
+            "white": 19,
+            "black": 22
+          },
+          {
+            "white": 20,
+            "black": 28
+          },
+          {
+            "white": 24,
+            "black": 29
+          },
+          {
+            "white": 25,
+            "black": 9
+          },
+          {
+            "white": 26,
+            "black": 15
+          },
+          {
+            "white": 27,
+            "black": 7
+          },
+          {
+            "white": 31,
+            "black": 12
+          }
+        ]
+      }
+    ]
+  }
+]
