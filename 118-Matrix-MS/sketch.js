@@ -83,6 +83,8 @@
       return b.rating - a.rating || a.startNo - b.startNo || a.name.localeCompare(b.name);
     });
     var indexByStartNo = new Map();
+    var countedPairings = new Set();
+    var totalEloGap = 0;
     var matrix = sorted.map(function (_, row) {
       return sorted.map(function (_, col) {
         return row === col ? DIAGONAL : EMPTY;
@@ -100,12 +102,20 @@
         if (row === undefined || col === undefined) return;
         matrix[row][col] = roundSymbol(entry.round);
         matrix[col][row] = roundSymbol(entry.round);
+
+        var opponent = sorted[col];
+        if (row === col || !player.rating || !opponent.rating) return;
+        var pairing = [entry.round, Math.min(row, col), Math.max(row, col)].join(":");
+        if (countedPairings.has(pairing)) return;
+        countedPairings.add(pairing);
+        totalEloGap += Math.abs(player.rating - opponent.rating);
       });
     });
 
     return {
       players: sorted,
-      matrix: matrix
+      matrix: matrix,
+      averageEloGap: countedPairings.size ? totalEloGap / countedPairings.size : null
     };
   }
 
@@ -174,8 +184,9 @@
       );
     });
 
-    lines.push("");
-    lines.push(fairPairUrl(players, rounds));
+    var average = result.averageEloGap;
+    lines.push("", "Genomsnittligt Elo-gap: " + (average === null ?
+      "saknas" : average.toFixed(1).replace(".", ",") + " Elo"), "", fairPairUrl(players, rounds));
 
     return lines.join("\n");
   }

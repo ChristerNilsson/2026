@@ -1,5 +1,7 @@
 # Rondmatris-bokmärke
 
+[Öppna rondmatrisens startsida](https://christernilsson.github.io/2026/118-Matrix-MS/index.html)
+
 Det här projektet innehåller kod för ett bokmärke som läser resultatvyn på
 `member.schack.se` och visar en symmetrisk rondmatris i webbläsaren.
 
@@ -11,7 +13,7 @@ Det här projektet innehåller kod för ett bokmärke som läser resultatvyn på
 3. Publicera `sketch.js` i GitHub-repot.
 4. Klistra in innehållet från `bookmarklet.txt` som bokmärkets URL.
 5. Klicka på bokmärket när turneringssidan är öppen.
-6. Enbart matrisen visas ovanpå turneringssidan.
+6. Rondmatrisen, det genomsnittliga Elo-gapet och FairPair-länken visas ovanpå turneringssidan.
 
 Bookmarklet-filen är bara en loader:
 
