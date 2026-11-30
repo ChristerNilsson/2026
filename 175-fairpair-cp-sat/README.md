@@ -1,5 +1,16 @@
 # Fairpair CP-SAT
 
+Denna undersökning sattes igång när jag insåg att FairPair inte återskapade den rena berger-lösningen  
+med där sexgrupper återskapas (116.67). Jag undersökte CP-SAT och upptäckte att den lyckades åstadkomma ett  
+elogapssnitt på 103.33. Detta gäller 30 spelare.   
+FairPair lyckades hitta 115.67 vilket är något bättre än Berger, men klart sämre än CP-SAT.
+
+Orsaken till att FairPair misslyckas är att varje rond optimeras för sig.
+CP-SAT optimerar över alla ronder och hittar det globala minimat.
+
+Nackdelen med CP-SAT är att den är långsammare i WASM (en kärna) och därför behöver ligga på en server och köra Python med fyra kärnor.
+
+
 [Starta lottningen](https://christernilsson.github.io/2026/175-fairpair-cp-sat/index.html)
 
 Webbversionen använder samma match- och färgregler som `cp-sat.py`. Den minimerar summan av `diff ** 1.01` med CP-SAT via WebAssembly. Den laddar den portabla versionen av [cpsat-js](https://github.com/owen-lacey/cpsat-js) från esm.sh och jsDelivr och kör lottningen lokalt i en webbworker med en lösartråd.

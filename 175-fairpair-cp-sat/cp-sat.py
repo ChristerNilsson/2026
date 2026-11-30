@@ -52,7 +52,7 @@ class DeviationProgress(cp_model.CpSolverSolutionCallback):
         print(f"{self.wall_time:9.3f} s  Standard deviation improved: {deviation:.6g}", flush=True)
 
 
-def fairpair(elo, R, timeout=300):
+def fairpair(elo, R, timeout=60):
     N = len(elo)
 
     assert N % 2 == 0
@@ -228,7 +228,7 @@ def print_pairing_matrix(elo, rounds):
         print(f"Standardavvikelse för Elo-gap per match: {pstdev(game_gaps):.2f}")
 
 
-elo = list(range(1500, 2100+6*50, 50))
+elo = list(range(1500, 1500 + 30 * 50, 50))
 
 rounds = fairpair(elo, R=5)
 
