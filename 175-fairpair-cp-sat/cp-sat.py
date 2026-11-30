@@ -1,7 +1,6 @@
 from fractions import Fraction
 from math import gcd, lcm, sqrt
 from statistics import mean, pstdev
-from threading import Condition, Thread
 from time import perf_counter
 
 from ortools.sat.python import cp_model
@@ -41,33 +40,6 @@ class DeviationProgress(cp_model.CpSolverSolutionCallback):
         self.total_gap = total_gap
         self.count = count
         self.gap_unit = gap_unit
-        self.changed = Condition()
-        self.last_improvement = None
-        self.finished = False
-        self.timed_out = False
-
-    def solve(self, solver, model):
-        self.last_improvement = perf_counter()
-        watchdog = Thread(target=self.stop_when_stalled, args=(solver,))
-        watchdog.start()
-        try:
-            return solver.solve(model, self)
-        finally:
-            with self.changed:
-                self.finished = True
-                self.changed.notify()
-            watchdog.join()
-
-    def stop_when_stalled(self, solver):
-        with self.changed:
-            while not self.finished:
-                remaining = self.last_improvement + 5 - perf_counter()
-                if remaining <= 0:
-                    self.timed_out = True
-                    break
-                self.changed.wait(remaining)
-        if self.timed_out:
-            solver.stop_search()
 
     def on_solution_callback(self):
         squared_sum = self.value(self.squared_gaps)
@@ -75,15 +47,12 @@ class DeviationProgress(cp_model.CpSolverSolutionCallback):
             return
 
         self.best = squared_sum
-        with self.changed:
-            self.last_improvement = perf_counter()
-            self.changed.notify()
         variance_numerator = self.count * squared_sum - self.total_gap ** 2
         deviation = sqrt(variance_numerator) * self.gap_unit / self.count
         print(f"{self.wall_time:9.3f} s  Standard deviation improved: {deviation:.6g}", flush=True)
 
 
-def fairpair(elo, R, timeout=60):
+def fairpair(elo, R, timeout=300):
     N = len(elo)
 
     assert N % 2 == 0
@@ -207,9 +176,7 @@ def fairpair(elo, R, timeout=60):
             deviation_progress = DeviationProgress(
                 squared_gaps, initial_squared_sum, optimal_gap, len(selected), divisor / denominator
             )
-            deviation_status = deviation_progress.solve(solver, model)
-            if deviation_progress.timed_out:
-                print("No standard deviation improvement for 5 seconds. Search stopped.")
+            deviation_status = solver.solve(model, deviation_progress)
             print("Standard deviation status:", solver.status_name(deviation_status))
             if deviation_status in (cp_model.FEASIBLE, cp_model.OPTIMAL):
                 if solver.value(squared_gaps) < initial_squared_sum:
@@ -261,7 +228,7 @@ def print_pairing_matrix(elo, rounds):
         print(f"Standardavvikelse för Elo-gap per match: {pstdev(game_gaps):.2f}")
 
 
-elo = list(range(1500, 3100, 50))
+elo = list(range(1500, 2100+6*50, 50))
 
 rounds = fairpair(elo, R=5)
 
