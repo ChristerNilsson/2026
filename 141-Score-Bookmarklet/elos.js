@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
   const players = [];
   const seen = new Set();
@@ -25,11 +25,11 @@
       const elo = rating.match(/^(\d+)(?:\s*[A-Za-z])?$/)?.[1];
       if (rating && !elo && !/^[-–—]$/.test(rating)) continue;
       const action = nameCell.getAttribute('onclick') || '';
-      const id = action.match(/postshowindtournamentresultform\('\d+'\s*,\s*'(\d+)'\)/)?.[1];
+      const [, tournamentId, id] = action.match(/postshowindtournamentresultform\(['"](\d+)['"]\s*,\s*['"](\d+)['"]\)/) || [];
       const key = id || name;
       if (seen.has(key)) continue;
       seen.add(key);
-      players.push({ name, elo: elo || '' });
+      players.push({ name, elo: elo || '', tournamentId, id, fideId: '' });
     }
   }
   if (!players.length) {
@@ -37,10 +37,31 @@
     return;
   }
   players.sort((a, b) => Number(b.elo) - Number(a.elo));
-  const text = players.map(player => `${player.elo} ${player.name}`).join('\r\n') + '\r\n';
+  const tab = window.open('about:blank', '_blank');
+  const parser = new DOMParser();
+  for (let start = 0; start < players.length; start += 6) {
+    await Promise.all(players.slice(start, start + 6).map(async player => {
+      if (!player.id) return;
+      const profile = new URL('./ShowTournamentParticipantResultServlet', location.href);
+      profile.search = new URLSearchParams({
+        id: player.tournamentId, partid: player.id, sortorder: 'lastname'
+      });
+      try {
+        const response = await fetch(profile, { signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const page = parser.parseFromString(await response.text(), 'text/html');
+        const link = page.querySelector('a[href^="https://ratings.fide.com/profile/"]');
+        player.fideId = link?.getAttribute('href').match(/\/profile\/([1-9]\d*)\/?$/)?.[1] || '';
+      } catch (error) {
+        console.warn(`Kunde inte hämta FIDE-id för ${player.name}.`, error);
+      }
+    }));
+  }
+  const text = players.map(player => [player.elo, player.name, player.fideId].join('\t')).join('\r\n') + '\r\n';
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-  const tab = window.open(url, '_blank');
-  if (!tab) {
+  if (tab && !tab.closed) {
+    tab.location.href = url;
+  } else {
     const link = document.createElement('a');
     const tournamentId = new URL(location.href).searchParams.get('id');
     link.href = url;

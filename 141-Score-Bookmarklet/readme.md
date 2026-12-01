@@ -1,4 +1,6 @@
-https://member.schack.se/ShowTournamentServlet?id=19069
+https://member.schack.se/ShowTournamentServlet?id=19736
+
+[Öppna projektets index.html](https://christernilsson.github.io/2026/141-Score-Bookmarklet/index.html)
 
 ## Invert – växla ljust och mörkt
 
@@ -122,17 +124,19 @@ Stäng rutan med **Stäng** eller Escape. Fungerar även efter score-bookmarklet
 
 Källkoden finns i `names.js`.
 
-## Namn och Elo som textfil
+## Elo, namn och FIDE-id som textfil
 
 Använd `elos-bookmarklet.txt` på turneringens deltagarlista eller ställningslista.
-`elos.js` öppnar en textfil i en ny flik med **Elo** och **Namn**, separerade med
-ett mellanslag, en spelare per rad i sidans ordning. Om nya flikar blockeras laddas filen
+`elos.js` öppnar en textfil i en ny flik med **Elo**, **Namn** och **FIDE-id**,
+separerade med tabbar, en spelare per rad i fallande ratingordning. Om nya flikar blockeras laddas filen
 ned i stället. Svenska tecken bevaras med UTF-8.
 
 Värdena hämtas från kolumnen ELO, eller RANKING om ELO saknas. Eventuella
 bokstavssuffix tas bort, exempelvis blir `1881S` till `1881`. Det är sidans
 visade rating som exporteras; RANKING kan avse snabb- eller annan rating.
 Spelare utan rating får ett tomt Elo-fält. W.O. tas inte med.
+FIDE-id hämtas från spelarnas deltagarsidor. Fältet lämnas tomt om id:t saknas
+eller om deltagarsidan inte kan hämtas.
 
 ## Berger table för alla ronder
 
