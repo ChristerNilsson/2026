@@ -57,7 +57,7 @@
       }
     }));
   }
-  const text = players.map(player => [player.elo, player.name, player.fideId].join('\t')).join('\r\n') + '\r\n';
+  const text = players.map(player => [player.elo, player.fideId, player.name].join('\t')).join('\r\n') + '\r\n';
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   if (tab && !tab.closed) {
     tab.location.href = url;
