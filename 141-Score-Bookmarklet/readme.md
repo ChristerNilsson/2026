@@ -128,7 +128,7 @@ Källkoden finns i `names.js`.
 
 Använd `elos-bookmarklet.txt` på turneringens deltagarlista eller ställningslista.
 `elos.js` öppnar en textfil i en ny flik med **Elo**, **FIDE-id** och **Namn**,
-separerade med tabbar, en spelare per rad i fallande ratingordning. Om nya flikar blockeras laddas filen
+separerade med kommatecken, en spelare per rad i fallande ratingordning. Om nya flikar blockeras laddas filen
 ned i stället. Svenska tecken bevaras med UTF-8.
 
 Värdena hämtas från kolumnen ELO, eller RANKING om ELO saknas. Eventuella
