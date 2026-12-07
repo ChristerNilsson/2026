@@ -17,7 +17,12 @@
   },
   "players": [
     {
-      "name": "CM Per Söderberg",
+      "name": "Rolf Bergström",
+      "elo": "2247",
+      "fideid": "1702386"
+    },
+    {
+      "name": "Per Söderberg",
       "elo": "2102",
       "fideid": "1702904"
     },
@@ -40,6 +45,11 @@
       "name": "Jörgen Modig",
       "elo": "1701",
       "fideid": "563003074"
+    },
+    {
+      "name": "Bengt Hedengren",
+      "elo": "1651",
+      "fideid": "563004186"
     },
     {
       "name": "Leif Hållstedt",
@@ -79,101 +89,31 @@
   ],
   "pairings": [
     {
-      "white": [
-        0,
-        3,
-        5,
-        6,
-        8,
-        10
-      ],
-      "black": [
-        4,
-        1,
-        2,
-        7,
-        11,
-        9
-      ],
-      "results": "xxxxxx"
+      "white": [1, 4, 0, 10, 7, 12, 9],
+      "black": [3, 2, 5, 6, 11, 8, 13],
+      "results": "xxxxxxx"
     },
     {
-      "white": [
-        0,
-        2,
-        4,
-        6,
-        9,
-        11
-      ],
-      "black": [
-        5,
-        3,
-        1,
-        10,
-        8,
-        7
-      ],
-      "results": "xxxxxx"
+      "white": [0, 2, 6, 7, 11, 9, 13],
+      "black": [4, 5, 1, 10, 3, 12, 8],
+      "results": "xxxxxxx"
     },
     {
-      "white": [
-        1,
-        3,
-        5,
-        7,
-        8,
-        11
-      ],
-      "black": [
-        2,
-        0,
-        4,
-        10,
-        6,
-        9
-      ],
-      "results": "xxxxxx"
+      "white": [1, 3, 4, 8, 5, 12, 10],
+      "black": [2, 0, 6, 7, 9, 11, 13],
+      "results": "xxxxxxx"
     },
     {
-      "white": [
-        1,
-        2,
-        4,
-        6,
-        7,
-        10
-      ],
-      "black": [
-        5,
-        0,
-        3,
-        9,
-        8,
-        11
-      ],
-      "results": "xxxxxx"
+      "white": [2, 1, 5, 6, 9, 10, 13],
+      "black": [0, 4, 3, 8, 7, 12, 11],
+      "results": "xxxxxxx"
     },
     {
-      "white": [
-        0,
-        4,
-        5,
-        9,
-        10,
-        11
-      ],
-      "black": [
-        1,
-        2,
-        3,
-        7,
-        8,
-        6
-      ],
-      "results": "xxxxxx"
+      "white": [0, 3, 4, 7, 8, 11, 12],
+      "black": [1, 2, 5, 6, 9, 10, 13],
+      "results": "xxxxxxx"
     }
   ],
   "currRound": 0,
-  "currSort": "#"
+  "currSort": "R"
 }
