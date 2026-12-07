@@ -1,0 +1,110 @@
+Ursprunglig FairPair-lottning | 2026-12-07 12-42 FairPair.json | 35 matcher | Genomsnittligt Elo-gap 158.257143 | Standardavvikelse 132.748816
+
+Lottningsmatris (Elo)
+     |   1  2  3  4  5  6  7  8  9 10 11 12 13 14 | Färg  | Totalt Elo-gap
+2247 |   -  5  4  3  2  1                         | WWBBW | 1606
+2102 |   5  -  3  1  4     2                      | WBWWB | 1076
+1987 |   4  3  -  5  1  2                         | BWBWB | 796
+1944 |   3  1  5  -     4                 2       | BBWBW | 1183
+1895 |   2  4  1     -  5  3                      | WBWBW | 1089
+1701 |   1     2  4  5  -           3             | BBWWB | 1397
+1651 |      2        3     -  5  4     1          | BWBWB | 960
+1596 |                     5  -  3  4  2  1       | WWBBW | 266
+1580 |                     4  3  -  5        1  2 | BBWBW | 355
+1573 |                  3     4  5  -        2  1 | WWBWB | 405
+1512 |                     1  2        -  5  4  3 | WBWWB | 352
+1508 |            2           1        5  -  3  4 | BWBBW | 645
+1499 |                           1  2  4  3  -  5 | WBWBW | 276
+1400 |                           2  1  3  4  5  - | BWBWB | 672
+
+Genomsnittligt Elo-gap per match: 158.26
+Standardavvikelse för Elo-gap per match: 132.75
+
+2026-12-07T17:53:28+01:00 | Genomsnittligt Elo-gap 153.171429 | Standardavvikelse 128.019750 | 2026-12-07 12-42 FairPair-001.json
+
+Lottningsmatris (Elo)
+     |   1  2  3  4  5  6  7  8  9 10 11 12 13 14 | Färg  | Totalt Elo-gap
+2247 |   -  1  3  4  5  2                         | WWBBW | 1606
+2102 |   1  -  2  3  4              5             | BWWBW | 1154
+1987 |   3  2  -  5  1  4                         | BBWBW | 796
+1944 |   4  3  5  -  2  1                         | BWBWB | 796
+1895 |   5  4  1  2  -  3                         | WBWWB | 894
+1701 |   2     4  1  3  -        5                | WBBWB | 1390
+1651 |                     -     1  4  5     2  3 | BWBWW | 691
+1596 |                        -  3  1  4  5     2 | WWBBW | 407
+1580 |                  5  1  3  -        2  4    | WBWBW | 361
+1573 |      5              4  1     -  2     3    | BWWBB | 765
+1512 |                     5  4     2  -  3     1 | WBBWB | 400
+1508 |                        5  2     3  -  1  4 | BWWBB | 281
+1499 |                     2     4  3     1  -  5 | WBBWW | 415
+1400 |                     3  2        1  4  5  - | BBWWB | 766
+
+Genomsnittligt Elo-gap per match: 153.17
+Standardavvikelse för Elo-gap per match: 128.02
+
+2026-12-07T17:53:28+01:00 | Genomsnittligt Elo-gap 152.828571 | Standardavvikelse 133.386117 | 2026-12-07 12-42 FairPair-002.json
+
+Lottningsmatris (Elo)
+     |   1  2  3  4  5  6  7  8  9 10 11 12 13 14 | Färg  | Totalt Elo-gap
+2247 |   -  5  4  3  2  1                         | WWBWB | 1606
+2102 |   5  -  3  2  1     4                      | BWBWW | 1076
+1987 |   4  3  -  1  5     2                      | BBWBW | 846
+1944 |   3  2  1  -  4  5                         | WBWBW | 796
+1895 |   2  1  5  4  -                       3    | WBWWB | 1096
+1701 |   1        5     -  3  2              4    | BBWWB | 1146
+1651 |      4  2        3  -  5  1                | BWBBW | 963
+1596 |                  2  5  -     1     4     3 | BWBWB | 467
+1580 |                     1     -  3  4  2     5 | WBWWB | 398
+1573 |                        1  3  -  2  5     4 | WWBWB | 329
+1512 |                           4  2  -  3  5  1 | WBWBB | 258
+1508 |                        4  2  5  3  -  1    | BWBBW | 238
+1499 |               3  4              5  1  -  2 | WWBBW | 719
+1400 |                        3  5  4  1     2  - | BBWBW | 760
+
+Genomsnittligt Elo-gap per match: 152.83
+Standardavvikelse för Elo-gap per match: 133.39
+
+2026-12-07T17:53:28+01:00 | Genomsnittligt Elo-gap 143.914286 | Standardavvikelse 125.421204 | 2026-12-07 12-42 FairPair-003.json
+
+Lottningsmatris (Elo)
+     |   1  2  3  4  5  6  7  8  9 10 11 12 13 14 | Färg  | Totalt Elo-gap
+2247 |   -  5  4  3  2  1                         | WWBWB | 1606
+2102 |   5  -  3  2  1  4                         | BWBWW | 1026
+1987 |   4  3  -  1  5  2                         | BBWBW | 796
+1944 |   3  2  1  -  4  5                         | WBWBW | 796
+1895 |   2  1  5  4  -           3                | WBWWB | 1015
+1701 |   1  4  2  5     -  3                      | BWWBB | 1526
+1651 |                  3  -  5  1     2     4    | BWBBW | 467
+1596 |                     5  -  2  1  4        3 | WWBWB | 374
+1580 |               3     1  2  -  5     4       | WBBWW | 481
+1573 |                        1  5  -     2  3  4 | BBWWB | 342
+1512 |                     2  4        -  3  5  1 | WBWBB | 352
+1508 |                           4  2  3  -  1  5 | BWBBW | 258
+1499 |                     4        3  5  1  -  2 | WBBWW | 347
+1400 |                        3     4  1  5  2  - | BWWBB | 688
+
+Genomsnittligt Elo-gap per match: 143.91
+Standardavvikelse för Elo-gap per match: 125.42
+
+2026-12-07T17:53:29+01:00 | Genomsnittligt Elo-gap 141.457143 | Standardavvikelse 121.677406 | 2026-12-07 12-42 FairPair-004.json
+
+Lottningsmatris (Elo)
+     |   1  2  3  4  5  6  7  8  9 10 11 12 13 14 | Färg  | Totalt Elo-gap
+2247 |   -  5  4  3  2  1                         | WWBWB | 1606
+2102 |   5  -  3  2  1  4                         | BWBWW | 1026
+1987 |   4  3  -  1  5  2                         | BBWBW | 796
+1944 |   3  2  1  -  4  5                         | WBWBW | 796
+1895 |   2  1  5  4  -  3                         | WBBWB | 894
+1701 |   1  4  2  5  3  -                         | BWWBB | 1670
+1651 |                     -  5  1  3  2     4    | BWBBW | 495
+1596 |                     5  -  2  1  4        3 | WWBWB | 374
+1580 |                     1  2  -  5     4  3    | WBWBW | 247
+1573 |                     3  1  5  -     2     4 | BBWWB | 346
+1512 |                     2  4        -  3  5  1 | WBWBB | 352
+1508 |                           4  2  3  -  1  5 | BWBWW | 258
+1499 |                     4     3     5  1  -  2 | WBBWW | 354
+1400 |                        3     4  1  5  2  - | BWWBB | 688
+
+Genomsnittligt Elo-gap per match: 141.46
+Standardavvikelse för Elo-gap per match: 121.68
+

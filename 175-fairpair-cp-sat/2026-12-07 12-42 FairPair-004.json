@@ -1,0 +1,199 @@
+{
+  "settings": {
+    "TITLE": "",
+    "CITY": "",
+    "FED": "SWE",
+    "ARB": "",
+    "GAMES": 1,
+    "ROUNDS": 5,
+    "SORT": 1,
+    "ONE": 1,
+    "DECIMALS": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1,
+    "P": 0,
+    "SPEED": 0
+  },
+  "players": [
+    {
+      "name": "Rolf Bergström",
+      "elo": "2247",
+      "fideid": "1702386"
+    },
+    {
+      "name": "Per Söderberg",
+      "elo": "2102",
+      "fideid": "1702904"
+    },
+    {
+      "name": "Håkan Frisén",
+      "elo": "1987",
+      "fideid": "1724061"
+    },
+    {
+      "name": "Krister Lagerborg",
+      "elo": "1944",
+      "fideid": "1712411"
+    },
+    {
+      "name": "Tommy Karlsson",
+      "elo": "1895",
+      "fideid": "1727222"
+    },
+    {
+      "name": "Jörgen Modig",
+      "elo": "1701",
+      "fideid": "563003074"
+    },
+    {
+      "name": "Bengt Hedengren",
+      "elo": "1651",
+      "fideid": "563004186"
+    },
+    {
+      "name": "Leif Hållstedt",
+      "elo": "1596",
+      "fideid": "1749838"
+    },
+    {
+      "name": "Jouko Liistamo",
+      "elo": "1580",
+      "fideid": "1749803"
+    },
+    {
+      "name": "Atos Gordh",
+      "elo": "1573",
+      "fideid": "1764594"
+    },
+    {
+      "name": "Christer Nilsson",
+      "elo": "1512",
+      "fideid": "1786911"
+    },
+    {
+      "name": "Anders Nystrand",
+      "elo": "1508",
+      "fideid": "1765590"
+    },
+    {
+      "name": "Bengt Granath",
+      "elo": "1499",
+      "fideid": "1787497"
+    },
+    {
+      "name": "Jan Gårdefelt",
+      "elo": "1400",
+      "fideid": "563009455"
+    }
+  ],
+  "pairings": [
+    {
+      "white": [
+        0,
+        3,
+        4,
+        7,
+        8,
+        10,
+        12
+      ],
+      "black": [
+        5,
+        2,
+        1,
+        9,
+        6,
+        13,
+        11
+      ],
+      "results": "xxxxxxx"
+    },
+    {
+      "white": [
+        0,
+        1,
+        5,
+        6,
+        7,
+        11,
+        13
+      ],
+      "black": [
+        4,
+        3,
+        2,
+        10,
+        8,
+        9,
+        12
+      ],
+      "results": "xxxxxxx"
+    },
+    {
+      "white": [
+        2,
+        3,
+        5,
+        8,
+        9,
+        10,
+        13
+      ],
+      "black": [
+        1,
+        0,
+        4,
+        12,
+        6,
+        11,
+        7
+      ],
+      "results": "xxxxxxx"
+    },
+    {
+      "white": [
+        0,
+        1,
+        4,
+        7,
+        9,
+        11,
+        12
+      ],
+      "black": [
+        2,
+        5,
+        3,
+        10,
+        13,
+        8,
+        6
+      ],
+      "results": "xxxxxxx"
+    },
+    {
+      "white": [
+        1,
+        2,
+        3,
+        6,
+        8,
+        11,
+        12
+      ],
+      "black": [
+        0,
+        4,
+        5,
+        7,
+        9,
+        13,
+        10
+      ],
+      "results": "xxxxxxx"
+    }
+  ],
+  "currRound": 0,
+  "currSort": "R"
+}

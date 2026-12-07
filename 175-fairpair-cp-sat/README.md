@@ -17,6 +17,8 @@ Webbversionen använder samma match- och färgregler som `cp-sat.py`. Den minime
 
 Pythonversionen minimerar först det genomsnittliga Elo-gapet. När det lägsta snittet har bevisats används återstående söktid till att minimera standardavvikelsen vid samma snitt.
 
+Vid körning med en FairPair-fil skrivs den ursprungliga lottningsmatrisen först i `<filnamn>-matriser.txt` bredvid indatafilen. Därefter läggs varje förbättrad lösnings lottningsmatris till med Elo-gapets medelvärde, standardavvikelsen och namnet på lösningens numrerade JSON-fil.
+
 Viktad Blossom bygger en startlottning, en rond i taget, med unika motståndare. CP-SAT försöker först sätta färger på parningarna och använder sedan resultatet som söktips för den fullständiga modellen. Om färgsättningen misslyckas används bara parningarna som söktips. Stegen delar på den angivna söktiden.
 
 För lokal körning, starta `python -m http.server` i projektmappen och öppna [index.html](http://localhost:8000/index.html).

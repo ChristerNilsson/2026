@@ -11,6 +11,8 @@ from time import perf_counter
 
 from ortools.sat.python import cp_model
 
+FILE = "2026-12-07 12-42 FairPair.json"
+MAXTIME = 60 # seconds
 
 class Progress(cp_model.CpSolverSolutionCallback):
 
@@ -62,6 +64,7 @@ class FairPairProgress(cp_model.CpSolverSolutionCallback):
     def __init__(self, source, tournament, elo):
         super().__init__()
         self.source = source
+        self.matrix_file = source.with_name(f"{source.stem}-matriser.txt")
         self.tournament = tournament
         self.elo = [Fraction(str(rating)) for rating in elo]
         self.round_count = int(tournament["settings"]["ROUNDS"])
@@ -69,15 +72,23 @@ class FairPairProgress(cp_model.CpSolverSolutionCallback):
         self.first_time = None
         self.variables = None
 
-        games = []
-        for pairing in tournament["pairings"]:
-            games.extend(zip(pairing["white"], pairing["black"], strict=True))
+        rounds = [
+            list(zip(pairing["white"], pairing["black"], strict=True))
+            for pairing in tournament["pairings"]
+        ]
+        games = [game for round_games in rounds for game in round_games]
         self.best, average, deviation = self.evaluate(games)
-        print(
+        header = (
             f"{source.name} | {len(games)} matcher | "
-            f"Genomsnittligt Elo-gap {average:.6f} | Standardavvikelse {deviation:.6f}",
-            flush=True,
+            f"Genomsnittligt Elo-gap {average:.6f} | Standardavvikelse {deviation:.6f}"
         )
+        self.saved_header = f"Ursprunglig FairPair-lottning | {header}"
+        print(self.saved_header, flush=True)
+        with self.matrix_file.open("a", encoding="utf-8") as output:
+            if output.tell() == 0:
+                print(self.saved_header, file=output)
+                print_pairing_matrix(self.elo, rounds, file=output)
+                print(file=output)
 
     def evaluate(self, games):
         gaps = [abs(self.elo[white] - self.elo[black]) for white, black in games]
@@ -113,13 +124,22 @@ class FairPairProgress(cp_model.CpSolverSolutionCallback):
             except FileExistsError:
                 self.number += 1
 
-        self.best = score
-        self.number += 1
-        print(
+        header = (
             f"{timestamp} | Genomsnittligt Elo-gap {average:.6f} | "
-            f"Standardavvikelse {deviation:.6f} | {destination.name}",
-            flush=True,
+            f"Standardavvikelse {deviation:.6f} | {destination.name}"
         )
+        rounds = [list(zip(pairing["white"], pairing["black"], strict=True)) for pairing in pairings]
+        matrix = StringIO()
+        print(header, file=matrix)
+        print_pairing_matrix(self.elo, rounds, file=matrix)
+        print(file=matrix)
+        with self.matrix_file.open("a", encoding="utf-8") as output:
+            output.write(matrix.getvalue())
+
+        self.best = score
+        self.saved_header = header
+        self.number += 1
+        print(header, flush=True)
 
 
 def fairpair(elo, R, timeout=60, progress=None):
@@ -229,9 +249,10 @@ def fairpair(elo, R, timeout=60, progress=None):
         return None
 
     selected = [key for key, variable in x.items() if solver.value(variable)]
-    initial_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
-    print(f"Average Elo gap: {float(mean(initial_gaps)):.2f}", flush=True)
-    print(f"Standard deviation: {pstdev(initial_gaps):.2f}", flush=True)
+    if not isinstance(progress, FairPairProgress):
+        initial_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
+        print(f"Average Elo gap: {float(mean(initial_gaps)):.2f}", flush=True)
+        print(f"Standard deviation: {pstdev(initial_gaps):.2f}", flush=True)
 
     if status == cp_model.OPTIMAL:
         optimal_gap = solver.value(total_gap)
@@ -261,9 +282,10 @@ def fairpair(elo, R, timeout=60, progress=None):
     rounds = [[] for _ in range(R)]
     for i, j, r in selected:
         rounds[r].append((i, j))
-    match_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
-    print("Average Elo gap:", float(mean(match_gaps)))
-    print("Standard deviation:", pstdev(match_gaps))
+    if not isinstance(progress, FairPairProgress):
+        match_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
+        print("Average Elo gap:", float(mean(match_gaps)))
+        print("Standard deviation:", pstdev(match_gaps))
 
     return rounds
 
@@ -299,7 +321,7 @@ def print_pairing_matrix(elo, rounds, file=None):
         print(f"{labels[i]:<{width}} | {row} | {sequence:<{colour_width}} | {elo_gap_totals[i]}", file=file)
 
     if game_gaps:
-        print(f"\nGenomsnittligt Elo-gap per match: {mean(game_gaps):.2f}", file=file)
+        print(f"\nGenomsnittligt Elo-gap per match: {float(mean(game_gaps)):.2f}", file=file)
         print(f"Standardavvikelse för Elo-gap per match: {pstdev(game_gaps):.2f}", file=file)
 
 
@@ -338,7 +360,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "json_file", nargs="?", type=Path,
-        default=Path(__file__).with_name("2026-12-06 11-13 FairPair.json"),
+        default=Path(__file__).with_name(FILE),
         help="FairPair-fil med spelare och befintlig lottning.",
     )
     parser.add_argument("--export", action="store_true", help="Exportera fem ronder för 6–32 spelare (jämna antal).")
@@ -350,7 +372,8 @@ def main():
     tournament = json.loads(args.json_file.read_text(encoding="utf-8-sig"))
     elo = [Fraction(str(player["elo"])) for player in tournament["players"]]
     progress = FairPairProgress(args.json_file, tournament, elo)
-    fairpair(elo, R=progress.round_count, timeout=3600, progress=progress)
+    fairpair(elo, R=progress.round_count, timeout=MAXTIME, progress=progress)
+    print(f"Bästa sparade lottning från körningen | {progress.saved_header}", flush=True)
 
 
 if __name__ == "__main__":
