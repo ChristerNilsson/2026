@@ -1,5 +1,6 @@
 import argparse
 import json
+from datetime import datetime
 from fractions import Fraction
 from io import StringIO
 from math import gcd, lcm, sqrt
@@ -57,7 +58,71 @@ class DeviationProgress(cp_model.CpSolverSolutionCallback):
         print(f"{self.wall_time:9.3f} s  Standard deviation improved: {deviation:.6g}", flush=True)
 
 
-def fairpair(elo, R, timeout=60):
+class FairPairProgress(cp_model.CpSolverSolutionCallback):
+    def __init__(self, source, tournament, elo):
+        super().__init__()
+        self.source = source
+        self.tournament = tournament
+        self.elo = [Fraction(str(rating)) for rating in elo]
+        self.round_count = int(tournament["settings"]["ROUNDS"])
+        self.number = 1
+        self.first_time = None
+        self.variables = None
+
+        games = []
+        for pairing in tournament["pairings"]:
+            games.extend(zip(pairing["white"], pairing["black"], strict=True))
+        self.best, average, deviation = self.evaluate(games)
+        print(
+            f"{source.name} | {len(games)} matcher | "
+            f"Genomsnittligt Elo-gap {average:.6f} | Standardavvikelse {deviation:.6f}",
+            flush=True,
+        )
+
+    def evaluate(self, games):
+        gaps = [abs(self.elo[white] - self.elo[black]) for white, black in games]
+        total = sum(gaps)
+        squared_sum = sum(gap ** 2 for gap in gaps)
+        average = total / len(gaps)
+        variance = squared_sum / len(gaps) - average ** 2
+        return (average, variance), float(average), sqrt(variance)
+
+    def on_solution_callback(self):
+        if self.first_time is None:
+            self.first_time = self.wall_time
+        selected = [key for key, variable in self.variables.items() if self.value(variable)]
+        score, average, deviation = self.evaluate((white, black) for white, black, _ in selected)
+        if score >= self.best:
+            return
+
+        pairings = [{"white": [], "black": [], "results": ""} for _ in range(self.round_count)]
+        for white, black, round_index in selected:
+            pairing = pairings[round_index]
+            pairing["white"].append(white)
+            pairing["black"].append(black)
+            pairing["results"] += "x"
+        snapshot = {**self.tournament, "pairings": pairings, "currRound": 0}
+        payload = json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
+        timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
+        while True:
+            destination = self.source.with_name(f"{self.source.stem}-{self.number:03d}.json")
+            try:
+                with destination.open("x", encoding="utf-8") as output:
+                    output.write(payload)
+                break
+            except FileExistsError:
+                self.number += 1
+
+        self.best = score
+        self.number += 1
+        print(
+            f"{timestamp} | Genomsnittligt Elo-gap {average:.6f} | "
+            f"Standardavvikelse {deviation:.6f} | {destination.name}",
+            flush=True,
+        )
+
+
+def fairpair(elo, R, timeout=60, progress=None):
     N = len(elo)
 
     assert N % 2 == 0
@@ -151,7 +216,10 @@ def fairpair(elo, R, timeout=60):
     solver.parameters.num_search_workers = 4
     solver.parameters.max_time_in_seconds = timeout
     started = perf_counter()
-    progress = Progress()
+    if progress is None:
+        progress = Progress()
+    else:
+        progress.variables = x
     status = solver.solve(model, progress)
 
     print("\nElo gap status:", solver.status_name(status))
@@ -162,7 +230,7 @@ def fairpair(elo, R, timeout=60):
 
     selected = [key for key, variable in x.items() if solver.value(variable)]
     initial_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
-    print(f"Average Elo gap: {mean(initial_gaps):.2f}", flush=True)
+    print(f"Average Elo gap: {float(mean(initial_gaps)):.2f}", flush=True)
     print(f"Standard deviation: {pstdev(initial_gaps):.2f}", flush=True)
 
     if status == cp_model.OPTIMAL:
@@ -178,8 +246,10 @@ def fairpair(elo, R, timeout=60):
         remaining = timeout - (perf_counter() - started)
         if remaining > 0:
             solver.parameters.max_time_in_seconds = remaining
-            deviation_progress = DeviationProgress(
-                squared_gaps, initial_squared_sum, optimal_gap, len(selected), divisor / denominator
+            deviation_progress = (
+                progress if isinstance(progress, FairPairProgress) else DeviationProgress(
+                    squared_gaps, initial_squared_sum, optimal_gap, len(selected), divisor / denominator
+                )
             )
             deviation_status = solver.solve(model, deviation_progress)
             print("Standard deviation status:", solver.status_name(deviation_status))
@@ -192,7 +262,7 @@ def fairpair(elo, R, timeout=60):
     for i, j, r in selected:
         rounds[r].append((i, j))
     match_gaps = [abs(elo[i] - elo[j]) for i, j, _ in selected]
-    print("Average Elo gap:", mean(match_gaps))
+    print("Average Elo gap:", float(mean(match_gaps)))
     print("Standard deviation:", pstdev(match_gaps))
 
     return rounds
@@ -266,27 +336,21 @@ def export_tournaments():
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "json_file", nargs="?", type=Path,
+        default=Path(__file__).with_name("2026-12-06 11-13 FairPair.json"),
+        help="FairPair-fil med spelare och befintlig lottning.",
+    )
     parser.add_argument("--export", action="store_true", help="Exportera fem ronder för 6–32 spelare (jämna antal).")
-    if parser.parse_args().export:
+    args = parser.parse_args()
+    if args.export:
         export_tournaments()
         return
 
-    elo = list(range(1500, 1500 + 30 * 50, 50))
-    rounds = fairpair(elo, R=5)
-    if rounds is None:
-        return
-
-    for r, games in enumerate(rounds, 1):
-        print(f"\nRound {r}")
-
-        for i, j in games:
-            print(
-                f"{i+1:3d} - {j+1:3d}",
-                elo[i], elo[j],
-                abs(elo[i] - elo[j])
-            )
-
-    print_pairing_matrix(elo, rounds)
+    tournament = json.loads(args.json_file.read_text(encoding="utf-8-sig"))
+    elo = [Fraction(str(player["elo"])) for player in tournament["players"]]
+    progress = FairPairProgress(args.json_file, tournament, elo)
+    fairpair(elo, R=progress.round_count, timeout=3600, progress=progress)
 
 
 if __name__ == "__main__":
