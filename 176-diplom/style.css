@@ -1,0 +1,227 @@
+﻿:root {
+  color-scheme: light;
+  font: 16px system-ui, sans-serif;
+  color: #30221b;
+  background: #ede6dd;
+}
+
+body { margin: 0; }
+
+.controls {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem .75rem;
+}
+
+.controls h1 { margin: 0; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+input { max-width: 100%; }
+
+button {
+  background: #582e25;
+  color: white;
+  padding: .65rem 1rem;
+  border: 0;
+  border-radius: .35rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .5; cursor: default; }
+
+#diplomas {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  padding: 0 1rem 2rem;
+}
+
+.diploma {
+  box-sizing: border-box;
+  width: min(100%, 277mm);
+  min-height: 187mm;
+  padding: 4mm;
+  border: 1mm solid #582e25;
+  background: #fffaf0;
+  color: #48271e;
+  font-family: Georgia, serif;
+  display: grid;
+  text-align: center;
+  box-shadow: 0 4px 18px #301c2024;
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  border: .7mm double #a77a3b;
+  padding: 8mm;
+  overflow-wrap: anywhere;
+}
+
+.frame p, .frame h2 { margin: 0; max-width: 100%; }
+
+.garland {
+  position: absolute;
+  top: 4mm;
+  left: 4mm;
+  width: min(15%, 36mm);
+  aspect-ratio: 1;
+  border: .45mm solid #516b3b;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 95% 0 0;
+  pointer-events: none;
+}
+
+.garland-right {
+  right: 4mm;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.garland span {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: 30%;
+  height: 15%;
+  transform: rotate(var(--angle));
+}
+
+.garland span::before, .garland span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0 85%;
+  background: linear-gradient(150deg, #80964c, #345734);
+  transform: rotate(-35deg);
+  transform-origin: left center;
+}
+
+.garland span::after {
+  background: linear-gradient(150deg, #49673a, #a4ac65);
+  transform: rotate(38deg);
+}
+
+.garland span:nth-child(1) { --top: 77%; --left: 0%; --angle: -77deg; }
+.garland span:nth-child(2) { --top: 53%; --left: 7%; --angle: -61deg; }
+.garland span:nth-child(3) { --top: 32%; --left: 21%; --angle: -46deg; }
+.garland span:nth-child(4) { --top: 14%; --left: 43%; --angle: -32deg; }
+.garland span:nth-child(5) { --top: 2%; --left: 67%; --angle: -15deg; }
+
+.board {
+  position: relative;
+  width: 30mm;
+  margin: 1mm 0;
+  border: .65mm solid #582e25;
+}
+
+.squares { display: block; width: 100%; }
+
+.board img:not(.squares) {
+  position: absolute;
+  width: 31%;
+  filter: drop-shadow(0 1px 1px #32241b75);
+}
+
+.knight { left: 18%; bottom: 12%; }
+.king { right: 12%; top: 10%; }
+
+.frame h2 {
+  display: flex;
+  align-items: center;
+  gap: clamp(2mm, 2vw, 8mm);
+  font-size: 58pt;
+  line-height: 1.03;
+  font-weight: normal;
+}
+
+.frame h2 span {
+  color: #a77a3b;
+  font-size: .29em;
+}
+
+.award {
+  color: #744824;
+  font: 600 15pt system-ui, sans-serif;
+}
+
+.recipient {
+  font-size: 34pt;
+  line-height: 1.08;
+}
+
+.frame footer {
+  position: relative;
+  max-width: 100%;
+  margin-top: 2mm;
+  padding: 3mm 5mm 0;
+  box-sizing: border-box;
+  border-top: .35mm solid #a77a3b;
+  font-size: 14pt;
+}
+
+.frame footer::before {
+  content: "";
+  position: absolute;
+  top: -1.15mm;
+  left: calc(50% - 1mm);
+  width: 2mm;
+  height: 2mm;
+  background: #a77a3b;
+  transform: rotate(45deg);
+}
+
+.frame .date {
+  margin-top: 1mm;
+  font-size: 11pt;
+}
+
+.signature {
+  width: fit-content;
+  min-width: min(52mm, 100%);
+  max-width: 100%;
+  margin: 11mm auto 0;
+  padding-top: 1.5mm;
+  border-top: .25mm solid #a77a3b;
+  font-size: 12pt;
+}
+
+.signature .signerTitle {
+  margin-top: .7mm;
+  font-size: 10pt;
+}
+
+@media screen and (max-width: 600px) {
+  .diploma { min-height: 0; }
+  .frame { padding: 12mm 3mm 6mm; }
+  .garland { width: min(12%, 20mm); }
+  .frame h2 { font-size: clamp(29pt, 11vw, 58pt); }
+  .recipient { font-size: clamp(20pt, 7vw, 34pt); }
+}
+
+@page { size: A4 landscape; margin: 10mm; }
+
+@media print {
+  :root { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .controls { display: none; }
+  #diplomas { display: block; padding: 0; }
+  .diploma {
+    width: 100%;
+    min-height: 187mm;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .diploma + .diploma { break-before: page; }
+}

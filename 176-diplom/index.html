@@ -1,0 +1,51 @@
+﻿<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schackdiplom</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="controls">
+    <h1>Schackdiplom</h1>
+    <p>Välj en UTF-8-kodad textfil. Skriv <code>Turnering | Datum</code> på första raden, <code>Undertecknarens namn | Titel</code> på andra raden och sedan <code>Pris | Mottagare</code> för varje diplom.</p>
+    <div class="actions">
+      <label for="source">Textfil</label>
+      <input id="source" type="file" accept=".txt,text/plain" aria-describedby="status">
+      <button id="print" type="button" disabled>Skriv ut diplom</button>
+    </div>
+    <p id="status" role="status">Ingen textfil vald.</p>
+  </header>
+  <main id="diplomas" aria-label="Förhandsvisning av diplom"></main>
+  <template id="diploma">
+    <article class="diploma">
+      <div class="frame">
+        <div class="garland garland-left" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="garland garland-right" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="board" aria-hidden="true">
+          <img class="squares" src="assets/brown.png" alt="">
+          <img class="knight" src="assets/wN.svg" alt="">
+          <img class="king" src="assets/bK.svg" alt="">
+        </div>
+        <h2><span aria-hidden="true">❖</span> Diplom <span aria-hidden="true">❖</span></h2>
+        <p class="award"></p>
+        <p class="recipient"></p>
+        <footer>
+          <p class="tournament"></p>
+          <p class="date"></p>
+          <div class="signature">
+            <p class="signer"></p>
+            <p class="signerTitle"></p>
+          </div>
+        </footer>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
