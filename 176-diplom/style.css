@@ -49,7 +49,10 @@ button:disabled { opacity: .5; cursor: default; }
   min-height: 187mm;
   padding: 4mm;
   border: 1mm solid #582e25;
-  background: #fffaf0;
+  background:
+    repeating-linear-gradient(178deg, transparent 0 1.15mm, #8b5a3518 1.2mm 1.3mm, transparent 1.36mm 2mm),
+    repeating-linear-gradient(1deg, #aa805020 0 .18mm, transparent .23mm 1.62mm),
+    linear-gradient(105deg, #e4caa2, #f8ead2 30%, #f5e5cb 75%, #dec19a);
   color: #48271e;
   font-family: Georgia, serif;
   display: grid;
@@ -71,54 +74,37 @@ button:disabled { opacity: .5; cursor: default; }
 
 .frame p, .frame h2 { margin: 0; max-width: 100%; }
 
-.garland {
+.bauble {
   position: absolute;
-  top: 4mm;
-  left: 4mm;
-  width: min(15%, 36mm);
+  top: 17mm;
+  right: 14mm;
+  width: 20mm;
   aspect-ratio: 1;
-  border: .45mm solid #516b3b;
-  border-right-color: transparent;
-  border-bottom-color: transparent;
-  border-radius: 95% 0 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffb59f 0%, #bd302b 28%, #761d29 82%);
+  box-shadow: 0 .4mm 1mm #582e2540;
   pointer-events: none;
 }
 
-.garland-right {
-  right: 4mm;
-  left: auto;
-  transform: scaleX(-1);
-}
-
-.garland span {
-  position: absolute;
-  top: var(--top);
-  left: var(--left);
-  width: 30%;
-  height: 15%;
-  transform: rotate(var(--angle));
-}
-
-.garland span::before, .garland span::after {
+.bauble::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: 0 85%;
-  background: linear-gradient(150deg, #80964c, #345734);
-  transform: rotate(-35deg);
-  transform-origin: left center;
+  bottom: 96%;
+  left: 36%;
+  width: 28%;
+  height: 1.4mm;
+  background: #ad823d;
 }
 
-.garland span::after {
-  background: linear-gradient(150deg, #49673a, #a4ac65);
-  transform: rotate(38deg);
+.bauble::after {
+  content: "";
+  position: absolute;
+  bottom: calc(96% + 1.4mm);
+  left: 50%;
+  width: .3mm;
+  height: 10mm;
+  background: #ad823d;
 }
-
-.garland span:nth-child(1) { --top: 77%; --left: 0%; --angle: -77deg; }
-.garland span:nth-child(2) { --top: 53%; --left: 7%; --angle: -61deg; }
-.garland span:nth-child(3) { --top: 32%; --left: 21%; --angle: -46deg; }
-.garland span:nth-child(4) { --top: 14%; --left: 43%; --angle: -32deg; }
-.garland span:nth-child(5) { --top: 2%; --left: 67%; --angle: -15deg; }
 
 .board {
   position: relative;
@@ -139,17 +125,12 @@ button:disabled { opacity: .5; cursor: default; }
 .king { right: 12%; top: 10%; }
 
 .frame h2 {
-  display: flex;
-  align-items: center;
-  gap: clamp(2mm, 2vw, 8mm);
+  color: #842e2c;
+  letter-spacing: .075em;
+  text-transform: uppercase;
   font-size: 58pt;
   line-height: 1.03;
   font-weight: normal;
-}
-
-.frame h2 span {
-  color: #a77a3b;
-  font-size: .29em;
 }
 
 .award {
@@ -170,17 +151,6 @@ button:disabled { opacity: .5; cursor: default; }
   box-sizing: border-box;
   border-top: .35mm solid #a77a3b;
   font-size: 14pt;
-}
-
-.frame footer::before {
-  content: "";
-  position: absolute;
-  top: -1.15mm;
-  left: calc(50% - 1mm);
-  width: 2mm;
-  height: 2mm;
-  background: #a77a3b;
-  transform: rotate(45deg);
 }
 
 .frame .date {
@@ -206,7 +176,9 @@ button:disabled { opacity: .5; cursor: default; }
 @media screen and (max-width: 600px) {
   .diploma { min-height: 0; }
   .frame { padding: 12mm 3mm 6mm; }
-  .garland { width: min(12%, 20mm); }
+  .bauble { top: 9mm; right: 4mm; width: clamp(9mm, 12vw, 15mm); }
+  .bauble::after { height: 6mm; }
+  .frame footer { max-width: 100%; }
   .frame h2 { font-size: clamp(29pt, 11vw, 58pt); }
   .recipient { font-size: clamp(20pt, 7vw, 34pt); }
 }
@@ -225,3 +197,5 @@ button:disabled { opacity: .5; cursor: default; }
   }
   .diploma + .diploma { break-before: page; }
 }
+
+
