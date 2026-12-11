@@ -38,9 +38,9 @@ Spelarna har
 
 Centralt placerad finns en indikator som visar vem som har rätt att begära undo.
 Den har tre lägen:
-* white (vit har rätt att begära undo)
-* = (båda har rätt att begära undo)
-* black (svart har rätt att begära undo)
+* Vit (vit har rätt att begära undo)
+* Grå (båda har rätt att begära undo)
+* Svart (svart har rätt att begära undo)
 
 Spelarna sitter vid varsin kortsida av iPaden. Spelarens klocka fortsätter
 gå medan Stockfish bedömer draget och spelaren väljer **Ok** eller
@@ -48,7 +48,7 @@ gå medan Stockfish bedömer draget och spelaren väljer **Ok** eller
 Tidstillägget ges när draget godkänns.
 Motståndarens bräde visar draget först efter godkännandet.
 
-Tryck på ångerrättsindikatorn i mitten (**=**, **white** eller **black**) för
+Tryck på ångerrättsindikatorn i mitten för
 att öppna partiinställningar, PGN och draglista. I den vyn döljs brädena.
 Klockorna pausas i inställningsvyn och fortsätter när du går tillbaka.
 

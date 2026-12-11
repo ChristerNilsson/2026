@@ -64,9 +64,10 @@ function renderControls() {
   const facing = game.review?.color ?? game.chess.turn();
   el('control-strip').classList.toggle('face-black', facing === 'b');
   const priority = undoPriority();
-  el('priority').textContent = priority;
   const rights = priority === '=' ? 'Båda får ångra' : (priority === 'white' ? 'Vit' : 'Svart') + ' får ångra';
-  el('toggle-settings').setAttribute('aria-label', 'Inställningar. ' + rights);
+  const settings = el('toggle-settings');
+  settings.dataset.priority = priority;
+  settings.setAttribute('aria-label', 'Inställningar. ' + rights);
   for (const color of colors) {
     const reviewing = game.phase === 'review' && game.review.color === color;
     const available = priority === '=' || priority === (color === 'w' ? 'white' : 'black');
