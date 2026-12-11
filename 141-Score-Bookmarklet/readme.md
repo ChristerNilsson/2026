@@ -124,10 +124,10 @@ Stäng rutan med **Stäng** eller Escape. Fungerar även efter score-bookmarklet
 
 Källkoden finns i `names.js`.
 
-## Elo, FIDE-id och namn som textfil
+## Elo, namn och FIDE-id som textfil
 
 Använd `elos-bookmarklet.txt` på turneringens deltagarlista eller ställningslista.
-`elos.js` öppnar en textfil i en ny flik med **Elo**, **FIDE-id** och **Namn**,
+`elos.js` öppnar en textfil i en ny flik med **Elo**, **namn** och **FIDE-id**,
 separerade med kommatecken, en spelare per rad i fallande ratingordning. Om nya flikar blockeras laddas filen
 ned i stället. Svenska tecken bevaras med UTF-8.
 

@@ -59,7 +59,7 @@
   }
   const text = players.map(player => {
     const name = /[,"]/.test(player.name) ? `"${player.name.replace(/"/g, '""')}"` : player.name;
-    return [player.elo, player.fideId, name].join(',');
+    return [player.elo, name, player.fideId].join(',');
   }).join('\r\n') + '\r\n';
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   if (tab && !tab.closed) {
