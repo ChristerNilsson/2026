@@ -73,6 +73,8 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 .control-strip.face-black .black-clock{flex-direction:row-reverse}
 .player output{font-size:clamp(.7rem,2.4vw,1.15rem);white-space:nowrap}
 .control-strip button{height:33px;padding:0 4px;font-size:clamp(.69rem,2.4vw,.84rem);touch-action:manipulation}
+.control-strip button[id^="accept-"]{width:33px;flex-shrink:0;background:#216e39;border-color:#76c68d}
+.control-strip button[id^="undo-"]{width:33px;flex-shrink:0;background:#a22c33;border-color:#ed8e94}
 #toggle-settings{grid-area:settings;width:100%;background:#7c7c7c;color:#111;border-color:#aaa;font-weight:750}
 #toggle-settings[data-priority="white"]{background:#fff;color:#111;border-color:#fff}
 #toggle-settings[data-priority="black"]{background:#000;color:#fff;border-color:#aaa}
