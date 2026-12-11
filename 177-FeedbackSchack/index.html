@@ -1,0 +1,77 @@
+﻿<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schack med draganalys</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <section id="table" class="table" aria-label="Parti">
+    <section class="seat seat-black" aria-label="Svarts sida">
+      <div id="board-b" class="board" aria-label="Svarts schackbräde"></div>
+      <div class="player">
+        <button id="undo-b" type="button" disabled>Ångra</button>
+        <button id="accept-b" class="primary" type="button" disabled>Godkänn</button>
+        <output id="clock-b" aria-label="Svarts tid">15:00</output>
+        <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
+      </div>
+      <div id="promotion-b" class="actions promotion" aria-label="Välj pjäs" hidden></div>
+    </section>
+    <div class="center">
+      <button id="toggle-settings" type="button" title="Inställningar" aria-controls="settings-panel" aria-label="Inställningar. Båda får ångra"><span id="priority">=</span></button>
+      <p id="status" role="status">Välj inställningar och starta ett parti.</p>
+    </div>
+    <section class="seat" aria-label="Vits sida">
+      <div id="board-w" class="board" aria-label="Vits schackbräde"></div>
+      <div class="player">
+        <button id="undo-w" type="button" disabled>Ångra</button>
+        <button id="accept-w" class="primary" type="button" disabled>Godkänn</button>
+        <output id="clock-w" aria-label="Vits tid">15:00</output>
+        <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
+      </div>
+      <div id="promotion-w" class="actions promotion" aria-label="Välj pjäs" hidden></div>
+    </section>
+  </section>
+  <div id="settings-panel" class="game-panel" hidden>
+    <button id="close-settings" type="button">Till brädena</button>
+    <section aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Partiinställningar</h2>
+      <form id="settings">
+        <label>Startposition (FEN, valfritt)<input name="fen" spellcheck="false" placeholder="Standarduppställning"></label>
+        <label>Betänketid<input name="time" pattern="[0-9]{1,3}\+[0-9]{1,3}" value="15+10" required></label>
+        <fieldset>
+          <legend>Domarens sökgräns</legend>
+          <div class="fields">
+            <label>Begränsa med<select name="limit"><option value="nodes">Noder</option><option value="movetime">Sekunder</option><option value="depth">Sökdjup</option></select></label>
+            <label id="limit-label"><span>Antal noder</span><input name="amount" type="number" min="100" max="10000000" value="1000000" required></label>
+          </div>
+        </fieldset>
+        <button type="submit" class="primary" id="start">Starta parti</button>
+        <p id="settings-error" role="alert" hidden></p>
+      </form>
+    </section>
+    <section>
+      <h2>PGN och Lichess</h2>
+      <textarea id="pgn" aria-label="Partiets PGN" readonly rows="5"></textarea>
+      <div class="actions">
+        <button id="download" type="button" disabled>Ladda ned PGN</button>
+        <a id="lichess" target="_blank" rel="noopener noreferrer" href="https://lichess.org/analysis" hidden>Analysera på Lichess</a>
+      </div>
+      <p id="lichess-hint" hidden>Klistra in PGN på Lichess för att analysera hela partiet.</p>
+    </section>
+    <section class="move-list" aria-labelledby="move-list-title">
+      <h2 id="move-list-title">Draglista</h2>
+      <div class="move-list-scroll" tabindex="0">
+        <table aria-labelledby="move-list-title">
+          <thead><tr><th scope="col">Nr</th><th scope="col">Vit</th><th scope="col">Svart</th></tr></thead>
+          <tbody id="move-history"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
