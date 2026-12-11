@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Feedbackschack">
+  <meta name="theme-color" content="#171b19">
   <title>Schack med draganalys</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -12,26 +16,28 @@
   <section id="table" class="table" aria-label="Parti">
     <section class="seat seat-black" aria-label="Svarts sida">
       <div id="board-b" class="board" aria-label="Svarts schackbräde"></div>
-      <div class="player">
-        <button id="undo-b" type="button" disabled>Ångra</button>
-        <button id="accept-b" class="primary" type="button" disabled>Godkänn</button>
-        <output id="clock-b" aria-label="Svarts tid">15:00</output>
-        <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
-      </div>
       <div id="promotion-b" class="actions promotion" aria-label="Välj pjäs" hidden></div>
     </section>
     <div class="center">
-      <button id="toggle-settings" type="button" title="Inställningar" aria-controls="settings-panel" aria-label="Inställningar. Båda får ångra"><span id="priority">=</span></button>
-      <p id="status" role="status">Välj inställningar och starta ett parti.</p>
+      <div id="control-strip" class="control-strip">
+        <div class="player white-clock">
+          <output id="clock-w" aria-label="Vits tid">15:00</output>
+          <button id="accept-w" class="primary" type="button" disabled hidden>Ok</button>
+          <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
+          <button id="undo-b" type="button" disabled hidden>Ångra</button>
+        </div>
+        <button id="toggle-settings" type="button" title="Inställningar" aria-controls="settings-panel" aria-label="Inställningar. Båda får ångra"><span id="priority">=</span></button>
+        <div class="player black-clock">
+          <output id="clock-b" aria-label="Svarts tid">15:00</output>
+          <button id="accept-b" class="primary" type="button" disabled hidden>Ok</button>
+          <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
+          <button id="undo-w" type="button" disabled hidden>Ångra</button>
+        </div>
+      </div>
+      <p id="status" role="status"></p>
     </div>
     <section class="seat" aria-label="Vits sida">
       <div id="board-w" class="board" aria-label="Vits schackbräde"></div>
-      <div class="player">
-        <button id="undo-w" type="button" disabled>Ångra</button>
-        <button id="accept-w" class="primary" type="button" disabled>Godkänn</button>
-        <output id="clock-w" aria-label="Vits tid">15:00</output>
-        <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
-      </div>
       <div id="promotion-w" class="actions promotion" aria-label="Välj pjäs" hidden></div>
     </section>
   </section>

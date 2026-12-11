@@ -2,6 +2,11 @@
 
 [Starta appen via GitHub Pages](https://christernilsson.github.io/2026/177-FeedbackSchack/index.html)
 
+På iPad kan du öppna sidan i Safari och välja **Dela → Lägg till på
+hemskärmen**. Slå på **Öppna som webbapp** om alternativet visas. Starta
+sedan Feedbackschack från hemskärmen för att spela utan Safaris flikar och
+adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados)
+
 Syfte:
 
 Man ska spela ett parti schack mellan två människor.
@@ -37,14 +42,15 @@ Den har tre lägen:
 * = (båda har rätt att begära undo)
 * black (svart har rätt att begära undo)
 
-Spelarna sitter vid varsin kortsida av iPaden. Efter varje drag pausas
-klockorna medan Stockfish bedömer draget och spelaren väljer **Godkänn**
-eller **Ångra**. Betänketiden som redan använts dras även om draget ångras.
+Spelarna sitter vid varsin kortsida av iPaden. Spelarens klocka fortsätter
+gå medan Stockfish bedömer draget och spelaren väljer **Ok** eller
+**Ångra**. Betänketiden som redan använts dras även om draget ångras.
 Tidstillägget ges när draget godkänns.
+Motståndarens bräde visar draget först efter godkännandet.
 
 Tryck på ångerrättsindikatorn i mitten (**=**, **white** eller **black**) för
 att öppna partiinställningar, PGN och draglista. I den vyn döljs brädena.
-En aktiv spelklocka fortsätter gå i inställningsvyn.
+Klockorna pausas i inställningsvyn och fortsätter när du går tillbaka.
 
 Vid lika många ångringar får båda ångra sitt eget drag. När en spelare har
 ångrat en gång mer får den andra spelaren förtur tills antalet är lika igen.

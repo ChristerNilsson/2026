@@ -1,0 +1,10 @@
+{
+  "name": "Feedbackschack",
+  "short_name": "Feedbackschack",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171b19",
+  "theme_color": "#171b19",
+  "lang": "sv"
+}

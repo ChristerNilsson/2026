@@ -37,6 +37,13 @@ function stopClock() {
   game.running = null;
 }
 
+function resumeClock() {
+  if (!el('settings-panel').hidden || game.running) return;
+  if (game.phase !== 'play' && game.phase !== 'evaluating' && game.phase !== 'review') return;
+  game.running = game.review?.color ?? game.chess.turn();
+  game.started = performance.now();
+}
+
 
 
 function renderClocks() {
@@ -54,6 +61,8 @@ function undoPriority() {
 }
 
 function renderControls() {
+  const facing = game.review?.color ?? game.chess.turn();
+  el('control-strip').classList.toggle('face-black', facing === 'b');
   const priority = undoPriority();
   el('priority').textContent = priority;
   const rights = priority === '=' ? 'Båda får ångra' : (priority === 'white' ? 'Vit' : 'Svart') + ' får ångra';
@@ -61,12 +70,16 @@ function renderControls() {
   for (const color of colors) {
     const reviewing = game.phase === 'review' && game.review.color === color;
     const available = priority === '=' || priority === (color === 'w' ? 'white' : 'black');
-    el('accept-' + color).disabled = !reviewing;
-    el('undo-' + color).disabled = !reviewing || !available;
+    const accept = el('accept-' + color);
+    const undo = el('undo-' + color);
+    accept.hidden = accept.disabled = !reviewing;
+    undo.hidden = undo.disabled = !reviewing || !available;
     const output = el('evaluation-' + color);
     const feedback = game.feedback[color];
+    output.hidden = !feedback;
     output.textContent = feedback?.text ?? '';
     output.className = feedback?.className ?? '';
+    output.setAttribute('aria-label', feedback?.label ?? (feedback ? 'Dragbedömning ' + feedback.text : 'Dragbedömning'));
     el('promotion-' + color).hidden = !(game.phase === 'play' && game.chess.turn() === color && game.promotion);
   }
 }
@@ -75,11 +88,18 @@ function renderControls() {
 function renderBoard(color) {
   const board = el('board-' + color);
   const focus = board.contains(document.activeElement) ? document.activeElement.dataset.square : null;
-  let rows = game.chess.board();
-  if (color === 'b') rows = rows.reverse().map(row => row.reverse());
+  const pending = game.phase !== 'over' && game.review?.color === color ? game.review : null;
+  const rows = pending ? new Chess(pending.after).board() : game.chess.board();
+  if (color === 'b') {
+    rows.reverse();
+    for (const row of rows) row.reverse();
+  }
   const files = color === 'w' ? 'abcdefgh' : 'hgfedcba';
   const targets = new Set(game.phase === 'play' && game.chess.turn() === color && game.selected ? game.chess.moves({ square: game.selected, verbose: true }).map(move => move.to) : []);
-  const last = game.chess.history({ verbose: true }).at(-1);
+  const facing = game.review?.color ?? game.chess.turn();
+  const last = color === facing
+    ? pending ?? game.chess.history({ verbose: true }).at(-1)
+    : null;
   board.replaceChildren();
   rows.forEach((row, y) => row.forEach((piece, x) => {
     const rank = color === 'w' ? 8 - y : y + 1;
@@ -88,7 +108,6 @@ function renderBoard(color) {
     button.type = 'button';
     button.dataset.square = square;
     button.className = 'square';
-    button.classList.toggle('dark', (x + y) % 2 === 1);
     button.classList.toggle('last', [last?.from, last?.to].includes(square));
     button.classList.toggle('selected', targets.size > 0 && game.selected === square);
     button.classList.toggle('target', targets.has(square));
@@ -101,13 +120,6 @@ function renderBoard(color) {
       icon.alt = '';
       icon.draggable = false;
       button.append(icon);
-    }
-    for (const [show, className, value] of [[x === 0, 'rank', rank], [y === 7, 'file', files[x]]]) {
-      if (!show) continue;
-      const coord = document.createElement('span');
-      coord.className = 'coord ' + className;
-      coord.textContent = value;
-      button.append(coord);
     }
     board.append(button);
   }));
@@ -155,6 +167,7 @@ function renderMoveHistory() {
 
 function finish(result, message) {
   stopClock();
+  if (game.review) delete game.feedback[game.review.color];
   game.phase = 'over';
   game.engine?.close();
   game.selected = null;
@@ -206,36 +219,35 @@ function startTurn() {
     return;
   }
   game.phase = 'play';
-  game.running = game.chess.turn();
-  game.started = performance.now();
-  status(side(game.running) + ' drar' + (game.chess.inCheck() ? ' · schack' : ''));
+  resumeClock();
+  status(game.chess.inCheck() ? 'Schack' : '');
   render();
 }
 
 async function play(choice) {
   if (checkTimeout()) return;
   const current = game;
-  stopClock();
   const history = game.chess.history({ verbose: true });
   const move = game.chess.move(choice);
+  game.chess.undo();
   const color = move.color;
   game.review = move;
   game.selected = null;
   game.promotion = null;
   game.phase = 'evaluating';
-  game.feedback[color] = { text: 'Analyserar' };
-  status(side(color) + ' · ' + move.san);
+  game.feedback[color] = { text: '…', label: 'Stockfish analyserar draget' };
+  status('');
   render();
   try {
     const root = position(history);
     const best = await current.engine.search(root, current.limit);
-    if (current !== game) return;
+    if (current !== game || game.phase !== 'evaluating') return;
     const played = best.move === uci(move) ? best : await current.engine.search(root, current.limit, { move: uci(move) });
-    if (current !== game) return;
+    if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
     const value = loss(best.score, played.score);
     current.feedback[color] = { text: (value / 100).toFixed(2), className: lossColor(value) };
   } catch (error) {
-    if (current !== game) return;
+    if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
     current.feedback[color] = { text: '–' };
     status(error.message);
   }
@@ -279,7 +291,8 @@ for (const color of colors) {
 
   el('undo-' + color).addEventListener('click', () => {
     if (game.phase !== 'review' || game.review.color !== color || game.undoCount[color] > game.undoCount[other(color)]) return;
-    game.chess.undo();
+    if (checkTimeout()) return;
+    stopClock();
     delete game.feedback[color];
     game.undoCount[color]++;
     startTurn();
@@ -287,6 +300,9 @@ for (const color of colors) {
 
   el('accept-' + color).addEventListener('click', () => {
     if (game.phase !== 'review' || game.review.color !== color) return;
+    if (checkTimeout()) return;
+    stopClock();
+    game.chess.move(game.review);
     delete game.feedback[color];
     game.clocks[color] += game.increment;
     startTurn();
@@ -301,8 +317,11 @@ form.elements.limit.addEventListener('change', () => {
 });
 
 function showSettings(show) {
+  if (show && !checkTimeout()) stopClock();
   el('table').hidden = show;
   el('settings-panel').hidden = !show;
+  if (!show) resumeClock();
+  renderClocks();
   el(show ? 'close-settings' : 'toggle-settings').focus();
   window.scrollTo(0, 0);
 }
