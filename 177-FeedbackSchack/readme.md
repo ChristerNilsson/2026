@@ -53,9 +53,9 @@ Den har tre lägen:
 * Svart (svart har rätt att begära undo)
 
 Spelarna sitter vid varsin kortsida av iPaden. När Stockfish har bedömt
-draget får till-rutan en grön ram. Godkänn draget genom att trycka på
+draget blir till-rutan grön. Godkänn draget genom att trycka på
 den gröna knappen eller på till-rutan igen. Om du har ångerrätt kan du
-ångra genom att trycka på den röda knappen eller på från-rutan med röd ram.
+ångra genom att trycka på den röda knappen eller på den röda från-rutan.
 Klockan fortsätter gå
 under analysen och tills du väljer. Använd tid dras även om draget ångras.
 Tidstillägget ges när draget godkänns.
