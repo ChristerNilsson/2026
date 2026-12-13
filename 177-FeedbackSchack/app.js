@@ -1,5 +1,6 @@
 ﻿import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
 import { Engine, loss, uci } from './engine.js';
+import { startFen960 } from './chess960.js';
 
 const el = id => document.getElementById(id);
 const form = el('settings');
@@ -13,7 +14,8 @@ let game = {
   chess: new Chess(),
   phase: 'idle',
   clocks: { w: 910000, b: 910000 },
-  undoCount: { w: 0, b: 0 },
+  undoBalance: 0,
+  undoLimit: Number(form.elements.undoLimit.value),
   feedback: {},
   assessments: [],
 };
@@ -53,21 +55,24 @@ function renderClocks() {
   }
 }
 
-function undoPriority() {
-  const { w, b } = game.undoCount;
-  return w === b ? '=' : w < b ? 'white' : 'black';
-}
+// Positive values favor White. Undoing a move spends one step in that direction.
+const undoStep = color => color === 'w' ? -1 : 1;
+const hasUndoRight = color => Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
 
 function renderControls() {
   const facing = activePlayer();
   el('table').classList.toggle('single', singleBoard());
   el('table').classList.toggle('black-turn', facing === 'b');
   el('control-strip').classList.toggle('face-black', facing === 'b');
-  const priority = undoPriority();
-  const rights = priority === '=' ? 'Båda får ångra' : (priority === 'white' ? 'Vit' : 'Svart') + ' får ångra';
+  const { undoBalance } = game;
+  const allowed = colors.filter(hasUndoRight);
+  const rights = allowed.length === 2 ? 'Båda får ångra' :
+    allowed.length === 1 ? side(allowed[0]) + ' får ångra' : 'Ingen får ångra';
   const settings = el('toggle-settings');
-  settings.dataset.priority = priority;
-  settings.setAttribute('aria-label', 'Inställningar. ' + rights);
+  settings.textContent = String(undoBalance);
+  settings.dataset.priority = undoBalance > 0 ? 'white' : undoBalance < 0 ? 'black' : '=';
+  settings.title = 'Inställningar. Ångersaldo ' + undoBalance + '. ' + rights;
+  settings.setAttribute('aria-label', settings.title);
   for (const color of colors) {
     el('board-' + color).parentElement.hidden = singleBoard() && color !== facing;
     const reviewing = game.phase === 'review' && game.review.color === color;
@@ -165,7 +170,8 @@ function renderExport() {
   const link = el('lichess');
   link.hidden = !active;
   el('lichess-hint').hidden = !active;
-  link.href = 'https://lichess.org/analysis/standard/' + game.chess.fen().replaceAll(' ', '_');
+  const variant = game.chess960 ? 'chess960' : 'standard';
+  link.href = 'https://lichess.org/analysis/' + variant + '/' + game.chess.fen().replaceAll(' ', '_');
 }
 
 function renderMoveHistory() {
@@ -315,15 +321,14 @@ function acceptMove(color) {
 }
 
 function canUndo(color) {
-  return game.phase === 'review' && game.review.color === color &&
-    game.undoCount[color] <= game.undoCount[other(color)];
+  return game.phase === 'review' && game.review.color === color && hasUndoRight(color);
 }
 
 function undoMove(color) {
   if (!canUndo(color) || checkTimeout()) return;
   stopClock();
   delete game.feedback[color];
-  game.undoCount[color]++;
+  game.undoBalance += undoStep(color);
   startTurn();
 }
 
@@ -371,6 +376,15 @@ for (const color of colors) {
 }
 
 
+function updateVariant() {
+  const random = form.elements.variant.value === 'chess960';
+  form.elements.fen.disabled = random;
+  form.elements.fen.closest('label').hidden = random;
+  el('random-hint').hidden = !random;
+}
+form.elements.variant.addEventListener('change', updateVariant);
+updateVariant();
+
 function updateLimit() {
   for (const option of form.elements.limit.options) {
     const field = form.elements[option.value];
@@ -411,10 +425,12 @@ form.addEventListener('submit', async event => {
   const errorOutput = el('settings-error');
   errorOutput.hidden = true;
   const values = new FormData(form);
+  const chess960 = values.get('variant') === 'chess960';
+  const number = chess960 ? Math.floor(Math.random() * 960) : 518;
   let chess;
   try {
-    const fen = values.get('fen').trim();
-    chess = new Chess(fen || undefined);
+    const fen = chess960 ? startFen960(number) : values.get('fen').trim();
+    chess = new Chess(fen || undefined, { chess960 });
     if (chess.isGameOver()) throw new Error();
   } catch {
     errorOutput.textContent = 'Ange en giltig FEN för en position där partiet kan fortsätta.';
@@ -430,8 +446,10 @@ form.addEventListener('submit', async event => {
   game.engine?.close();
   const current = {
     chess,
+    chess960,
     startFen: chess.fen(),
-    undoCount: { w: 0, b: 0 },
+    undoBalance: 0,
+    undoLimit: Number(values.get('undoLimit')),
     feedback: {},
     assessments: [],
     clocks: { w: time, b: time },
@@ -440,13 +458,16 @@ form.addEventListener('submit', async event => {
     phase: 'loading',
   };
   game = current;
+  el('random-number').hidden = !chess960;
+  el('random-number').textContent = 'Partiets startställning: ' + number;
+  if (chess960) chess.setHeader('Variant', 'Chess960');
   chess.setHeader('Event', 'Schack med draganalys');
   const today = new Date();
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
   chess.setHeader('Date', `${today.getFullYear()}.${month}.${day}`);
   chess.setHeader('TimeControl', minutes * 60 + '+' + seconds);
-  if (game.startFen !== DEFAULT_POSITION) {
+  if (chess960 || game.startFen !== DEFAULT_POSITION) {
     chess.setHeader('SetUp', '1');
     chess.setHeader('FEN', game.startFen);
   }
@@ -456,7 +477,7 @@ form.addEventListener('submit', async event => {
   render();
   try {
     game.engine = new Engine();
-    await game.engine.init();
+    await game.engine.init(chess960);
     if (current === game) startTurn();
   } catch (error) {
     if (current === game) finish('*', error.message);

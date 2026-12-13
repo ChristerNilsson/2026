@@ -30,6 +30,13 @@ adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad
 Ange spelarnas namn under **Vit** och **Svart** i partiinställningarna.
 Namnen visas i draglistan och sparas i PGN. Tomma fält ger Vit och Svart.
 
+### Startställning
+
+**Missionärställningen (518)** är standard. Här kan du också ange en egen FEN.
+Med **FischerRandom** lottas en av de 960 startställningarna när du startar
+ett parti. Numret visas i inställningarna. Gör rockad genom att välja
+kungen och sedan det egna tornet. PGN innehåller varianten och startställningen.
+
 ###  Antal bräden
 
 * **Ett gemensamt bräde** (standard) ligger stilla. När spelaren godkänner sitt drag
@@ -73,11 +80,17 @@ Klicka på Starta parti.
 3. Avläs dragets värde och acceptera genom att klicka på grön ruta eller knapp
 4. Ångra med röd ruta eller knapp
 
-Centralt placerad finns en indikator som visar vem som har rätt att begära undo.
-Den har tre lägen:
-* Vit (vit har rätt att begära undo)
-* Grå (båda har rätt att begära undo)
-* Svart (svart har rätt att begära undo)
+Mittknappen visar skillnaden i antal ångringar. Varje parti börjar på 0.
+När vit ångrar minskar värdet med 1. När svart ångrar ökar det med 1.
+Positiva tal visas på vit bakgrund, negativa på svart och 0 på grå.
+
+Välj **Ångersaldo** i inställningarna innan partiet startar.
+
+* **0** stänger av ångringar. Dragbedömningen visas fortfarande.
+* **−1 0 1** (standard) tillåter en ångring mer än motståndaren.
+* **−2 −1 0 1 2** tillåter två ångringar mer än motståndaren.
+
+En spelare kan ångra så länge det nya värdet ligger inom det valda intervallet.
 
 Spelarna sitter vid varsin kortsida av iPaden. När Stockfish har bedömt
 draget blir till-rutan grön. Godkänn draget genom att trycka på
@@ -92,8 +105,6 @@ Tryck på ångerrättsindikatorn i mitten för
 att öppna partiinställningar, PGN och draglista. I den vyn döljs brädena.
 Klockorna pausas i inställningsvyn och fortsätter när du går tillbaka.
 
-Vid lika många ångringar får båda ångra sitt eget drag. När en spelare har
-ångrat en gång mer får den andra spelaren förtur tills antalet är lika igen.
 CPL visas i hela centibönder. Ett perfekt drag visas som en grön nolla.
 Draglistan visar CPL för varje godkänt drag. Om Stockfish föredrog
 ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas inte.

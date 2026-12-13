@@ -61,7 +61,22 @@
             <option value="2">Två bräden</option>
           </select>
         </label>
-        <label>Startposition (FEN, valfritt)<input name="fen" spellcheck="false" placeholder="Standarduppställning"></label>
+        <label>Ångersaldo
+          <select name="undoLimit">
+            <option value="0">0 (ingen ångring)</option>
+            <option value="1" selected>−1 0 1</option>
+            <option value="2">−2 −1 0 1 2</option>
+          </select>
+        </label>
+        <label>Startställning
+          <select name="variant">
+            <option value="standard" selected>Missionärställningen (518)</option>
+            <option value="chess960">FischerRandom</option>
+          </select>
+        </label>
+        <label>Egen FEN (valfritt)<input name="fen" spellcheck="false" placeholder="Ersätter standarduppställningen"></label>
+        <p id="random-hint" hidden>En ställning lottas vid partistart. För rockad, välj kungen och sedan tornet.</p>
+        <p id="random-number" hidden></p>
         <fieldset>
           <legend>Betänketid</legend>
           <div class="fields">

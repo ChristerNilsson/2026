@@ -8,6 +8,7 @@ const files = new Map([
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/chess960.js', ['chess960.js', 'text/javascript; charset=utf-8']],
   ['/engine.js', ['engine.js', 'text/javascript; charset=utf-8']],
   ['/vendor/chess.js', ['vendor/chess.js', 'text/javascript; charset=utf-8']],
   ['/vendor/brown.png', ['vendor/brown.png', 'image/png']],

@@ -34,8 +34,9 @@ export class Engine {
     });
   }
 
-  async init() {
+  async init(chess960 = false) {
     await this.exchange(['uci'], line => line === 'uciok' || undefined);
+    if (chess960) this.worker.postMessage('setoption name UCI_Chess960 value true');
     await this.exchange(['isready'], line => line === 'readyok' || undefined);
   }
 
