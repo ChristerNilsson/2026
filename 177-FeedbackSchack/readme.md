@@ -32,9 +32,12 @@ Namnen visas i draglistan och sparas i PGN. Tomma fält ger Vit och Svart.
 
 ### Startställning
 
-**Missionärställningen (518)** är standard. Här kan du också ange en egen FEN.
-Med **FischerRandom** lottas en av de 960 startställningarna när du startar
-ett parti. Numret visas i inställningarna. Gör rockad genom att välja
+* **Blankt** ger klassiskt schack. Du kan också ange en egen FEN.
+* **0–959** väljer en exakt FischerRandom-ställning enligt Scharnagls
+  numrering. 518 ger den klassiska uppställningen.
+* **960** lottar en FischerRandom-ställning från 0 till 959 vid varje partistart.
+
+Numret visas i inställningarna. I FischerRandom gör du rockad genom att välja
 kungen och sedan det egna tornet. PGN innehåller varianten och startställningen.
 
 ###  Antal bräden

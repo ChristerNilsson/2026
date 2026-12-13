@@ -377,12 +377,12 @@ for (const color of colors) {
 
 
 function updateVariant() {
-  const random = form.elements.variant.value === 'chess960';
-  form.elements.fen.disabled = random;
-  form.elements.fen.closest('label').hidden = random;
-  el('random-hint').hidden = !random;
+  const chess960 = form.elements.startPosition.value.trim() !== '';
+  form.elements.fen.disabled = chess960;
+  form.elements.fen.closest('label').hidden = chess960;
+  el('random-hint').hidden = !chess960;
 }
-form.elements.variant.addEventListener('change', updateVariant);
+form.elements.startPosition.addEventListener('input', updateVariant);
 updateVariant();
 
 function updateLimit() {
@@ -425,8 +425,15 @@ form.addEventListener('submit', async event => {
   const errorOutput = el('settings-error');
   errorOutput.hidden = true;
   const values = new FormData(form);
-  const chess960 = values.get('variant') === 'chess960';
-  const number = chess960 ? Math.floor(Math.random() * 960) : 518;
+  const input = values.get('startPosition').trim();
+  const chess960 = input !== '';
+  if (chess960 && (!/^[0-9]{1,3}$/.test(input) || Number(input) > 960)) {
+    errorOutput.textContent = 'Lämna startställningen blank eller ange ett heltal från 0 till 960.';
+    errorOutput.hidden = false;
+    form.elements.startPosition.focus();
+    return;
+  }
+  const number = Number(input) === 960 ? Math.floor(Math.random() * 960) : Number(input);
   let chess;
   try {
     const fen = chess960 ? startFen960(number) : values.get('fen').trim();
