@@ -14,6 +14,7 @@
 <body>
 <main>
   <section id="table" class="table" aria-label="Parti">
+    <div id="opponent-name" hidden></div>
     <section class="seat seat-black" aria-label="Svarts sida">
       <div id="board-b" class="board" aria-label="Svarts schackbräde"></div>
       <div id="promotion-b" class="actions promotion" aria-label="Välj pjäs" hidden></div>
@@ -21,14 +22,14 @@
     <div class="center">
       <div id="control-strip" class="control-strip">
         <div class="player white-clock">
-          <output id="clock-w" aria-label="Vits tid">15:00</output>
+          <output id="clock-w" aria-label="Vits tid">15:10</output>
           <button id="accept-w" class="primary" type="button" aria-label="Godkänn draget" disabled hidden></button>
           <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
           <button id="undo-b" type="button" aria-label="Ångra" disabled hidden></button>
         </div>
         <button id="toggle-settings" type="button" title="Inställningar" aria-controls="settings-panel" aria-label="Inställningar. Båda får ångra"></button>
         <div class="player black-clock">
-          <output id="clock-b" aria-label="Svarts tid">15:00</output>
+          <output id="clock-b" aria-label="Svarts tid">15:10</output>
           <button id="accept-b" class="primary" type="button" aria-label="Godkänn draget" disabled hidden></button>
           <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
           <button id="undo-w" type="button" aria-label="Ångra" disabled hidden></button>

@@ -12,7 +12,7 @@ const activePlayer = () => game.review?.color ?? game.chess.turn();
 let game = {
   chess: new Chess(),
   phase: 'idle',
-  clocks: { w: 900000, b: 900000 },
+  clocks: { w: 910000, b: 910000 },
   undoCount: { w: 0, b: 0 },
   feedback: {},
   assessments: [],
@@ -143,15 +143,22 @@ function renderBoard(color) {
 
 
 
-function renderExport() {
-  const active = game.phase !== 'idle';
+function renderPlayerNames() {
+  const opponent = el('opponent-name');
+  opponent.hidden = !singleBoard();
   for (const color of colors) {
     const tag = color === 'w' ? 'White' : 'Black';
     const name = form.elements[tag.toLowerCase()].value.trim();
     el('player-' + color).textContent = name ? side(color) + ' · ' + name : side(color);
     // chess.js writes header values verbatim.
-    if (active) game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
+    if (game.phase !== 'idle') game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
+    if (color === other(activePlayer())) opponent.textContent = name || side(color);
   }
+}
+
+function renderExport() {
+  renderPlayerNames();
+  const active = game.phase !== 'idle';
   const pgn = el('pgn');
   pgn.value = active ? game.chess.pgn({ maxWidth: 78 }) : '';
   el('download').disabled = !active;
@@ -417,7 +424,7 @@ form.addEventListener('submit', async event => {
 
   const minutes = Number(values.get('minutes'));
   const seconds = Number(values.get('seconds'));
-  const time = minutes * 60 * 1000;
+  const time = (minutes * 60 + seconds) * 1000;
   const kind = values.get('limit');
   const amount = Number(values.get(kind));
   game.engine?.close();

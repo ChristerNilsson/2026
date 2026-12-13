@@ -63,6 +63,8 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 }
 .single .seat{grid-area:2/1}
 .single .center{grid-area:3/1}
+.single #opponent-name{grid-area:1/1;align-self:center;max-width:var(--board-size);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.2rem;font-weight:600}
+.single.black-turn #opponent-name{grid-row:3;transform:rotate(180deg)}
 .single.black-turn .center{grid-row:1;transform:rotate(180deg)}
 .single .seat-black,.single .control-strip.face-black{transform:none}
 .single .seat-black .piece{transform:rotate(180deg)}

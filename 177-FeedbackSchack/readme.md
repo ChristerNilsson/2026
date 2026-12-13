@@ -39,6 +39,7 @@ Under **Antal bräden** kan ni byta visning även under ett parti.
   Motståndarens bräde visar draget först efter godkännandet.
 * **Ett gemensamt bräde** (standard) ligger stilla. När spelaren godkänner sitt drag
   flyttas knapppanelen till motståndaren och pjäserna vrids 180 grader.
+  Den aktiva spelaren ser motståndarens namn på andra sidan brädet.
   Om spelaren ångrar draget stannar panelen kvar.
 
 Spelarna har
@@ -58,7 +59,9 @@ den gröna knappen eller på till-rutan igen. Om du har ångerrätt kan du
 ångra genom att trycka på den röda knappen eller på den röda från-rutan.
 Klockan fortsätter gå
 under analysen och tills du väljer. Använd tid dras även om draget ångras.
-Tidstillägget ges när draget godkänns.
+Båda klockorna börjar med grundtiden plus det första tidstillägget.
+Vid 15+10 visar de alltså 15:10. När ett drag godkänns får spelaren
+tidstillägget för sitt nästa drag.
 
 Tryck på ångerrättsindikatorn i mitten för
 att öppna partiinställningar, PGN och draglista. I den vyn döljs brädena.
