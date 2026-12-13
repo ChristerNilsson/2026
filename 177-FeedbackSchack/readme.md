@@ -30,10 +30,20 @@ Ide
 stockfish.js används för att beräkna ett drags kvalitet. Bäst är noll.
 Partiet ska spelas mellan två spelare på en gemensam iPad i porträttläge.
 
-Spelarna har 
-* ett eget bräde
+Ange spelarnas namn under **Vit** och **Svart** i partiinställningarna.
+Namnen visas i draglistan och sparas i PGN. Tomma fält ger Vit och Svart.
+
+Under **Antal bräden** kan ni byta visning även under ett parti.
+
+* **Två bräden** ger varje spelare ett eget bräde.
+  Motståndarens bräde visar draget först efter godkännandet.
+* **Ett gemensamt bräde** (standard) ligger stilla. När spelaren godkänner sitt drag
+  flyttas knapppanelen till motståndaren och pjäserna vrids 180 grader.
+  Om spelaren ångrar draget stannar panelen kvar.
+
+Spelarna har
 * Knappen undo
-* utvärdering. T ex +0.12. Visa med färg styrkan på draget. 0.00 är grönt
+* Dragbedömningen visar förlusten i centibönder. Färgen anger dragets styrka.
 * Tid kvar
 
 Centralt placerad finns en indikator som visar vem som har rätt att begära undo.
@@ -42,11 +52,13 @@ Den har tre lägen:
 * Grå (båda har rätt att begära undo)
 * Svart (svart har rätt att begära undo)
 
-Spelarna sitter vid varsin kortsida av iPaden. Spelarens klocka fortsätter
-gå medan Stockfish bedömer draget och spelaren väljer **Ok** eller
-**Ångra**. Betänketiden som redan använts dras även om draget ångras.
+Spelarna sitter vid varsin kortsida av iPaden. När Stockfish har bedömt
+draget får till-rutan en grön ram. Godkänn draget genom att trycka på
+den gröna knappen eller på till-rutan igen. Om du har ångerrätt kan du
+ångra genom att trycka på den röda knappen eller på från-rutan med röd ram.
+Klockan fortsätter gå
+under analysen och tills du väljer. Använd tid dras även om draget ångras.
 Tidstillägget ges när draget godkänns.
-Motståndarens bräde visar draget först efter godkännandet.
 
 Tryck på ångerrättsindikatorn i mitten för
 att öppna partiinställningar, PGN och draglista. I den vyn döljs brädena.
@@ -54,10 +66,11 @@ Klockorna pausas i inställningsvyn och fortsätter när du går tillbaka.
 
 Vid lika många ångringar får båda ångra sitt eget drag. När en spelare har
 ångrat en gång mer får den andra spelaren förtur tills antalet är lika igen.
-CPL visas i bondenheter, så 0.12 motsvarar 12 centibönder. Ett perfekt drag
-visas som grönt 0.00. Bedömningen försvinner när draget godkänns eller ångras.
-Vid mattsökningar
-räknas forcerad vinst och förlust som +100 respektive −100 bönder oavsett
+CPL visas i hela centibönder. Ett perfekt drag visas som en grön nolla.
+Draglistan visar CPL för varje godkänt drag. Om Stockfish föredrog
+ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas inte.
+Vid mattsökningar räknas forcerad vinst och förlust som
++10 000 respektive −10 000 centibönder oavsett
 antalet drag till matt.
 
 ## Kör lokalt

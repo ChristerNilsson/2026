@@ -44,6 +44,8 @@ After each round:
 
 The maximum value for generated start and target numbers starts at `20` and increases by `5` per level. Intermediate results may be up to six digits.
 
+The game skips the previous round's start and target pair. It chooses a puzzle whose shortest solution takes as many steps as the level. If none is available, it chooses a puzzle with the longest possible shortest solution within the current limits.
+
 ## Results
 
 When both players are done, the result page shows three aligned columns:

@@ -4,20 +4,18 @@ import { Engine, loss, uci } from './engine.js';
 const el = id => document.getElementById(id);
 const form = el('settings');
 const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p: 'bonde' };
-const limits = {
-  nodes: { label: 'Antal noder', min: 100, max: 10000000, value: 1000000, step: 1 },
-  movetime: { label: 'Antal sekunder', min: 0.1, max: 30, value: 1, step: 0.1 },
-  depth: { label: 'Antal nivåer', min: 1, max: 20, value: 20, step: 1 },
-};
 
 
 const colors = ['w', 'b'];
+const singleBoard = () => form.elements.boards.value === '1';
+const activePlayer = () => game.review?.color ?? game.chess.turn();
 let game = {
   chess: new Chess(),
   phase: 'idle',
   clocks: { w: 900000, b: 900000 },
   undoCount: { w: 0, b: 0 },
   feedback: {},
+  assessments: [],
 };
 
 
@@ -40,7 +38,7 @@ function stopClock() {
 function resumeClock() {
   if (!el('settings-panel').hidden || game.running) return;
   if (game.phase !== 'play' && game.phase !== 'evaluating' && game.phase !== 'review') return;
-  game.running = game.review?.color ?? game.chess.turn();
+  game.running = activePlayer();
   game.started = performance.now();
 }
 
@@ -61,7 +59,9 @@ function undoPriority() {
 }
 
 function renderControls() {
-  const facing = game.review?.color ?? game.chess.turn();
+  const facing = activePlayer();
+  el('table').classList.toggle('single', singleBoard());
+  el('table').classList.toggle('black-turn', facing === 'b');
   el('control-strip').classList.toggle('face-black', facing === 'b');
   const priority = undoPriority();
   const rights = priority === '=' ? 'Båda får ångra' : (priority === 'white' ? 'Vit' : 'Svart') + ' får ångra';
@@ -69,12 +69,25 @@ function renderControls() {
   settings.dataset.priority = priority;
   settings.setAttribute('aria-label', 'Inställningar. ' + rights);
   for (const color of colors) {
+    el('board-' + color).parentElement.hidden = singleBoard() && color !== facing;
     const reviewing = game.phase === 'review' && game.review.color === color;
-    const available = priority === '=' || priority === (color === 'w' ? 'white' : 'black');
     const accept = el('accept-' + color);
-    const undo = el('undo-' + color);
     accept.hidden = accept.disabled = !reviewing;
-    undo.hidden = undo.disabled = !reviewing || !available;
+    const available = canUndo(color);
+    if (reviewing) {
+      const target = el('board-' + color).querySelector('[data-square="' + game.review.to + '"]');
+      target.classList.add('confirm');
+      target.title = 'Godkänn draget';
+      target.setAttribute('aria-label', 'Godkänn draget ' + game.review.san);
+      if (available) {
+        const source = el('board-' + color).querySelector('[data-square="' + game.review.from + '"]');
+        source.classList.add('undo');
+        source.title = 'Ångra draget';
+        source.setAttribute('aria-label', 'Ångra draget ' + game.review.san);
+      }
+    }
+    const undo = el('undo-' + color);
+    undo.hidden = undo.disabled = !available;
     const output = el('evaluation-' + color);
     const feedback = game.feedback[color];
     output.hidden = !feedback;
@@ -91,19 +104,20 @@ function renderBoard(color) {
   const focus = board.contains(document.activeElement) ? document.activeElement.dataset.square : null;
   const pending = game.phase !== 'over' && game.review?.color === color ? game.review : null;
   const rows = pending ? new Chess(pending.after).board() : game.chess.board();
-  if (color === 'b') {
+  const reversed = color === 'b' && !singleBoard();
+  if (reversed) {
     rows.reverse();
     for (const row of rows) row.reverse();
   }
-  const files = color === 'w' ? 'abcdefgh' : 'hgfedcba';
+  const files = reversed ? 'hgfedcba' : 'abcdefgh';
   const targets = new Set(game.phase === 'play' && game.chess.turn() === color && game.selected ? game.chess.moves({ square: game.selected, verbose: true }).map(move => move.to) : []);
-  const facing = game.review?.color ?? game.chess.turn();
+  const facing = activePlayer();
   const last = color === facing
     ? pending ?? game.chess.history({ verbose: true }).at(-1)
     : null;
   board.replaceChildren();
   rows.forEach((row, y) => row.forEach((piece, x) => {
-    const rank = color === 'w' ? 8 - y : y + 1;
+    const rank = reversed ? y + 1 : 8 - y;
     const square = files[x] + rank;
     const button = document.createElement('button');
     button.type = 'button';
@@ -131,6 +145,13 @@ function renderBoard(color) {
 
 function renderExport() {
   const active = game.phase !== 'idle';
+  for (const color of colors) {
+    const tag = color === 'w' ? 'White' : 'Black';
+    const name = form.elements[tag.toLowerCase()].value.trim();
+    el('player-' + color).textContent = name ? side(color) + ' · ' + name : side(color);
+    // chess.js writes header values verbatim.
+    if (active) game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
+  }
   const pgn = el('pgn');
   pgn.value = active ? game.chess.pgn({ maxWidth: 78 }) : '';
   el('download').disabled = !active;
@@ -146,7 +167,7 @@ function renderMoveHistory() {
   const rows = new Map();
   const moves = game.chess.history({ verbose: true });
   body.replaceChildren();
-  moves.forEach(move => {
+  moves.forEach((move, index) => {
     const number = move.before.split(' ')[5];
     if (!rows.has(number)) {
       const row = body.insertRow();
@@ -160,6 +181,16 @@ function renderMoveHistory() {
     }
     const cell = rows.get(number).cells[move.color === 'w' ? 1 : 2];
     cell.textContent = move.san;
+    const assessment = game.assessments[index];
+    const score = document.createElement('span');
+    score.className = assessment.className ?? '';
+    score.textContent = assessment.text;
+    cell.append(' ', score);
+    if (assessment.best) {
+      const suggestion = document.createElement('small');
+      suggestion.textContent = '(' + assessment.best + ')';
+      cell.append(suggestion);
+    }
   });
   if (body.rows.length > previousCount) body.parentElement.parentElement.scrollTop = body.scrollHeight;
 }
@@ -201,7 +232,7 @@ function position(moves) {
 
 
 function render() {
-  for (const color of colors) renderBoard(color);
+  for (const color of singleBoard() ? [activePlayer()] : colors) renderBoard(color);
   renderClocks();
   renderControls();
   renderExport();
@@ -243,22 +274,62 @@ async function play(choice) {
     const root = position(history);
     const best = await current.engine.search(root, current.limit);
     if (current !== game || game.phase !== 'evaluating') return;
-    const played = best.move === uci(move) ? best : await current.engine.search(root, current.limit, { move: uci(move) });
+    const sameMove = best.move === uci(move);
+    if (!sameMove) {
+      current.feedback[color].best = current.chess.moves({ verbose: true })
+        .find(candidate => uci(candidate) === best.move)?.san;
+    }
+    const played = sameMove ? best : await current.engine.search(root, current.limit, { move: uci(move) });
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
     const value = loss(best.score, played.score);
-    current.feedback[color] = { text: (value / 100).toFixed(2), className: lossColor(value) };
+    Object.assign(current.feedback[color], {
+      text: String(value),
+      label: 'Förlust i centibönder: ' + value,
+      className: lossColor(value),
+    });
   } catch (error) {
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
-    current.feedback[color] = { text: '–' };
+    current.feedback[color].text = '–';
+    current.feedback[color].label = 'Bedömning saknas';
     status(error.message);
   }
   current.phase = 'review';
   renderControls();
 }
 
+function acceptMove(color) {
+  if (game.phase !== 'review' || game.review.color !== color || checkTimeout()) return;
+  stopClock();
+  game.chess.move(game.review);
+  game.assessments.push(game.feedback[color]);
+  delete game.feedback[color];
+  game.clocks[color] += game.increment;
+  startTurn();
+}
+
+function canUndo(color) {
+  return game.phase === 'review' && game.review.color === color &&
+    game.undoCount[color] <= game.undoCount[other(color)];
+}
+
+function undoMove(color) {
+  if (!canUndo(color) || checkTimeout()) return;
+  stopClock();
+  delete game.feedback[color];
+  game.undoCount[color]++;
+  startTurn();
+}
+
 for (const color of colors) {
+  el('accept-' + color).addEventListener('click', () => acceptMove(color));
+  el('undo-' + color).addEventListener('click', () => undoMove(color));
   el('board-' + color).addEventListener('click', event => {
     const square = event.target.closest('.square')?.dataset.square;
+    if (game.phase === 'review') {
+      if (square === game.review.to) acceptMove(color);
+      else if (square === game.review.from) undoMove(color);
+      return;
+    }
     if (game.phase !== 'play' || game.chess.turn() !== color || !square || checkTimeout()) return;
     const moves = game.selected
       ? game.chess.moves({ square: game.selected, verbose: true }).filter(move => move.to === square)
@@ -290,32 +361,25 @@ for (const color of colors) {
     renderControls();
   });
 
-  el('undo-' + color).addEventListener('click', () => {
-    if (game.phase !== 'review' || game.review.color !== color || game.undoCount[color] > game.undoCount[other(color)]) return;
-    if (checkTimeout()) return;
-    stopClock();
-    delete game.feedback[color];
-    game.undoCount[color]++;
-    startTurn();
-  });
-
-  el('accept-' + color).addEventListener('click', () => {
-    if (game.phase !== 'review' || game.review.color !== color) return;
-    if (checkTimeout()) return;
-    stopClock();
-    game.chess.move(game.review);
-    delete game.feedback[color];
-    game.clocks[color] += game.increment;
-    startTurn();
-  });
 }
 
 
-form.elements.limit.addEventListener('change', () => {
-  const { label, ...constraints } = limits[form.elements.limit.value];
-  el('limit-label').firstElementChild.textContent = label;
-  Object.assign(form.elements.amount, constraints);
+function updateLimit() {
+  for (const option of form.elements.limit.options) {
+    const field = form.elements[option.value];
+    field.disabled = !option.selected;
+    field.closest('label').hidden = !option.selected;
+  }
+}
+for (const field of [form.elements.white, form.elements.black]) {
+  field.addEventListener('input', renderExport);
+}
+form.elements.boards.addEventListener('change', () => {
+  el('close-settings').textContent = singleBoard() ? 'Till brädet' : 'Till brädena';
+  render();
 });
+form.elements.limit.addEventListener('change', updateLimit);
+updateLimit();
 
 function showSettings(show) {
   if (show && !checkTimeout()) stopClock();
@@ -331,10 +395,12 @@ el('toggle-settings').addEventListener('click', () => {
   showSettings(true);
 });
 
-el('close-settings').addEventListener('click', () => showSettings(false));
-
 form.addEventListener('submit', async event => {
   event.preventDefault();
+  if (event.submitter !== el('start')) {
+    showSettings(false);
+    return;
+  }
   const errorOutput = el('settings-error');
   errorOutput.hidden = true;
   const values = new FormData(form);
@@ -349,30 +415,29 @@ form.addEventListener('submit', async event => {
     return;
   }
 
-  const [minutes, seconds] = values.get('time').split('+').map(Number);
-  if (!minutes && !seconds) {
-    errorOutput.textContent = 'Ange en betänketid större än 0+0.';
-    errorOutput.hidden = false;
-    return;
-  }
-  const time = (minutes * 60 || seconds) * 1000;
+  const minutes = Number(values.get('minutes'));
+  const seconds = Number(values.get('seconds'));
+  const time = minutes * 60 * 1000;
   const kind = values.get('limit');
-  const amount = Number(values.get('amount'));
+  const amount = Number(values.get(kind));
   game.engine?.close();
   const current = {
     chess,
     startFen: chess.fen(),
     undoCount: { w: 0, b: 0 },
     feedback: {},
+    assessments: [],
     clocks: { w: time, b: time },
     increment: seconds * 1000,
-    limit: kind + ' ' + (kind === 'movetime' ? Math.round(amount * 1000) : amount),
+    limit: kind + ' ' + amount,
     phase: 'loading',
   };
   game = current;
   chess.setHeader('Event', 'Schack med draganalys');
-  chess.setHeader('White', 'Vit');
-  chess.setHeader('Black', 'Svart');
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  chess.setHeader('Date', `${today.getFullYear()}.${month}.${day}`);
   chess.setHeader('TimeControl', minutes * 60 + '+' + seconds);
   if (game.startFen !== DEFAULT_POSITION) {
     chess.setHeader('SetUp', '1');

@@ -30,8 +30,8 @@ const PLAYERS = [
 const state = {
   level: 1,
   round: 1,
-  start: 12,
-  target: 13,
+  start: null,
+  target: null,
   roundStartedAt: performance.now(),
   roundFinished: false,
   nextReady: [false, false],
@@ -93,36 +93,6 @@ function currentMaxValue() {
   return START_MAX_VALUE + (Math.max(1, state.level) - 1) * MAX_VALUE_STEP;
 }
 
-function shortestPath(start, target) {
-  if (start === target) {
-    return [start];
-  }
-
-  const queue = [[start]];
-  const seen = new Set([start]);
-
-  while (queue.length) {
-    const path = queue.shift();
-    const value = path[path.length - 1];
-
-    for (const option of commandOptions(value)) {
-      if (seen.has(option.value)) {
-        continue;
-      }
-
-      const nextPath = [...path, option.value];
-      if (option.value === target) {
-        return nextPath;
-      }
-
-      seen.add(option.value);
-      queue.push(nextPath);
-    }
-  }
-
-  return null;
-}
-
 function remainingCommands(value) {
   if (value === state.target) {
     return 0;
@@ -163,33 +133,44 @@ function randomInt(min, max) {
 }
 
 function generateChallenge(level) {
-  const desiredSteps = Math.max(1, level);
+  const maxValue = currentMaxValue();
+  const starts = Array.from({ length: maxValue - 2 }, (_, index) => index + 3);
+  let bestSteps = 0;
+  let candidates = [];
 
-  for (let attempt = 0; attempt < 900; attempt += 1) {
-    const maxValue = currentMaxValue();
-    let value = randomInt(3, Math.max(3, maxValue));
-    const start = value;
+  while (starts.length) {
+    const [start] = starts.splice(randomInt(0, starts.length - 1), 1);
+    const paths = [[start]];
+    const seen = new Set([start]);
+    let unseenTargets = maxValue - 1;
 
-    for (let step = 0; step < desiredSteps; step += 1) {
-      const options = commandOptions(value).filter((option) => option.value !== value);
-      if (!options.length) {
-        break;
+    // Breadth-first search visits each target by a shortest path.
+    for (let index = 0; index < paths.length && unseenTargets > 0; index += 1) {
+      const path = paths[index];
+      const steps = path.length;
+      for (const { value } of commandOptions(path[path.length - 1])) {
+        // Even repeated halving must be able to get back into range.
+        if (seen.has(value) || value > maxValue * 2 ** (level - steps)) continue;
+        seen.add(value);
+        const optimal = [...path, value];
+        if (steps < level) paths.push(optimal);
+        if (value > maxValue) continue;
+        unseenTargets -= 1;
+        if (steps < bestSteps) continue;
+        if (start === state.start && value === state.target) continue;
+
+        if (steps > bestSteps) {
+          bestSteps = steps;
+          candidates = [];
+        }
+        candidates.push({ start, target: value, optimal });
       }
-      value = options[randomInt(0, options.length - 1)].value;
     }
-
-    if (value === start || value > maxValue) {
-      continue;
-    }
-
-    const optimal = shortestPath(start, value);
-    if (optimal && optimal.length - 1 === desiredSteps) {
-      return { start, target: value, optimal };
-    }
+    if (bestSteps === level) break;
   }
 
-  const target = desiredSteps <= 1 ? 14 : 13;
-  return { start: 12, target, optimal: shortestPath(12, target) };
+  // If the level is unreachable, use the longest available shortest paths.
+  return candidates[randomInt(0, candidates.length - 1)];
 }
 
 function currentValue(player) {
