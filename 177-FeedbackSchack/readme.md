@@ -87,8 +87,8 @@ Positiva tal visas på vit bakgrund, negativa på svart och 0 på grå.
 Välj **Ångersaldo** i inställningarna innan partiet startar.
 
 * **0** stänger av ångringar. Dragbedömningen visas fortfarande.
-* **−1 0 1** (standard) tillåter en ångring mer än motståndaren.
-* **−2 −1 0 1 2** tillåter två ångringar mer än motståndaren.
+* **±1** (standard) tillåter en ångring mer än motståndaren.
+* **±2** tillåter två ångringar mer än motståndaren.
 
 En spelare kan ångra så länge det nya värdet ligger inom det valda intervallet.
 
