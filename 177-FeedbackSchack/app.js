@@ -63,7 +63,6 @@ function renderControls() {
   const facing = activePlayer();
   el('table').classList.toggle('single', singleBoard());
   el('table').classList.toggle('black-turn', facing === 'b');
-  el('control-strip').classList.toggle('face-black', facing === 'b');
   const { undoBalance } = game;
   const allowed = colors.filter(hasUndoRight);
   const rights = allowed.length === 2 ? 'Båda får ångra' :
@@ -290,9 +289,10 @@ async function play(choice) {
     const played = sameMove ? best : await current.engine.search(root, current.limit, { move: uci(move) });
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
     const value = loss(best.score, played.score);
+    const displayed = Math.min(value, 999);
     Object.assign(current.feedback[color], {
-      text: String(value),
-      label: 'Förlust i centibönder: ' + value,
+      text: String(displayed),
+      label: 'Förlust i centibönder: ' + displayed,
       className: lossColor(value),
     });
   } catch (error) {

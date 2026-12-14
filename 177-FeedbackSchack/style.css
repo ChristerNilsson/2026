@@ -19,10 +19,9 @@ h2{font-size:1.15rem;margin:0 0 12px}
 #status{margin:0}
 .table output{font-weight:700;font-variant-numeric:tabular-nums;font-size:var(--panel-font);line-height:1.3;white-space:nowrap}
 .clock.active{color:var(--accent)}
-.clock{position:relative}
-.black-turn .clock{transform:rotate(180deg)}
-#clock-b{right:calc(var(--board-size) / 4)}
-#clock-w{left:calc(var(--board-size) / 4)}
+.single.black-turn .clock{transform:rotate(180deg)}
+.single #clock-b{right:calc(var(--board-size) / 4)}
+.single #clock-w{left:calc(var(--board-size) / 4)}
 .board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;margin:8px 0;border-radius:5px;overflow:hidden;background:url("vendor/brown.png") center/100% 100%}
 .square{position:relative;display:grid;place-items:center;border:0;border-radius:0;padding:0;min-width:0;aspect-ratio:1;background:transparent;cursor:pointer}
 .square.last{background:#9bc70066}
@@ -53,9 +52,9 @@ p{margin:9px 0 0}
 
 main{width:min(960px,100% - 16px);margin:0 auto}
 .table{
-  --center-height:72px;
+  --center-height:max(40px,calc(1.3 * var(--panel-font)));
   --panel-font:min(clamp(1.4rem,4.8vw,2.3rem),5.4vw);
-  --board-size:min(100%,45svh,calc((100svh - var(--center-height) - 2.6 * var(--panel-font) - 16px)/2));
+  --board-size:min(100%,calc((100svh - var(--center-height) - 8px)/2));
   display:grid;
   grid-template-columns:minmax(0,1fr);
   justify-items:center;
@@ -64,13 +63,26 @@ main{width:min(960px,100% - 16px);margin:0 auto}
   gap:4px;
 }
 .seat{width:var(--board-size);position:relative}
-.seat-black,.control-strip.face-black{transform:rotate(180deg)}
+.seat-black{transform:rotate(180deg)}
+.table:not(.single){
+  --clock-inset:max(calc(50% - var(--board-size) / 2 + 3px),calc(50% - var(--board-size) / 4 - 4.2em));
+  --panel-font:min(2.3rem,5.4vw,calc((100svh - 80px) * .027));
+}
+.table:not(.single) .seat-black{grid-area:1/1}
+.table:not(.single) .seat:not(.seat-black){grid-area:3/1}
+.table:not(.single) :is(.clock,.center){grid-area:2/1}
+.table:not(.single) .clock{align-self:center;z-index:1;pointer-events:none}
+.table:not(.single) #clock-w{justify-self:start;margin-left:var(--clock-inset)}
+.table:not(.single) #clock-b{justify-self:end;margin-right:var(--clock-inset);transform:rotate(180deg)}
+.table:not(.single) #evaluation-b{left:calc(50% + var(--board-size) / 4);transform:translateX(-50%) rotate(180deg)}
+.table:not(.single).black-turn :is(#toggle-settings,#status){transform:rotate(180deg)}
 .table.single{
+  --center-height:72px;
   --board-size:min(100%,calc(100svh - 2 * var(--center-height) - 8px));
   grid-template-rows:var(--center-height) auto var(--center-height);
 }
 .single .seat{grid-area:2/1}
-.single .clock{align-self:center;z-index:1;pointer-events:none}
+.single .clock{position:relative;align-self:center;z-index:1;pointer-events:none}
 .single #clock-b{grid-area:1/1}
 .single #clock-w{grid-area:3/1}
 .single .center{grid-area:3/1}
@@ -90,7 +102,7 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 }
 .single.black-turn #opponent-name{grid-row:3;justify-self:start;transform:rotate(180deg)}
 .single.black-turn .center{grid-row:1;transform:rotate(180deg)}
-.single .seat-black,.single .control-strip.face-black{transform:none}
+.single .seat-black{transform:none}
 .single .seat-black .piece{transform:rotate(180deg)}
 .single .seat-black .promotion{inset:56px 0 auto;transform:rotate(180deg)}
 .board{margin:0;touch-action:manipulation;grid-template-rows:repeat(8,minmax(0,1fr))}
@@ -110,9 +122,6 @@ main{width:min(960px,100% - 16px);margin:0 auto}
   left:calc(50% - var(--board-size) / 4);
   transform:translateX(-50%);
 }
-@media(orientation:landscape){
-  .table:not(.single) .control-strip output{font-size:min(2.3rem,5.4cqw,max(1rem,calc((100svh - 2.6 * var(--panel-font) - 280px) / 13)))}
-}
 .control-strip button{height:33px;padding:0 1px;font-size:clamp(1.38rem,4.8vw,1.68rem);line-height:1;touch-action:manipulation}
 .square.confirm{background:#216e3980}
 .square.undo{background:#a22c3380}
@@ -121,8 +130,12 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 #toggle-settings[data-priority="black"]{background:#000;color:#fff;border-color:#aaa}
 #status{position:absolute;inset:auto 0 0;text-align:center;line-height:1;font-size:1.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .center:has(#status:not(:empty)){padding-bottom:1.4rem}
+.table:not(.single):has(#status:not(:empty)){
+  --center-height:calc(max(40px,1.3 * var(--panel-font)) + 1.4rem);
+}
+.table:not(.single):has(#status:not(:empty)) .clock{margin-bottom:1.4rem}
 @media(max-width:500px){
-  .table{--center-height:90px}
+  .table.single{--center-height:90px}
 }
 .game-panel{max-width:640px;margin:8px auto 24px}
 #settings-error{color:#ff9c8d;margin:0}

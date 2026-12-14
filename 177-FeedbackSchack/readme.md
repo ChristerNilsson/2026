@@ -36,8 +36,12 @@ Klicka på Starta parti.
 
 ### Antal bräden
 
-* **Ett gemensamt bräde**
-* **Två bräden**
+* **Ett gemensamt bräde** visar svarts klocka upptill och vits nedtill.
+  Båda klockorna och motståndarens namn är vända mot den aktiva spelaren.
+* **Två bräden** samlar klockor, dragbedömningar och mittknapp mellan
+  brädena. Varje spelare ser sin klocka och sin dragbedömning intill
+  varandra till vänster om mittknappen, rättvända från sin sida.
+  Mittknappen är vänd mot den aktiva spelaren. Namnen döljs på spelskärmen.
 
 ### Ångersaldo
 
@@ -91,9 +95,7 @@ Positiva tal visas på vit bakgrund, negativa på svart och 0 på grå.
 
 En spelare kan ångra så länge det nya värdet ligger inom det valda intervallet.
 
-Spelarna sitter vid varsin kortsida av iPaden. Svarts klocka ligger upptill
-och vits nedtill. Båda klockorna är vända mot den aktiva spelaren.
-De ligger kvar på sina platser när turen växlar. När Stockfish har bedömt
+Spelarna sitter vid varsin kortsida av iPaden. När Stockfish har bedömt
 draget blir till-rutan grön. Från-rutan blir röd om du har ångerrätt.
 Klockan fortsätter gå under analysen och tills du väljer. Använd tid dras även om draget ångras.
 Båda klockorna börjar med grundtiden plus det första tidstillägget.
@@ -101,6 +103,7 @@ Vid 15+10 visar de alltså 15:10. När ett drag godkänns får spelaren
 tidstillägget för sitt nästa drag.
 
 CPL visas i hela centibönder. Ett perfekt drag visas som en grön nolla.
+I panelen och draglistan visas alla värden från 999 och uppåt som 999.
 Draglistan visar CPL för varje godkänt drag. Om Stockfish föredrog
 ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas inte.
 
