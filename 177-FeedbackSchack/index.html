@@ -14,6 +14,7 @@
 <body>
 <main>
   <section id="table" class="table" aria-label="Parti">
+    <output id="clock-b" class="clock" aria-label="Svarts tid">15:10</output>
     <div id="opponent-name" hidden></div>
     <section class="seat seat-black" aria-label="Svarts sida">
       <div id="board-b" class="board" aria-label="Svarts schackbräde"></div>
@@ -21,19 +22,9 @@
     </section>
     <div class="center">
       <div id="control-strip" class="control-strip">
-        <div class="player white-clock">
-          <output id="clock-w" aria-label="Vits tid">15:10</output>
-          <button id="accept-w" class="primary" type="button" aria-label="Godkänn draget" disabled hidden></button>
-          <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
-          <button id="undo-b" type="button" aria-label="Ångra" disabled hidden></button>
-        </div>
+        <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
         <button id="toggle-settings" type="button" title="Inställningar" aria-controls="settings-panel" aria-label="Inställningar. Båda får ångra"></button>
-        <div class="player black-clock">
-          <output id="clock-b" aria-label="Svarts tid">15:10</output>
-          <button id="accept-b" class="primary" type="button" aria-label="Godkänn draget" disabled hidden></button>
-          <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
-          <button id="undo-w" type="button" aria-label="Ångra" disabled hidden></button>
-        </div>
+        <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
       </div>
       <p id="status" role="status"></p>
     </div>
@@ -41,6 +32,7 @@
       <div id="board-w" class="board" aria-label="Vits schackbräde"></div>
       <div id="promotion-w" class="actions promotion" aria-label="Välj pjäs" hidden></div>
     </section>
+    <output id="clock-w" class="clock" aria-label="Vits tid">15:10</output>
   </section>
   <div id="settings-panel" class="game-panel" hidden>
     <div class="settings-actions">

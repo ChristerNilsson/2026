@@ -82,8 +82,8 @@ Länk till Lichess. Partiet skickas med för vidare analys.
 
 1. Flytta genom att klicka på startruta och slutruta
 2. Nu analyseras draget
-3. Avläs dragets värde och acceptera genom att klicka på grön ruta eller knapp
-4. Ångra med röd ruta eller knapp
+3. Läs av dragets värde i panelen, en fjärdedel in från vänster.
+4. Tryck på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 
 Mittknappen visar skillnaden i antal ångringar. Varje parti börjar på 0.
 När vit ångrar minskar värdet med 1. När svart ångrar ökar det med 1.
@@ -91,10 +91,10 @@ Positiva tal visas på vit bakgrund, negativa på svart och 0 på grå.
 
 En spelare kan ångra så länge det nya värdet ligger inom det valda intervallet.
 
-Spelarna sitter vid varsin kortsida av iPaden. När Stockfish har bedömt
-draget blir till-rutan grön. Godkänn draget genom att trycka på
-den gröna knappen eller på till-rutan igen. Om du har ångerrätt kan du
-ångra genom att trycka på den röda knappen eller på den röda från-rutan.
+Spelarna sitter vid varsin kortsida av iPaden. Svarts klocka ligger upptill
+och vits nedtill. Båda klockorna är vända mot den aktiva spelaren.
+De ligger kvar på sina platser när turen växlar. När Stockfish har bedömt
+draget blir till-rutan grön. Från-rutan blir röd om du har ångerrätt.
 Klockan fortsätter gå under analysen och tills du väljer. Använd tid dras även om draget ångras.
 Båda klockorna börjar med grundtiden plus det första tidstillägget.
 Vid 15+10 visar de alltså 15:10. När ett drag godkänns får spelaren

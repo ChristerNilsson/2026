@@ -51,7 +51,7 @@ function renderClocks() {
     const clock = el('clock-' + color);
     const seconds = Math.ceil(remaining(color) / 1000);
     clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-    clock.parentElement.classList.toggle('active', game.running === color);
+    clock.classList.toggle('active', game.running === color);
   }
 }
 
@@ -76,23 +76,18 @@ function renderControls() {
   for (const color of colors) {
     el('board-' + color).parentElement.hidden = singleBoard() && color !== facing;
     const reviewing = game.phase === 'review' && game.review.color === color;
-    const accept = el('accept-' + color);
-    accept.hidden = accept.disabled = !reviewing;
-    const available = canUndo(color);
     if (reviewing) {
       const target = el('board-' + color).querySelector('[data-square="' + game.review.to + '"]');
       target.classList.add('confirm');
       target.title = 'Godkänn draget';
       target.setAttribute('aria-label', 'Godkänn draget ' + game.review.san);
-      if (available) {
+      if (canUndo(color)) {
         const source = el('board-' + color).querySelector('[data-square="' + game.review.from + '"]');
         source.classList.add('undo');
         source.title = 'Ångra draget';
         source.setAttribute('aria-label', 'Ångra draget ' + game.review.san);
       }
     }
-    const undo = el('undo-' + color);
-    undo.hidden = undo.disabled = !available;
     const output = el('evaluation-' + color);
     const feedback = game.feedback[color];
     output.hidden = !feedback;
@@ -333,8 +328,6 @@ function undoMove(color) {
 }
 
 for (const color of colors) {
-  el('accept-' + color).addEventListener('click', () => acceptMove(color));
-  el('undo-' + color).addEventListener('click', () => undoMove(color));
   el('board-' + color).addEventListener('click', event => {
     const square = event.target.closest('.square')?.dataset.square;
     if (game.phase === 'review') {
