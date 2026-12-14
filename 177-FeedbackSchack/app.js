@@ -376,11 +376,12 @@ for (const color of colors) {
 }
 
 
+function isPositionNumber(input) {
+  return /^[0-9]{1,3}$/.test(input) && Number(input) <= 960;
+}
+
 function updateVariant() {
-  const chess960 = form.elements.startPosition.value.trim() !== '';
-  form.elements.fen.disabled = chess960;
-  form.elements.fen.closest('label').hidden = chess960;
-  el('random-hint').hidden = !chess960;
+  el('random-hint').hidden = !isPositionNumber(form.elements.startPosition.value.trim());
 }
 form.elements.startPosition.addEventListener('input', updateVariant);
 updateVariant();
@@ -426,22 +427,17 @@ form.addEventListener('submit', async event => {
   errorOutput.hidden = true;
   const values = new FormData(form);
   const input = values.get('startPosition').trim();
-  const chess960 = input !== '';
-  if (chess960 && (!/^[0-9]{1,3}$/.test(input) || Number(input) > 960)) {
-    errorOutput.textContent = 'Lämna startställningen blank eller ange ett heltal från 0 till 960.';
-    errorOutput.hidden = false;
-    form.elements.startPosition.focus();
-    return;
-  }
-  const number = Number(input) === 960 ? Math.floor(Math.random() * 960) : Number(input);
+  const chess960 = isPositionNumber(input);
+  const number = !chess960 ? null : Number(input) === 960 ? Math.floor(Math.random() * 960) : Number(input);
   let chess;
   try {
-    const fen = chess960 ? startFen960(number) : values.get('fen').trim();
+    const fen = chess960 ? startFen960(number) : input;
     chess = new Chess(fen || undefined, { chess960 });
     if (chess.isGameOver()) throw new Error();
   } catch {
-    errorOutput.textContent = 'Ange en giltig FEN för en position där partiet kan fortsätta.';
+    errorOutput.textContent = 'Lämna fältet blankt, ange ett heltal mellan 0 och 960 eller en giltig FEN där partiet kan fortsätta.';
     errorOutput.hidden = false;
+    form.elements.startPosition.focus();
     return;
   }
 
@@ -466,8 +462,11 @@ form.addEventListener('submit', async event => {
   };
   game = current;
   el('random-number').hidden = !chess960;
-  el('random-number').textContent = 'Partiets startställning: ' + number;
-  if (chess960) chess.setHeader('Variant', 'Chess960');
+  el('random-number').textContent = chess960 ? 'Partiets startställning: ' + number : '';
+  if (chess960) {
+    chess.setHeader('Variant', 'Chess960');
+    chess.setHeader('Chess960Position', String(number));
+  }
   chess.setHeader('Event', 'Schack med draganalys');
   const today = new Date();
   const month = String(today.getMonth() + 1).padStart(2, '0');

@@ -69,9 +69,8 @@
           </select>
         </label>
         <label>Startställning
-          <input name="startPosition" type="text" inputmode="numeric" placeholder="Blankt = Klassisk • 0–959 = Exakt • 960 = Random 960" autocomplete="off">
+          <input name="startPosition" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Blankt=Klassisk • 0–959=Exakt • 960=Random 960 • FEN=Valfri ställning">
         </label>
-        <label>Egen FEN (valfritt)<input name="fen" spellcheck="false" placeholder="Ersätter standarduppställningen"></label>
         <p id="random-hint" hidden>För rockad i FischerRandom, välj kungen och sedan tornet.</p>
         <p id="random-number" hidden></p>
         <fieldset>
