@@ -1,0 +1,106 @@
+﻿<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess960 · Huvudvarianter</title>
+<style>
+body{max-width:1250px;margin:4vw auto;padding:0 3%;background:#faf7f1;color:#302921;font:16px system-ui}
+h1{margin:0;font: bold clamp(28px,4vw,48px) Georgia}
+p,small{color:#705e4b}
+main{display:grid;grid-template-columns: minmax(310px,36%) 1fr;gap:3%;margin:2em 0}
+#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;background:#f0d9b5}
+#board div{background-size:contain}
+.dark{background-color:#b58863}
+article{border-top:1px solid #ded5c9;padding:9px 0;line-height:1.75}
+button{background:none;color:inherit;font:inherit;border:0;border-radius:4px;padding:2px 4px;cursor:pointer}
+article>button,nav button{background:#e8dfd1;font-weight:bold;padding:3px 8px}
+button:hover{background:#ebc895}
+button[aria-pressed=true]{background:#285b4c;color:white}
+span{white-space:nowrap;display:inline-block}
+small{margin-left:7px}
+nav{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+section{position:sticky;top:12px;align-self:start}
+#jump{margin-bottom:12px}
+input{font:inherit;width:5em;padding:4px}
+#jump button{background:#e8dfd1;margin-left:6px;padding:4px 10px}
+#list{max-height:75vh;overflow:auto;scrollbar-gutter:stable}
+article:has([aria-pressed=true]){background:#efe6d8}
+@media(max-width:900px){main{display:block}section{position:static;max-width:min(420px,42vh);margin:0 auto 20px}#list{max-height:38vh}}
+</style>
+<h1>Chess960 · Huvudvarianter</h1>
+<p id="info"></p>
+<main>
+<section>
+<div id="board" role="img"></div>
+<nav><button id="prev" aria-label="Föregående drag">←</button><strong id="status" aria-live="polite"></strong><button id="next" aria-label="Nästa drag">→</button></nav>
+</section>
+<div>
+<form id="jump">
+<label for="number">Ställning 000–959 </label>
+<input id="number" type="number" min="0" max="959" required value="000">
+<button>Visa</button>
+</form>
+<div id="list"></div>
+</div>
+</main>
+<footer><small>Pjäser från Lichess · <a href="maestro/LICENSE">Maestro CC BY-NC-SA 4.0</a></small></footer>
+<script src="lines.js"></script>
+<script>
+const byId = id => document.getElementById(id)
+const number = i => String(i).padStart(3,'0')
+byId('info').textContent = lines[0].engine + ' · 100 000 noder per halvdrag · Klicka på ett nummer för startställningen eller på ett drag för att se det på brädet.'
+let current = 0, ply = 0, selected
+function show(i,p) {
+  current=i
+  ply=Math.max(0,Math.min(16,p))
+  const board=byId('board')
+  board.replaceChildren()
+  const fen=lines[i].positions[ply]
+  board.setAttribute('aria-label',fen)
+  Array.from(fen.replaceAll('/','').replace(/\d/g,n=>' '.repeat(+n))).forEach((piece,k)=>{
+    const square=document.createElement('div')
+    if ((k+Math.floor(k/8))%2) square.className='dark'
+    if (piece!==' ') {
+      const color=piece===piece.toUpperCase()?'w':'b'
+      square.style.backgroundImage='url(maestro/'+color+piece.toUpperCase()+'.svg)'
+    }
+    board.append(square)
+  })
+  byId('status').textContent=number(i)+' · '+(ply ? Math.ceil(ply/2)+(ply%2?'. ':'... ')+lines[i].moves[ply-1] : 'Startställning')
+  selected?.setAttribute('aria-pressed',false)
+  selected=byId('list').children[i].querySelectorAll('button')[ply]
+  selected.setAttribute('aria-pressed',true)
+  byId('number').value=number(i)
+  byId('prev').disabled=!ply
+  byId('next').disabled=ply===16
+}
+lines.forEach(({moves},i)=>{
+  const row=document.createElement('article')
+  function button(parent,label,p) {
+    const b=document.createElement('button')
+    b.textContent=label
+    b.onclick=()=>show(i,p)
+    parent.append(b)
+  }
+  button(row,number(i),0)
+  for(let j=0;j<16;j+=2){
+    const pair=document.createElement('span')
+    const n=document.createElement('small')
+    n.textContent=(j/2+1)+'.'
+    pair.append(n)
+    button(pair,moves[j],j+1)
+    button(pair,moves[j+1],j+2)
+    row.append(pair)
+  }
+  byId('list').append(row)
+})
+byId('jump').onsubmit=event=>{
+  event.preventDefault()
+  show(byId('number').valueAsNumber,0)
+  selected.scrollIntoView({block:'nearest'})
+}
+byId('prev').onclick=()=>show(current,ply-1)
+byId('next').onclick=()=>show(current,ply+1)
+show(0,0)
+</script>
+</html>
