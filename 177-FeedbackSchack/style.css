@@ -2,6 +2,16 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0}
+html:has(#table:not([hidden])){
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+body:has(#table:not([hidden])){
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  touch-action:pinch-zoom;
+}
 h2{font-size:1.15rem;margin:0 0 12px}
 .game-panel,.move-list{background:var(--panel);border:1px solid #39453c;border-radius:10px;padding:14px}
 .move-list-scroll{max-height:min(65vh,580px);overflow:auto}
@@ -109,7 +119,7 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 .single .seat-black{transform:none}
 .single .seat-black .piece{transform:rotate(180deg)}
 .single .seat-black .promotion{inset:56px 0 auto;transform:rotate(180deg)}
-.board{margin:0;touch-action:manipulation;grid-template-rows:repeat(8,minmax(0,1fr))}
+.board{margin:0;touch-action:pinch-zoom;grid-template-rows:repeat(8,minmax(0,1fr))}
 .center{width:100%;height:var(--center-height);display:grid;justify-items:center;position:relative}
 .control-strip{
   width:100%;
