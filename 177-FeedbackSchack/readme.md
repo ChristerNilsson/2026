@@ -57,7 +57,7 @@ Klicka på Starta parti.
   numrering. 518 ger den klassiska uppställningen.
 * **960** lottar en FischerRandom-ställning från 0 till 959 vid varje partistart.
 
-Numret visas i inställningarna. I FischerRandom gör du rockad genom att välja
+I FischerRandom gör du rockad genom att välja
 kungen och sedan det egna tornet. PGN sparar startställningen som FEN och
 dess nummer i taggen `Chess960Position`. Vid slumpval sparas det lottade numret (0–959).
 

@@ -10,7 +10,6 @@ h2{font-size:1.15rem;margin:0 0 12px}
 .move-list thead th{position:sticky;top:0;background:var(--panel);overflow-wrap:anywhere}
 .move-list th:first-child{width:3.25rem;color:var(--muted)}
 .move-list tbody th{font-weight:400}
-.move-list p{font-size:.85rem;color:var(--muted)}
 .move-list td{vertical-align:top;white-space:nowrap}
 .move-list td span{margin-left:.3em;font-weight:700}
 .move-list td small{margin-left:.6em;color:#aaa}
@@ -32,7 +31,12 @@ h2{font-size:1.15rem;margin:0 0 12px}
 .piece{display:block;width:100%;height:100%;pointer-events:none;user-select:none}
 label{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.settings-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.settings-actions,.choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}
+.choices label{position:relative;cursor:pointer}
+.choices input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}
+.choices span{text-align:center;padding:9px;border:1px solid #52624e;border-radius:6px;background:#303b31;color:#f3f2e9;font-weight:700}
+.choices input:checked + span{background:var(--accent);border-color:var(--accent);color:#1e2619}
+.choices input:focus-visible + span{outline:2px solid white;outline-offset:2px}
 .settings-actions a{display:grid;place-items:center}
 .settings-actions > :is(a,button){padding-inline:4px;overflow-wrap:anywhere}
 form{display:grid;gap:10px}

@@ -148,7 +148,7 @@ function renderPlayerNames() {
   for (const color of colors) {
     const tag = color === 'w' ? 'White' : 'Black';
     const name = form.elements[tag.toLowerCase()].value.trim();
-    el('player-' + color).textContent = name ? side(color) + ' · ' + name : side(color);
+    el('player-' + color).textContent = name || side(color);
     // chess.js writes header values verbatim.
     if (game.phase !== 'idle') game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
     if (color === other(activePlayer())) opponent.textContent = name || side(color);
@@ -373,12 +373,6 @@ function isPositionNumber(input) {
   return /^[0-9]{1,3}$/.test(input) && Number(input) <= 960;
 }
 
-function updateVariant() {
-  el('random-hint').hidden = !isPositionNumber(form.elements.startPosition.value.trim());
-}
-form.elements.startPosition.addEventListener('input', updateVariant);
-updateVariant();
-
 function updateLimit() {
   for (const option of form.elements.limit.options) {
     const field = form.elements[option.value];
@@ -389,8 +383,8 @@ function updateLimit() {
 for (const field of [form.elements.white, form.elements.black]) {
   field.addEventListener('input', renderExport);
 }
-form.elements.boards.addEventListener('change', () => {
-  el('close-settings').textContent = singleBoard() ? 'Till brädet' : 'Till brädena';
+form.addEventListener('change', event => {
+  if (event.target.name !== 'boards') return;
   render();
 });
 form.elements.limit.addEventListener('change', updateLimit);
@@ -454,8 +448,6 @@ form.addEventListener('submit', async event => {
     phase: 'loading',
   };
   game = current;
-  el('random-number').hidden = !chess960;
-  el('random-number').textContent = chess960 ? 'Partiets startställning: ' + number : '';
   if (chess960) {
     chess.setHeader('Variant', 'Chess960');
     chess.setHeader('Chess960Position', String(number));
