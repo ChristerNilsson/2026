@@ -35,9 +35,28 @@ adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad
 Gå till Inställningar genom att trycka på den grå knappen.
 Klicka på Starta parti.
 
+### Spela mot datorn
+
+Skriv **SF** eller **Stockfish** som namn på datorns sida och starta ett
+parti. Stora och små bokstäver fungerar lika bra. Ange datorn på båda
+sidor för att se den spela mot sig själv. Namnen gäller från partistart.
+
+Stockfish använder sin egen klocka och samma gräns för noder, tid eller
+sökdjup som domaren. Datorns bästa drag godkänns direkt och får 0 CPL
+eftersom samma sökning används för bedömningen. Datorn ångrar aldrig.
+Med ±1 eller ±2 kan du därför ångra högst en respektive två gånger
+under hela partiet.
+
+Med ett bräde ser du alltid dina egna pjäser nedtill. Vid dator mot
+dator är vit nedtill. Öppna inställningarna för att pausa spelet.
+
 ### Antal bräden
 
-* **Ett gemensamt bräde** visar svarts klocka upptill och vits nedtill.
+När motståndaren har gjort sitt drag lyser skärmen till en gång.
+Med två bräden lyser bara mottagarens bräde. Om du har valt minskad
+rörelse i systemet visas en ljus ram i stället.
+
+* **Ett gemensamt bräde** mellan två människor visar svarts klocka upptill och vits nedtill.
   Båda klockorna och motståndarens namn är vända mot den aktiva spelaren.
 * **Två bräden** samlar klockor, dragbedömningar och mittknapp mellan
   brädena. Varje spelare ser sin klocka och sin dragbedömning intill
@@ -79,7 +98,10 @@ Ange ett av följande alternativ
 Visar partiets PGN
 
 ### Lichess
-Länk till Lichess. Partiet skickas med för vidare analys.
+Knappen **Lichess** skickar hela partiets PGN med spelarnamn till
+Lichess analysbräde i en ny flik. Vid uppspelning öppnas partiet vid
+det valda draget. För ångrade drag skickas dragföljden fram till och
+med försöket. Om länken blir för lång visas hela PGN-texten för kopiering.
 
 ## Användning
 
@@ -103,7 +125,17 @@ Båda klockorna börjar med grundtiden plus det första tidstillägget.
 Vid 15+10 visar de alltså 15:10. När ett drag godkänns får spelaren
 tidstillägget för sitt nästa drag.
 
-CPL visas i hela centibönder. Ett perfekt drag visas som en grön nolla.
+CPL visas i hela centibönder. Samma färgskala används under spel,
+vid uppspelning och i tabellen över ångrade drag.
+
+| CPL | Färg |
+|---:|---|
+| 0 | Blå, extra fet |
+| 1–29 | Grön |
+| 30–59 | Gul |
+| 60–99 | Orange |
+| 100 eller mer | Röd |
+
 I panelen och draglistan visas alla värden från 999 och uppåt som 999.
 Draglistan visar CPL för varje godkänt drag. Om Stockfish föredrog
 ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas separat.
@@ -131,6 +163,9 @@ avbrutna partier har resultatet `*`. Arkivet är till för uppspelning.
 eller på en rad för att spela igenom partiet. **←** och **→** går ett
 halvdrag i taget. **Home** och **End** går till början och slutet.
 **Esc** går tillbaka till listan. **Ta bort** kräver bekräftelse.
+Vid uppspelning visar draglistan fem rader med vits och svarts drag.
+Det aktuella halvdraget är markerat. Klicka på ett drag i listan för
+att hoppa dit. Färgerna visar CPL och parentesen visar domarens förslag.
 Om du tar bort det pågående partiet upphör sparandet för det partiet.
 
 Klicka på ett antal över noll i **Undos** för att se alla ångrade försök.
@@ -156,9 +191,7 @@ Kör `node serve.mjs` från projektmappen och öppna <http://127.0.0.1:8080>.
 Spelet körs i moderna webbläsare med WebAssembly. Motorn och schackreglerna
 ligger i projektet, så själva partiet kan spelas utan internet.
 
-**Ladda ned PGN** sparar hela partiet. Lichess-länken öppnar den aktuella
-ställningen. Klistra in PGN i analysbrädet på Lichess för att spela igenom
-hela partiet, även från en egen FEN.
+**Ladda ned PGN** sparar hela partiet, även från en egen FEN.
 
 [Stockfish.js 17.1.0 (källkod, GPLv3)](https://github.com/nmrugg/stockfish.js/tree/v17.1.0)
 och [chess.js 1.4.0 (BSD-2-Clause)](https://github.com/jhlywa/chess.js/tree/v1.4.0)

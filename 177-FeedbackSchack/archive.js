@@ -2,6 +2,22 @@ import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
 import { loss, uci } from './engine.js';
 
 const key = 'feedbackschack.games.v1';
+export function setLichessLink(link, pgnText, chess) {
+  const fen = chess.fen().split(' ');
+  const ply = 2 * (Number(fen[5]) - 1) + (fen[1] === 'b' ? 1 : 0);
+  const encoded = encodeURIComponent(pgnText).replaceAll('%20', '_');
+  // Lichess truncates the path before decoding the PGN.
+  const direct = encoded.length <= 5000;
+  link.href = direct ? 'https://lichess.org/analysis/pgn/' + encoded + '#' + ply
+    : 'https://lichess.org/analysis';
+  link.onclick = direct ? null : event => {
+    event.preventDefault();
+    el('long-pgn').value = pgnText;
+    el('pgn-transfer').showModal();
+    el('long-pgn').select();
+  };
+}
+
 export const results = new Map([
   ['1-0', '1-0'], ['1/2-1/2', '½-½'], ['0-1', '0-1'], ['*', '*'],
 ]);
@@ -103,6 +119,17 @@ function swedish(san) {
   return san.replace(/[KQRBN]/g, piece => pieces[piece]);
 }
 
+function archivedLoss(attempt, color) {
+  if (attempt.before == null || attempt.eval == null) return '–';
+  // Archived scores are from White's perspective. loss expects the mover's.
+  const score = value => {
+    const mate = typeof value === 'string';
+    return { type: mate ? 'mate' : 'cp',
+      value: (mate ? Number(value.slice(1)) : value) * (color === 'w' ? 1 : -1) };
+  };
+  return Math.min(999, loss(score(attempt.before), score(attempt.eval)));
+}
+
 function undoAttempts(g) {
   const position = start(g);
   let ply = 1;
@@ -114,14 +141,7 @@ function undoAttempts(g) {
     const best = position.moves({ verbose: true }).find(m => uci(m) === attempt.best);
     const move = apply(position, attempt);
     position.undo();
-    // Archived scores are from White's perspective. loss expects the mover's.
-    const score = value => {
-      const mate = typeof value === 'string';
-      return { type: mate ? 'mate' : 'cp',
-        value: (mate ? Number(value.slice(1)) : value) * (move.color === 'w' ? 1 : -1) };
-    };
-    const cpl = attempt.before == null || attempt.eval == null ? '–'
-      : Math.min(999, loss(score(attempt.before), score(attempt.eval)));
+    const cpl = archivedLoss(attempt, move.color);
     return {
       move, number: move.before.split(' ')[5], side: move.color === 'w' ? 'Vit' : 'Svart',
       played: swedish(move.san), best: best ? swedish(best.san) : attempt.best ?? '–', cpl,
@@ -129,7 +149,7 @@ function undoAttempts(g) {
   });
 }
 
-export function setupArchive(drawBoard, onDelete, changeResult) {
+export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lossColor) {
   const dialog = el('archive');
   const summary = el('summary');
   const columns = ['Tidpunkt', 'VIT', 'SVART', 'eloW', 'eloB', 'Drag', 'Resultat', 'Undos'];
@@ -138,6 +158,7 @@ export function setupArchive(drawBoard, onDelete, changeResult) {
   let column = 0, direction = -1;
   let selected, chess, line;
   let attempts, attemptIndex;
+  let replayCells, replayPgn;
 
   function list(message = '') {
     selected = null;
@@ -238,6 +259,7 @@ export function setupArchive(drawBoard, onDelete, changeResult) {
         el('undo-list').hidden = true;
         el('replay').hidden = false;
         el('save-pgn').hidden = true;
+        el('replay-list').hidden = true;
         el('back').textContent = 'Ångrade drag';
         seek(index);
         el('back').focus();
@@ -249,15 +271,32 @@ export function setupArchive(drawBoard, onDelete, changeResult) {
       button.textContent = a.played;
       row.insertCell().append(button);
       row.insertCell().textContent = a.best;
-      row.insertCell().textContent = a.cpl;
+      const score = row.insertCell();
+      score.textContent = a.cpl;
+      if (Number.isFinite(a.cpl)) score.className = lossColor(a.cpl);
     });
     body.querySelector('button').focus();
   }
 
   function openGame(g) {
     selected = g;
+    replayPgn = pgn(g);
     chess = start(g);
     line = [];
+    const position = start(g);
+    const assessments = [];
+    const moves = g.moves.map(entry => {
+      const text = archivedLoss(entry, position.turn());
+      const best = entry.best && entry.best !== entry.move
+        ? position.moves({ verbose: true }).find(m => uci(m) === entry.best)?.san : null;
+      assessments.push({ text, best, className: Number.isFinite(text) ? lossColor(text) : '' });
+      return apply(position, entry);
+    });
+    replayCells = fillMoveList(el('replay-moves'), moves, assessments);
+    replayCells.forEach((cell, index) => {
+      cell.onclick = () => seek(index + 1);
+    });
+    el('replay-list').hidden = !moves.length;
     el('catalog').hidden = true;
     el('replay').hidden = false;
     el('save-pgn').hidden = false;
@@ -273,6 +312,9 @@ export function setupArchive(drawBoard, onDelete, changeResult) {
       const a = attempts[attemptIndex];
       const board = new Chess(a.move.after, { chess960: selected.chess960 });
       drawBoard(el('saved-board'), board.board(), a.move);
+      const attempt = selected.undoHistory[attemptIndex];
+      const moves = [...selected.moves.slice(0, attempt.ply - 1), attempt];
+      setLichessLink(el('replay-lichess'), pgn({ ...selected, moves, result: '*' }), board);
       el('players').textContent = 'Ångrat drag · ' + a.number + (a.side === 'Vit' ? '. ' : '... ') + a.played;
       el('analysis').textContent = [attemptIndex + 1 + '/' + attempts.length, a.side,
         'Bästa drag ' + a.best, 'CPL ' + a.cpl].join(' · ');
@@ -287,9 +329,19 @@ export function setupArchive(drawBoard, onDelete, changeResult) {
       line.pop();
     }
     const i = line.length;
+    const rows = el('replay-moves').rows;
+    const current = replayCells[i - 1];
+    const center = current?.parentElement.sectionRowIndex ?? 0;
+    const first = Math.max(0, Math.min(center - 2, rows.length - 5));
+    for (const row of rows) {
+      row.hidden = row.sectionRowIndex < first || row.sectionRowIndex >= first + 5;
+    }
+    el('replay-moves').querySelector('[aria-current]')?.removeAttribute('aria-current');
+    current?.setAttribute('aria-current', 'step');
     const next = moves[i] ?? selected.undoHistory.findLast(m => m.ply === i + 1);
     const score = i ? moves[i - 1].eval : next?.before;
     drawBoard(el('saved-board'), chess.board(), line.at(-1));
+    setLichessLink(el('replay-lichess'), replayPgn, chess);
     el('analysis').textContent = [i + '/' + moves.length, line.at(-1)?.san ?? 'Start',
       'Värde ' + scoreText(score), 'Bästa drag ' + (next?.best ?? '–')].join(' · ');
     el('previous').disabled = !i;
@@ -323,7 +375,7 @@ export function setupArchive(drawBoard, onDelete, changeResult) {
     event.preventDefault();
     seek(target);
   });
-  el('save-pgn').onclick = () => download('parti.pgn', pgn(selected), 'application/x-chess-pgn');
+  el('save-pgn').onclick = () => download('parti.pgn', replayPgn, 'application/x-chess-pgn');
   el('backup').onclick = () => {
     try {
       download('feedbackschack.json', JSON.stringify(read(), null, 2), 'application/json');

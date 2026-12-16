@@ -1,4 +1,4 @@
-import { setupArchive, saveRecord, download, results } from './archive.js';
+import { setupArchive, saveRecord, download, results, setLichessLink } from './archive.js';
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
 import { Engine, loss, uci } from './engine.js';
 import { startFen960 } from './chess960.js';
@@ -11,6 +11,10 @@ const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p:
 const colors = ['w', 'b'];
 const singleBoard = () => form.elements.boards.value === '1';
 const activePlayer = () => game.review?.color ?? game.chess.turn();
+const computer = color => game.computers?.includes(color);
+const viewColor = () => singleBoard() && game.computers?.length
+  ? (computer('w') && !computer('b') ? 'b' : 'w')
+  : activePlayer();
 let game = {
   chess: new Chess(),
   phase: 'idle',
@@ -25,7 +29,13 @@ let game = {
 const other = color => color === 'w' ? 'b' : 'w';
 const side = color => color === 'w' ? 'Vit' : 'Svart';
 const status = text => { el('status').textContent = text; };
-const lossColor = value => value < 30 ? 'good' : value < 100 ? 'medium' : 'bad';
+function lossColor(value) {
+  if (value === 0) return 'perfect';
+  if (value < 30) return 'good';
+  if (value < 60) return 'medium';
+  if (value < 100) return 'inaccuracy';
+  return 'bad';
+}
 
 
 
@@ -40,7 +50,7 @@ function stopClock() {
 
 function resumeClock() {
   if (!el('settings-panel').hidden || game.running) return;
-  if (game.phase !== 'play' && game.phase !== 'evaluating' && game.phase !== 'review') return;
+  if (!['play', 'computer', 'evaluating', 'review'].includes(game.phase)) return;
   game.running = activePlayer();
   game.started = performance.now();
 }
@@ -58,16 +68,18 @@ function renderClocks() {
 
 // Positive values favor White. Undoing a move spends one step in that direction.
 const undoStep = color => color === 'w' ? -1 : 1;
-const hasUndoRight = color => Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
+const hasUndoRight = color => !computer(color) && Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
 
 function renderControls() {
   el('result-field').disabled = ['idle', 'loading'].includes(game.phase);
   for (const button of el('results').children) {
     button.setAttribute('aria-pressed', String(button.value === (game.record?.result ?? '*')));
   }
-  const facing = activePlayer();
+  const facing = viewColor();
+  const fixed = singleBoard() && game.computers?.length > 0;
   el('table').classList.toggle('single', singleBoard());
-  el('table').classList.toggle('black-turn', facing === 'b');
+  el('table').classList.toggle('black-turn', !fixed && facing === 'b');
+  el('table').classList.toggle('black-view', fixed && facing === 'b');
   const { undoBalance } = game;
   const allowed = colors.filter(hasUndoRight);
   const rights = allowed.length === 2 ? 'Båda får ångra' :
@@ -108,13 +120,13 @@ function renderBoard(color) {
   const focus = board.contains(document.activeElement) ? document.activeElement.dataset.square : null;
   const pending = game.phase !== 'over' && game.review?.color === color ? game.review : null;
   const rows = pending ? new Chess(pending.after).board() : game.chess.board();
-  const reversed = color === 'b' && !singleBoard();
+  const reversed = color === 'b' && (!singleBoard() || computer('w'));
   if (reversed) {
     rows.reverse();
     for (const row of rows) row.reverse();
   }
   const targets = new Set(game.phase === 'play' && game.chess.turn() === color && game.selected ? game.chess.moves({ square: game.selected, verbose: true }).map(move => move.to) : []);
-  const facing = activePlayer();
+  const facing = viewColor();
   const last = color === facing
     ? pending ?? game.chess.history({ verbose: true }).at(-1)
     : null;
@@ -157,11 +169,11 @@ function renderPlayerNames() {
   opponent.hidden = !singleBoard();
   for (const color of colors) {
     const tag = color === 'w' ? 'White' : 'Black';
-    const name = form.elements[tag.toLowerCase()].value.trim();
+    const name = game.record?.[tag.toLowerCase()] ?? form.elements[tag.toLowerCase()].value.trim();
     el('player-' + color).textContent = name || side(color);
     // chess.js writes header values verbatim.
     if (game.phase !== 'idle') game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
-    if (color === other(activePlayer())) opponent.textContent = name || side(color);
+    if (color === other(viewColor())) opponent.textContent = name || side(color);
   }
 }
 
@@ -173,18 +185,21 @@ function renderExport() {
   el('download').disabled = !active;
   const link = el('lichess');
   link.hidden = !active;
-  el('lichess-hint').hidden = !active;
-  const variant = game.chess960 ? 'chess960' : 'standard';
-  link.href = 'https://lichess.org/analysis/' + variant + '/' + game.chess.fen().replaceAll(' ', '_');
+  if (active) setLichessLink(link, pgn.value, game.chess);
 }
 
 function renderMoveHistory() {
   const body = el('move-history');
   const previousCount = body.rows.length;
-  const rows = new Map();
   const moves = game.chess.history({ verbose: true });
+  fillMoveList(body, moves, game.assessments);
+  if (body.rows.length > previousCount) body.parentElement.parentElement.scrollTop = body.scrollHeight;
+}
+
+function fillMoveList(body, moves, assessments) {
+  const rows = new Map();
   body.replaceChildren();
-  moves.forEach((move, index) => {
+  return moves.map((move, index) => {
     const number = move.before.split(' ')[5];
     if (!rows.has(number)) {
       const row = body.insertRow();
@@ -198,7 +213,7 @@ function renderMoveHistory() {
     }
     const cell = rows.get(number).cells[move.color === 'w' ? 1 : 2];
     cell.textContent = move.san;
-    const assessment = game.assessments[index];
+    const assessment = assessments[index];
     const score = document.createElement('span');
     score.className = assessment.className ?? '';
     score.textContent = assessment.text;
@@ -208,8 +223,8 @@ function renderMoveHistory() {
       suggestion.textContent = '(' + assessment.best + ')';
       cell.append(suggestion);
     }
+    return cell;
   });
-  if (body.rows.length > previousCount) body.parentElement.parentElement.scrollTop = body.scrollHeight;
 }
 
 
@@ -280,7 +295,7 @@ function position(moves) {
 
 
 function render() {
-  for (const color of singleBoard() ? [activePlayer()] : colors) renderBoard(color);
+  for (const color of singleBoard() ? [viewColor()] : colors) renderBoard(color);
   renderClocks();
   renderControls();
   renderExport();
@@ -298,10 +313,35 @@ function startTurn() {
     finish('1/2-1/2', game.chess.isStalemate() ? 'Patt. Remi.' : 'Partiet slutade remi.');
     return;
   }
-  game.phase = 'play';
+  game.phase = computer(activePlayer()) ? 'computer' : 'play';
   resumeClock();
-  status(game.chess.inCheck() ? 'Schack' : '');
+  status(game.phase === 'computer' ? 'Stockfish tänker …' : game.chess.inCheck() ? 'Schack' : '');
   render();
+  if (game.phase === 'computer') computerTurn();
+}
+
+async function computerTurn() {
+  const current = game;
+  if (current.thinking || !current.running) return;
+  current.thinking = true;
+  try {
+    const root = position(current.chess.history({ verbose: true }));
+    const best = current.pendingBest ?? await current.engine.search(root, current.limit);
+    current.thinking = false;
+    if (current !== game || current.phase !== 'computer' || checkTimeout()) return;
+    if (!current.running) {
+      current.pendingBest = best;
+      return;
+    }
+    current.pendingBest = null;
+    const move = current.chess.moves({ verbose: true }).find(m => uci(m) === best.move);
+    if (!move) throw new Error('Stockfish gav inget giltigt drag.');
+    const score = whiteScore(best.score, move.color);
+    commitMove(move, { move: best.move, best: best.move, before: score, eval: score },
+      { text: '0', className: lossColor(0) });
+  } catch (error) {
+    if (current === game && current.phase === 'computer') finish('*', error.message);
+  }
 }
 
 function whiteScore(score, color) {
@@ -362,14 +402,30 @@ async function play(choice) {
 
 function acceptMove(color) {
   if (game.phase !== 'review' || game.review.color !== color || checkTimeout()) return;
+  commitMove(game.review, game.attempt, game.feedback[color]);
+}
+
+function commitMove(move, attempt, assessment) {
+  const color = move.color;
   stopClock();
-  game.chess.move(game.review);
-  game.record.moves.push(game.attempt);
+  game.chess.move(move);
+  game.record.moves.push(attempt);
   persist();
-  game.assessments.push(game.feedback[color]);
+  game.assessments.push(assessment);
   delete game.feedback[color];
   game.clocks[color] += game.increment;
   startTurn();
+  if (!computer(game.chess.turn())) flashMove(game.chess.turn());
+}
+
+function flashMove(color) {
+  const area = singleBoard() ? el('table') : el('board-' + color).parentElement;
+  const flash = document.createElement('div');
+  flash.className = 'move-flash';
+  flash.setAttribute('aria-hidden', 'true');
+  area.append(flash);
+  flash.addEventListener('animationend', () => flash.remove(), { once: true });
+  flash.addEventListener('animationcancel', () => flash.remove(), { once: true });
 }
 
 function canUndo(color) {
@@ -454,7 +510,10 @@ function showSettings(show) {
   if (show && !checkTimeout()) stopClock();
   el('table').hidden = show;
   el('settings-panel').hidden = !show;
-  if (!show) resumeClock();
+  if (!show) {
+    resumeClock();
+    if (game.phase === 'computer') computerTurn();
+  }
   renderClocks();
   el(show ? 'close-settings' : 'toggle-settings').focus();
   window.scrollTo(0, 0);
@@ -496,6 +555,7 @@ form.addEventListener('submit', async event => {
   game.engine?.close();
   const current = {
     chess,
+    computers: colors.filter(color => /^(sf|stockfish)$/i.test(values.get(color === 'w' ? 'white' : 'black').trim())),
     chess960,
     startFen: chess.fen(),
     undoBalance: 0,
@@ -550,5 +610,5 @@ el('download').addEventListener('click', () => {
 
 setupArchive(drawBoard, id => {
   if (game.record?.id === id) game.deleted = true;
-}, changeResult);
+}, changeResult, fillMoveList, lossColor);
 render();

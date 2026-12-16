@@ -49,11 +49,12 @@
           <div class="choices" id="results"></div>
         </fieldset>
         <div class="fields">
-          <label>Vit<input name="white" placeholder="Vits namn" autocomplete="off"></label>
-          <label>Svart<input name="black" placeholder="Svarts namn" autocomplete="off"></label>
+          <label>Vit<input name="white" placeholder="Namn eller SF" autocomplete="off"></label>
+          <label>Svart<input name="black" placeholder="Namn eller SF" autocomplete="off"></label>
           <label>Elo vit<input name="eloW" type="number" min="0" max="9999"></label>
           <label>Elo svart<input name="eloB" type="number" min="0" max="9999"></label>
         </div>
+        <small>Skriv SF eller Stockfish för datorn. Namnen gäller från nästa partistart.</small>
         <fieldset>
           <legend>Antal bräden</legend>
           <div class="choices">
@@ -170,7 +171,6 @@
         <button id="download" type="button" disabled>Ladda ned PGN</button>
         <a id="lichess" target="_blank" rel="noopener noreferrer" href="https://lichess.org/analysis" hidden>Analysera på Lichess</a>
       </div>
-      <p id="lichess-hint" hidden>Klistra in PGN på Lichess för att analysera hela partiet.</p>
     </section>
   </div>
 </main>
@@ -200,14 +200,30 @@
   <section id="replay" hidden>
     <h2 id="players"></h2>
     <div class="board" id="saved-board" inert></div>
+    <div id="replay-list" class="move-list" hidden>
+      <table aria-label="Drag vid uppspelning">
+        <thead><tr><th>Nr</th><th>Vit</th><th>Svart</th></tr></thead>
+        <tbody id="replay-moves"></tbody>
+      </table>
+    </div>
     <p id="analysis" aria-live="polite"></p>
     <div class="actions">
       <button id="previous" aria-label="Föregående drag">←</button>
       <button id="next" aria-label="Nästa drag">→</button>
+      <a id="replay-lichess" target="_blank" rel="noopener noreferrer" title="Analysera hela partiet på Lichess">Lichess</a>
       <button id="save-pgn">Exportera PGN</button>
       <button id="back">Partier</button>
     </div>
   </section>
+</dialog>
+<dialog id="pgn-transfer" aria-labelledby="transfer-title">
+  <h2 id="transfer-title">Partiet är för långt för en direktlänk</h2>
+  <p>Kopiera texten och klistra in den i PGN-fältet på Lichess analysbräde.</p>
+  <textarea id="long-pgn" aria-label="Hela partiet" rows="8" readonly></textarea>
+  <form method="dialog" class="actions">
+    <a href="https://lichess.org/analysis" target="_blank" rel="noopener noreferrer">Öppna Lichess</a>
+    <button>Stäng</button>
+  </form>
 </dialog>
 </body>
 </html>
