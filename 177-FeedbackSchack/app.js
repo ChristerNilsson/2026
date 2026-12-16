@@ -1,4 +1,5 @@
-﻿import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
+import { setupArchive, saveRecord, download, results } from './archive.js';
+import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
 import { Engine, loss, uci } from './engine.js';
 import { startFen960 } from './chess960.js';
 
@@ -60,6 +61,10 @@ const undoStep = color => color === 'w' ? -1 : 1;
 const hasUndoRight = color => Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
 
 function renderControls() {
+  el('result-field').disabled = ['idle', 'loading'].includes(game.phase);
+  for (const button of el('results').children) {
+    button.setAttribute('aria-pressed', String(button.value === (game.record?.result ?? '*')));
+  }
   const facing = activePlayer();
   el('table').classList.toggle('single', singleBoard());
   el('table').classList.toggle('black-turn', facing === 'b');
@@ -108,12 +113,17 @@ function renderBoard(color) {
     rows.reverse();
     for (const row of rows) row.reverse();
   }
-  const files = reversed ? 'hgfedcba' : 'abcdefgh';
   const targets = new Set(game.phase === 'play' && game.chess.turn() === color && game.selected ? game.chess.moves({ square: game.selected, verbose: true }).map(move => move.to) : []);
   const facing = activePlayer();
   const last = color === facing
     ? pending ?? game.chess.history({ verbose: true }).at(-1)
     : null;
+  drawBoard(board, rows, last, reversed, targets, game.selected);
+  if (focus) board.querySelector('[data-square="' + focus + '"]')?.focus();
+}
+
+function drawBoard(board, rows, last, reversed = false, targets = new Set(), selected = null) {
+  const files = reversed ? 'hgfedcba' : 'abcdefgh';
   board.replaceChildren();
   rows.forEach((row, y) => row.forEach((piece, x) => {
     const rank = reversed ? y + 1 : 8 - y;
@@ -123,7 +133,7 @@ function renderBoard(color) {
     button.dataset.square = square;
     button.className = 'square';
     button.classList.toggle('last', [last?.from, last?.to].includes(square));
-    button.classList.toggle('selected', targets.size > 0 && game.selected === square);
+    button.classList.toggle('selected', targets.size > 0 && selected === square);
     button.classList.toggle('target', targets.has(square));
     button.classList.toggle('occupied', Boolean(piece));
     button.setAttribute('aria-label', piece ? square + ', ' + side(piece.color).toLowerCase() + ' ' + names[piece.type] : square);
@@ -137,7 +147,7 @@ function renderBoard(color) {
     }
     board.append(button);
   }));
-  if (focus) board.querySelector('[data-square="' + focus + '"]')?.focus();
+
 }
 
 
@@ -204,13 +214,44 @@ function renderMoveHistory() {
 
 
 
+function changeResult(record, result) {
+  if (record.result === result) return false;
+  const current = record === game.record || (!game.deleted && record.id === game.record?.id);
+  const playing = current && game.phase !== 'over';
+  const label = results.get(result);
+  const question = playing
+    ? 'Avsluta partiet med resultatet ' + label + '?' +
+      (game.review ? ' Det obekräftade draget räknas inte.' : '')
+    : 'Ändra resultatet för ' + record.white + ' – ' + record.black + ' till ' + label + '?';
+  if (!confirm(question)) return false;
+  if (current) {
+    finish(result, result === '*' ? 'Partiet är avbrutet.' : 'Slutresultat ' + label);
+  } else {
+    saveRecord({ ...record, result });
+  }
+  return true;
+}
+
+for (const [value, label] of results) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.value = value;
+  button.textContent = label;
+  button.title = { '1-0': 'Vit vann', '0-1': 'Svart vann', '1/2-1/2': 'Remi', '*': 'Pågående eller avbrutet' }[value];
+  button.onclick = () => changeResult(game.record, value);
+  el('results').append(button);
+}
+
 function finish(result, message) {
   stopClock();
   if (game.review) delete game.feedback[game.review.color];
+  game.review = null;
   game.phase = 'over';
   game.engine?.close();
   game.selected = null;
   game.chess.setHeader('Result', result);
+  game.record.result = result;
+  persist();
   status(message);
   render();
 }
@@ -263,6 +304,16 @@ function startTurn() {
   render();
 }
 
+function whiteScore(score, color) {
+  if (!score) return null;
+  const value = color === 'w' ? score.value : -score.value;
+  return score.type === 'mate' ? 'M' + value : value;
+}
+
+function persist() {
+  if (!game.deleted) saveRecord(game.record);
+}
+
 async function play(choice) {
   if (checkTimeout()) return;
   const current = game;
@@ -271,6 +322,7 @@ async function play(choice) {
   game.chess.undo();
   const color = move.color;
   game.review = move;
+  game.attempt = { move: uci(move), best: null, before: null, eval: null };
   game.selected = null;
   game.promotion = null;
   game.phase = 'evaluating';
@@ -281,6 +333,8 @@ async function play(choice) {
     const root = position(history);
     const best = await current.engine.search(root, current.limit);
     if (current !== game || game.phase !== 'evaluating') return;
+    game.attempt.best = best.move;
+    game.attempt.before = whiteScore(best.score, color);
     const sameMove = best.move === uci(move);
     if (!sameMove) {
       current.feedback[color].best = current.chess.moves({ verbose: true })
@@ -288,6 +342,7 @@ async function play(choice) {
     }
     const played = sameMove ? best : await current.engine.search(root, current.limit, { move: uci(move) });
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
+    game.attempt.eval = whiteScore(played.score, color);
     const value = loss(best.score, played.score);
     const displayed = Math.min(value, 999);
     Object.assign(current.feedback[color], {
@@ -309,6 +364,8 @@ function acceptMove(color) {
   if (game.phase !== 'review' || game.review.color !== color || checkTimeout()) return;
   stopClock();
   game.chess.move(game.review);
+  game.record.moves.push(game.attempt);
+  persist();
   game.assessments.push(game.feedback[color]);
   delete game.feedback[color];
   game.clocks[color] += game.increment;
@@ -323,6 +380,9 @@ function undoMove(color) {
   if (!canUndo(color) || checkTimeout()) return;
   stopClock();
   delete game.feedback[color];
+  game.record.undoHistory.push({ ...game.attempt, ply: game.record.moves.length + 1 });
+  game.record.undos++;
+  persist();
   game.undoBalance += undoStep(color);
   startTurn();
 }
@@ -462,6 +522,13 @@ form.addEventListener('submit', async event => {
     chess.setHeader('SetUp', '1');
     chess.setHeader('FEN', game.startFen);
   }
+  current.record = {
+    version: 1, id: today.toISOString(), startFen: current.startFen, chess960, number,
+    date: chess.getHeaders().Date, timeControl: chess.getHeaders().TimeControl,
+    white: values.get('white').trim() || 'Vit', black: values.get('black').trim() || 'Svart',
+    eloW: Number(values.get('eloW')) || null, eloB: Number(values.get('eloB')) || null,
+    result: '*', moves: [], undos: 0, undoHistory: [],
+  };
   el('start').textContent = 'Starta nytt parti';
   showSettings(false);
   status('Laddar Stockfish …');
@@ -478,13 +545,10 @@ form.addEventListener('submit', async event => {
 
 
 el('download').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([el('pgn').value], { type: 'application/x-chess-pgn' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'parti.pgn';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  download('parti.pgn', el('pgn').value, 'application/x-chess-pgn');
 });
 
+setupArchive(drawBoard, id => {
+  if (game.record?.id === id) game.deleted = true;
+}, changeResult);
 render();
-

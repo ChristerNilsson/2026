@@ -37,15 +37,22 @@
   <div id="settings-panel" class="game-panel" hidden>
     <div class="settings-actions">
       <a href="readme.pdf" target="_blank" rel="noopener">Hjälp</a>
+      <button id="games">Partier</button>
       <button id="close-settings" class="primary" type="submit" form="settings" formnovalidate>Stäng</button>
       <button id="start" type="submit" form="settings">Starta parti</button>
     </div>
     <section aria-labelledby="settings-heading">
       <h2 id="settings-heading">Inställningar</h2>
       <form id="settings">
+        <fieldset id="result-field">
+          <legend>Resultat</legend>
+          <div class="choices" id="results"></div>
+        </fieldset>
         <div class="fields">
           <label>Vit<input name="white" placeholder="Vits namn" autocomplete="off"></label>
           <label>Svart<input name="black" placeholder="Svarts namn" autocomplete="off"></label>
+          <label>Elo vit<input name="eloW" type="number" min="0" max="9999"></label>
+          <label>Elo svart<input name="eloB" type="number" min="0" max="9999"></label>
         </div>
         <fieldset>
           <legend>Antal bräden</legend>
@@ -167,5 +174,40 @@
     </section>
   </div>
 </main>
+<p id="save-error" role="alert" hidden>Kunde inte spara lokalt. Kontrollera webbläsarens lagringsutrymme.</p>
+<dialog id="archive" aria-label="Sparade partier">
+  <section id="catalog">
+    <h2>Sparade partier</h2>
+    <div class="move-list-scroll"><table><thead><tr id="columns"></tr></thead><tbody id="records"></tbody></table></div>
+    <p id="summary" role="status"></p>
+    <div class="actions">
+      <button id="backup">Exportera JSON</button>
+      <button id="restore">Importera JSON</button>
+      <input hidden type="file" id="json-file" accept=".json,application/json">
+      <button id="dismiss">Stäng</button>
+    </div>
+  </section>
+  <section id="undo-list" hidden>
+    <h2 id="undo-title"></h2>
+    <div class="move-list-scroll">
+      <table aria-label="Ångrade drag">
+        <thead><tr><th>Drag</th><th>Spelare</th><th>Ångrat drag</th><th>Bästa drag</th><th>CPL</th></tr></thead>
+        <tbody id="attempts"></tbody>
+      </table>
+    </div>
+    <button id="undo-back">Partier</button>
+  </section>
+  <section id="replay" hidden>
+    <h2 id="players"></h2>
+    <div class="board" id="saved-board" inert></div>
+    <p id="analysis" aria-live="polite"></p>
+    <div class="actions">
+      <button id="previous" aria-label="Föregående drag">←</button>
+      <button id="next" aria-label="Nästa drag">→</button>
+      <button id="save-pgn">Exportera PGN</button>
+      <button id="back">Partier</button>
+    </div>
+  </section>
+</dialog>
 </body>
 </html>

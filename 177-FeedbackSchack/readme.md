@@ -106,7 +106,49 @@ tidstillägget för sitt nästa drag.
 CPL visas i hela centibönder. Ett perfekt drag visas som en grön nolla.
 I panelen och draglistan visas alla värden från 999 och uppåt som 999.
 Draglistan visar CPL för varje godkänt drag. Om Stockfish föredrog
-ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas inte.
+ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas separat.
+
+## Resultat
+
+Vid uppgivning eller överenskommen remi öppnar du **Inställningar** och
+väljer **1-0** (vit vann), **½-½** (remi) eller **0-1** (svart vann).
+När du bekräftar avslutas partiet och klockorna stannar. Bara godkända
+drag räknas. Spelet registrerar fortfarande matt, regelremi och tidsförlust
+automatiskt.
+
+Under **Partier** kan du ändra resultatet direkt i tabellen. Om du väljer
+ett slutresultat för det pågående partiet avslutas det även här.
+Att återställa ett avslutat parti till `*` markerar det som avbrutet
+utan att starta om klockorna. I JSON och PGN skrivs remi som `1/2-1/2`.
+
+## Sparade partier
+
+Fyll gärna i namn och Elo innan du startar. Vid varje godkännande, ångring
+och partislut sparas partiet i webbläsarens localStorage. Pågående och
+avbrutna partier har resultatet `*`. Arkivet är till för uppspelning.
+
+Öppna **Inställningar → Partier**. Klicka på en rubrik för att sortera
+eller på en rad för att spela igenom partiet. **←** och **→** går ett
+halvdrag i taget. **Home** och **End** går till början och slutet.
+**Esc** går tillbaka till listan. **Ta bort** kräver bekräftelse.
+Om du tar bort det pågående partiet upphör sparandet för det partiet.
+
+Klicka på ett antal över noll i **Undos** för att se alla ångrade försök.
+Tabellen visar dragnummer, spelarfärg, ångrat drag, bästa drag och förlust
+i centibönder (CPL). Klicka på en rad för att se ställningen efter
+försöket. **←** och **→** bläddrar mellan försöken. **Esc** tar dig
+först tillbaka till historiken och sedan till partilistan.
+
+Värdet visas i bönder ur vits perspektiv. Bästa drag visas i UCI-format
+för ställningen på brädet. Ett streck betyder att analys saknas.
+Stockfish analyserar från ställningen före draget, så värdet efter draget
+är motorns bedömning av den spelade fortsättningen. **Exportera PGN**
+tar med hela huvudvarianten med utvärderingar som kommentarer.
+
+**Exportera JSON** säkerhetskopierar alla partier inklusive ångrade försök.
+Gör detta innan du rensar webbplatsdata eller byter webbläsare.
+**Importera JSON** lägger till partier och hoppar över dubbletter med
+samma starttid. Det lokala partiet behålls.
 
 ## Kör lokalt
 
