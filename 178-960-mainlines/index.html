@@ -7,13 +7,16 @@
 body{max-width:1250px;margin:4vw auto;padding:0 3%;background:#faf7f1;color:#302921;font:16px system-ui}
 h1{margin:0;font: bold clamp(28px,4vw,48px) Georgia}
 p,small{color:#705e4b}
-main{display:grid;grid-template-columns: minmax(310px,36%) 1fr;gap:3%;margin:2em 0}
+main{display:grid;grid-template-columns: minmax(310px,1fr) 1fr;gap:3%;margin:2em 0}
 #board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;background:#f0d9b5}
 #board div{background-size:contain}
 .dark{background-color:#b58863}
-article{border-top:1px solid #ded5c9;padding:9px 0;line-height:1.75}
+.start{display:grid;grid-template-columns:3em repeat(8,1fr);align-items:center;width:100%;max-width:480px;margin-bottom:4px;font-weight:bold;font-variant-numeric:tabular-nums}
+.start img{width:100%;background:#f0d9b5}
+.start img:nth-of-type(odd){background:#b58863}
+#moves{margin-top:12px;line-height:1.9}
 button{background:none;color:inherit;font:inherit;border:0;border-radius:4px;padding:2px 4px;cursor:pointer}
-article>button,nav button{background:#e8dfd1;font-weight:bold;padding:3px 8px}
+nav button{background:#e8dfd1;font-weight:bold;padding:3px 8px}
 button:hover{background:#ebc895}
 button[aria-pressed=true]{background:#285b4c;color:white}
 span{white-space:nowrap;display:inline-block}
@@ -24,7 +27,7 @@ section{position:sticky;top:12px;align-self:start}
 input{font:inherit;width:5em;padding:4px}
 #jump button{background:#e8dfd1;margin-left:6px;padding:4px 10px}
 #list{max-height:75vh;overflow:auto;scrollbar-gutter:stable}
-article:has([aria-pressed=true]){background:#efe6d8}
+
 @media(max-width:900px){main{display:block}section{position:static;max-width:min(420px,42vh);margin:0 auto 20px}#list{max-height:38vh}}
 </style>
 <h1>Chess960 · Huvudvarianter</h1>
@@ -33,6 +36,7 @@ article:has([aria-pressed=true]){background:#efe6d8}
 <section>
 <div id="board" role="img"></div>
 <nav><button id="prev" aria-label="Föregående drag">←</button><strong id="status" aria-live="polite"></strong><button id="next" aria-label="Nästa drag">→</button></nav>
+<div id="moves"></div>
 </section>
 <div>
 <form id="jump">
@@ -48,9 +52,15 @@ article:has([aria-pressed=true]){background:#efe6d8}
 <script>
 const byId = id => document.getElementById(id)
 const number = i => String(i).padStart(3,'0')
-byId('info').textContent = lines[0].engine + ' · 100 000 noder per halvdrag · Klicka på ett nummer för startställningen eller på ett drag för att se det på brädet.'
+byId('info').textContent = lines[0].engine + ' · 100 000 noder per halvdrag · Välj ställning med ↑ och ↓. Följ dragen med ← och → eller klicka på ett drag.'
 let current = 0, ply = 0, selected
 function show(i,p) {
+  if (!selected || current!==i) {
+    selected?.setAttribute('aria-pressed',false)
+    selected=byId('list').children[i]
+    selected.setAttribute('aria-pressed',true)
+    showMoves(i)
+  }
   current=i
   ply=Math.max(0,Math.min(16,p))
   const board=byId('board')
@@ -67,22 +77,36 @@ function show(i,p) {
     board.append(square)
   })
   byId('status').textContent=number(i)+' · '+(ply ? Math.ceil(ply/2)+(ply%2?'. ':'... ')+lines[i].moves[ply-1] : 'Startställning')
-  selected?.setAttribute('aria-pressed',false)
-  selected=byId('list').children[i].querySelectorAll('button')[ply]
-  selected.setAttribute('aria-pressed',true)
+  byId('moves').querySelectorAll('button').forEach((button,j)=>{
+    button.setAttribute('aria-pressed',j+1===ply)
+  })
   byId('number').value=number(i)
   byId('prev').disabled=!ply
   byId('next').disabled=ply===16
 }
-lines.forEach(({moves},i)=>{
-  const row=document.createElement('article')
+lines.forEach(({positions},i)=>{
+  const row=document.createElement('button')
+  row.className='start'
+  row.textContent=number(i)
+  row.onclick=()=>show(i,0)
+  for(const piece of positions[0].split('/')[7]){
+    const img=document.createElement('img')
+    img.src='maestro/w'+piece+'.svg'
+    img.alt=piece
+    row.append(img)
+  }
+  byId('list').append(row)
+})
+function showMoves(i){
+  const {moves}=lines[i]
+  const row=byId('moves')
+  row.replaceChildren()
   function button(parent,label,p) {
     const b=document.createElement('button')
     b.textContent=label
     b.onclick=()=>show(i,p)
     parent.append(b)
   }
-  button(row,number(i),0)
   for(let j=0;j<16;j+=2){
     const pair=document.createElement('span')
     const n=document.createElement('small')
@@ -92,12 +116,35 @@ lines.forEach(({moves},i)=>{
     button(pair,moves[j+1],j+2)
     row.append(pair)
   }
-  byId('list').append(row)
+}
+function choose(i){
+  show(Math.max(0,Math.min(lines.length-1,i)),0)
+  selected.focus({preventScroll:true})
+  selected.scrollIntoView({block:'nearest'})
+}
+function pageSize(){
+  const list=byId('list')
+  const rowHeight=list.children[1].offsetTop-list.children[0].offsetTop
+  return Math.max(1,Math.floor(list.clientHeight/rowHeight))
+}
+document.addEventListener('keydown',event=>{
+  if(event.target===byId('number') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  switch(event.key){
+    case 'ArrowUp': choose((current+lines.length-1)%lines.length); break
+    case 'ArrowDown': choose((current+1)%lines.length); break
+    case 'Home': choose(0); break
+    case 'End': choose(lines.length-1); break
+    case 'PageUp': choose(current-pageSize()); break
+    case 'PageDown': choose(current+pageSize()); break
+    case 'ArrowLeft': show(current,ply-1); break
+    case 'ArrowRight': show(current,ply+1); break
+    default: return
+  }
+  event.preventDefault()
 })
 byId('jump').onsubmit=event=>{
   event.preventDefault()
-  show(byId('number').valueAsNumber,0)
-  selected.scrollIntoView({block:'nearest'})
+  choose(byId('number').valueAsNumber)
 }
 byId('prev').onclick=()=>show(current,ply-1)
 byId('next').onclick=()=>show(current,ply+1)
