@@ -20,6 +20,7 @@
       <div id="board-b" class="board" aria-label="Svarts schackbräde"></div>
       <div id="promotion-b" class="actions promotion" aria-label="Välj pjäs" hidden></div>
     </section>
+    <output id="opponent-damage" hidden aria-live="polite"></output>
     <div class="center">
       <div id="control-strip" class="control-strip">
         <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
@@ -62,14 +63,21 @@
             <label><input type="radio" name="boards" value="2"><span>Två bräden</span></label>
           </div>
         </fieldset>
-        <fieldset>
-          <legend>Ångersaldo</legend>
-          <div class="choices">
-            <label><input type="radio" name="undoLimit" value="0"><span>0</span></label>
-            <label><input type="radio" name="undoLimit" value="1" checked><span>±1</span></label>
-            <label><input type="radio" name="undoLimit" value="2"><span>±2</span></label>
-          </div>
-        </fieldset>
+        <label>Ångersaldo
+          <select name="undoLimit">
+            <option value="0">0</option>
+            <option value="1" selected>±1</option>
+            <option value="2">±2</option>
+            <option value="3">±3</option>
+            <option value="4">±4</option>
+            <option value="5">±5</option>
+            <option value="6">±6</option>
+            <option value="7">±7</option>
+            <option value="8">±8</option>
+            <option value="9">±9</option>
+            <option value="10">±10</option>
+          </select>
+        </label>
         <label>Startställning
           <input name="startPosition" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Blankt=Klassisk • 0–959=Exakt • 960=Random 960 • FEN=Valfri ställning">
         </label>
@@ -124,6 +132,9 @@
             <label>Begränsa med<select name="limit"><option value="nodes">Noder</option><option value="movetime">Tid</option><option value="depth">Sökdjup</option></select></label>
             <label>Antal noder
               <select name="nodes">
+                <option value="1000">1k</option>
+                <option value="2000">2k</option>
+                <option value="5000">5k</option>
                 <option value="10000">10k</option>
                 <option value="20000">20k</option>
                 <option value="50000">50k</option>
@@ -138,6 +149,9 @@
             </label>
             <label hidden>Analystid
               <select name="movetime" disabled>
+                <option value="1">1ms</option>
+                <option value="2">2ms</option>
+                <option value="5">5ms</option>
                 <option value="10">10ms</option>
                 <option value="20">20ms</option>
                 <option value="50">50ms</option>

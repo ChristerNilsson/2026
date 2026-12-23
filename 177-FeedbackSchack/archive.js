@@ -66,7 +66,8 @@ export function validate(g) {
     typeof g.startFen === 'string' && typeof g.chess960 === 'boolean' &&
     [g.white, g.black].every(s => typeof s === 'string' && !/[\r\n]/.test(s)) &&
     [g.eloW, g.eloB].every(n => n === null || (Number.isInteger(n) && n >= 0 && n <= 9999)) &&
-    typeof g.date === 'string' && /^\d{4}\.\d\d\.\d\d$/.test(g.date) &&
+    typeof g.date === 'string' && /^\d{4}\.\d\d\.\d\d(?: (?:[01]\d|2[0-3]):[0-5]\d)?$/.test(g.date) &&
+    (g.startTime == null || (typeof g.startTime === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(g.startTime))) &&
     typeof g.timeControl === 'string' && /^\d+\+\d+$/.test(g.timeControl) &&
     results.has(g.result) &&
     Array.isArray(g.moves) && Array.isArray(g.undoHistory) && g.undos === g.undoHistory.length);
@@ -95,8 +96,9 @@ function scoreText(score) {
 
 export function pgn(g) {
   const chess = start(g);
+  const [date, legacyTime] = g.date.split(' ');
   const headers = { Event: 'Feedbackschack', White: g.white, Black: g.black,
-    Date: g.date, TimeControl: g.timeControl, Result: g.result,
+    Date: date, Time: g.startTime ?? legacyTime, TimeControl: g.timeControl, Result: g.result,
     WhiteElo: g.eloW, BlackElo: g.eloB };
   if (g.chess960) headers.Variant = 'Chess960';
   if (g.chess960 && Number.isInteger(g.number)) headers.Chess960Position = g.number;
@@ -127,7 +129,7 @@ function archivedLoss(attempt, color) {
     return { type: mate ? 'mate' : 'cp',
       value: (mate ? Number(value.slice(1)) : value) * (color === 'w' ? 1 : -1) };
   };
-  return Math.min(999, loss(score(attempt.before), score(attempt.eval)));
+  return loss(score(attempt.before), score(attempt.eval));
 }
 
 function undoAttempts(g) {

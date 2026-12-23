@@ -22,6 +22,7 @@ let game = {
   undoBalance: 0,
   undoLimit: Number(form.elements.undoLimit.value),
   feedback: {},
+  lastAssessment: {},
   assessments: [],
 };
 
@@ -89,6 +90,9 @@ function renderControls() {
   settings.dataset.priority = undoBalance > 0 ? 'white' : undoBalance < 0 ? 'black' : '=';
   settings.title = 'Inställningar. Ångersaldo ' + undoBalance + '. ' + rights;
   settings.setAttribute('aria-label', settings.title);
+  const opposite = singleBoard() && !fixed && game.lastAssessment[other(facing)];
+  el('opponent-name').hidden = !singleBoard() || !!opposite;
+  showDamage(el('opponent-damage'), opposite, true);
   for (const color of colors) {
     el('board-' + color).parentElement.hidden = singleBoard() && color !== facing;
     const reviewing = game.phase === 'review' && game.review.color === color;
@@ -104,14 +108,23 @@ function renderControls() {
         source.setAttribute('aria-label', 'Ångra draget ' + game.review.san);
       }
     }
-    const output = el('evaluation-' + color);
-    const feedback = game.feedback[color];
-    output.hidden = !feedback;
-    output.textContent = feedback?.text ?? '';
-    output.className = feedback?.className ?? '';
-    output.setAttribute('aria-label', feedback?.label ?? (feedback ? 'Dragbedömning ' + feedback.text : 'Dragbedömning'));
+    const visible = !singleBoard() || color === facing;
+    const passive = color !== activePlayer();
+    const feedback = passive ? game.lastAssessment[color] : game.feedback[color];
+    showDamage(el('evaluation-' + color), visible && feedback, passive);
     el('promotion-' + color).hidden = !(game.phase === 'play' && game.chess.turn() === color && game.promotion);
   }
+}
+
+function showDamage(output, feedback, passive) {
+  output.hidden = !feedback;
+  if (!feedback) {
+    output.textContent = '';
+    return;
+  }
+  output.textContent = feedback.text;
+  output.className = (passive ? 'passive ' : '') + (feedback.className ?? '');
+  output.setAttribute('aria-label', feedback.label ?? 'Dragbedömning ' + feedback.text);
 }
 
 
@@ -166,7 +179,6 @@ function drawBoard(board, rows, last, reversed = false, targets = new Set(), sel
 
 function renderPlayerNames() {
   const opponent = el('opponent-name');
-  opponent.hidden = !singleBoard();
   for (const color of colors) {
     const tag = color === 'w' ? 'White' : 'Black';
     const name = game.record?.[tag.toLowerCase()] ?? form.elements[tag.toLowerCase()].value.trim();
@@ -384,10 +396,9 @@ async function play(choice) {
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
     game.attempt.eval = whiteScore(played.score, color);
     const value = loss(best.score, played.score);
-    const displayed = Math.min(value, 999);
     Object.assign(current.feedback[color], {
-      text: String(displayed),
-      label: 'Förlust i centibönder: ' + displayed,
+      text: String(value),
+      label: 'Förlust i centibönder: ' + value,
       className: lossColor(value),
     });
   } catch (error) {
@@ -412,6 +423,7 @@ function commitMove(move, attempt, assessment) {
   game.record.moves.push(attempt);
   persist();
   game.assessments.push(assessment);
+  game.lastAssessment[color] = assessment;
   delete game.feedback[color];
   game.clocks[color] += game.increment;
   startTurn();
@@ -561,6 +573,7 @@ form.addEventListener('submit', async event => {
     undoBalance: 0,
     undoLimit: Number(values.get('undoLimit')),
     feedback: {},
+    lastAssessment: {},
     assessments: [],
     clocks: { w: time, b: time },
     increment: seconds * 1000,
@@ -576,7 +589,9 @@ form.addEventListener('submit', async event => {
   const today = new Date();
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
+  const startTime = today.toTimeString().slice(0, 5);
   chess.setHeader('Date', `${today.getFullYear()}.${month}.${day}`);
+  chess.setHeader('Time', startTime);
   chess.setHeader('TimeControl', minutes * 60 + '+' + seconds);
   if (chess960 || game.startFen !== DEFAULT_POSITION) {
     chess.setHeader('SetUp', '1');
@@ -584,7 +599,7 @@ form.addEventListener('submit', async event => {
   }
   current.record = {
     version: 1, id: today.toISOString(), startFen: current.startFen, chess960, number,
-    date: chess.getHeaders().Date, timeControl: chess.getHeaders().TimeControl,
+    date: chess.getHeaders().Date, startTime, timeControl: chess.getHeaders().TimeControl,
     white: values.get('white').trim() || 'Vit', black: values.get('black').trim() || 'Svart',
     eloW: Number(values.get('eloW')) || null, eloB: Number(values.get('eloB')) || null,
     result: '*', moves: [], undos: 0, undoHistory: [],

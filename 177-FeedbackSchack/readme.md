@@ -44,8 +44,7 @@ sidor för att se den spela mot sig själv. Namnen gäller från partistart.
 Stockfish använder sin egen klocka och samma gräns för noder, tid eller
 sökdjup som domaren. Datorns bästa drag godkänns direkt och får 0 CPL
 eftersom samma sökning används för bedömningen. Datorn ångrar aldrig.
-Med ±1 eller ±2 kan du därför ångra högst en respektive två gånger
-under hela partiet.
+Mot datorn anger det valda ångersaldot därför hur många gånger du kan ångra under hela partiet.
 
 Med ett bräde ser du alltid dina egna pjäser nedtill. Vid dator mot
 dator är vit nedtill. Öppna inställningarna för att pausa spelet.
@@ -67,7 +66,7 @@ rörelse i systemet visas en ljus ram i stället.
 
 * **0** stänger av ångermöjlighet. Dragbedömningen visas fortfarande.
 * **±1** (standard) tillåter en ångring mer än motståndaren.
-* **±2** tillåter två ångringar mer än motståndaren.
+* **±2 till ±10** tillåter motsvarande antal ångringar mer än motståndaren.
 
 ### Startställning
 
@@ -125,6 +124,11 @@ Båda klockorna börjar med grundtiden plus det första tidstillägget.
 Vid 15+10 visar de alltså 15:10. När ett drag godkänns får spelaren
 tidstillägget för sitt nästa drag.
 
+När det blir din tur är ditt bedömningsfält tomt tills du gör ett drag.
+Efter analysen visas dragets värde. När du godkänner draget står värdet
+kvar i kursiv stil med samma färg tills det blir din tur igen. Om du ångrar
+draget blir fältet tomt igen.
+
 CPL visas i hela centibönder. Samma färgskala används under spel,
 vid uppspelning och i tabellen över ångrade drag.
 
@@ -136,7 +140,7 @@ vid uppspelning och i tabellen över ångrade drag.
 | 60–99 | Orange |
 | 100 eller mer | Röd |
 
-I panelen och draglistan visas alla värden från 999 och uppåt som 999.
+Panelen, draglistan och arkivet visar hela förlusten i centibönder, upp till 20 000.
 Draglistan visar CPL för varje godkänt drag. Om Stockfish föredrog
 ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas separat.
 
