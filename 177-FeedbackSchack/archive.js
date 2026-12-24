@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
-import { loss, uci } from './engine.js';
+import { assessMove, afterMoveScore, progressAssessment, uci } from './engine.js';
 
 const key = 'feedbackschack.games.v1';
 export function setLichessLink(link, pgnText, chess) {
@@ -94,6 +94,16 @@ function scoreText(score) {
   return typeof score === 'number' ? (score / 100).toFixed(2) : score.replace('M', '#');
 }
 
+function displayScoreText(score, mover = null) {
+  if (score == null) return '–';
+  if (typeof score === 'number') return (score / 100).toFixed(2);
+  const mate = Number(score.slice(1));
+  if (mover == null) return (mate >= 0 ? 'W#' : 'B#') + Math.abs(mate);
+  const projected = afterMoveScore({ type: 'mate',
+    value: mate * (mover === 'w' ? 1 : -1) }, mover);
+  return (projected.winner === 'w' ? 'W#' : 'B#') + Math.abs(projected.value);
+}
+
 export function pgn(g) {
   const chess = start(g);
   const [date, legacyTime] = g.date.split(' ');
@@ -110,8 +120,16 @@ export function pgn(g) {
     if (value != null) chess.setHeader(tag, String(value).replace(/["\\]/g, '\\$&'));
   }
   for (const m of g.moves) {
+    const mover = chess.turn();
     apply(chess, m);
-    if (m.eval != null) chess.setComment('[%eval ' + scoreText(m.eval) + ']');
+    if (m.eval != null) {
+      const mate = typeof m.eval === 'string';
+      const score = { type: mate ? 'mate' : 'cp',
+        value: (mate ? Number(m.eval.slice(1)) : m.eval) * (mover === 'w' ? 1 : -1) };
+      const projected = afterMoveScore(score, mover);
+      const whiteValue = projected.value * (mover === 'w' ? 1 : -1);
+      chess.setComment('[%eval ' + scoreText(mate ? 'M' + whiteValue : whiteValue) + ']');
+    }
   }
   return chess.pgn({ maxWidth: 78 });
 }
@@ -121,19 +139,45 @@ function swedish(san) {
   return san.replace(/[KQRBN]/g, piece => pieces[piece]);
 }
 
-function archivedLoss(attempt, color) {
-  if (attempt.before == null || attempt.eval == null) return '–';
-  // Archived scores are from White's perspective. loss expects the mover's.
+function recordScore(value) {
+  return value == null ? null : typeof value === 'string'
+    ? { type: 'mate', value: Number(value.slice(1)) }
+    : { type: 'cp', value };
+}
+
+function firstMateReference(entries) {
+  for (let index = 0; index < entries.length; index++) {
+    const before = recordScore(entries[index].before);
+    const played = recordScore(entries[index].eval);
+    if (before?.type === 'mate' || played?.type === 'mate') {
+      return { score: before ?? played, index: entries[index].ply ? entries[index].ply - 1 : index };
+    }
+  }
+  return null;
+}
+
+function archivedAssessment(attempt, color, reference = null) {
+  if (attempt.before == null || attempt.eval == null) {
+    return { text: '–', label: 'Bedömning saknas', cpl: null };
+  }
+  const before = recordScore(attempt.before);
+  const played = recordScore(attempt.eval);
+  if (reference) return progressAssessment(reference, played, before, color);
+  if (before.type === 'mate' || played.type === 'mate') {
+    return progressAssessment(before, played, before, color);
+  }
+  // Archived scores use White's perspective; assessment expects the mover's.
   const score = value => {
     const mate = typeof value === 'string';
     return { type: mate ? 'mate' : 'cp',
       value: (mate ? Number(value.slice(1)) : value) * (color === 'w' ? 1 : -1) };
   };
-  return loss(score(attempt.before), score(attempt.eval));
+  return assessMove(score(attempt.before), score(attempt.eval), color);
 }
 
 function undoAttempts(g) {
   const position = start(g);
+  const reference = firstMateReference(g.moves) ?? firstMateReference(g.undoHistory);
   let ply = 1;
   return g.undoHistory.map(attempt => {
     while (ply < attempt.ply) {
@@ -143,10 +187,12 @@ function undoAttempts(g) {
     const best = position.moves({ verbose: true }).find(m => uci(m) === attempt.best);
     const move = apply(position, attempt);
     position.undo();
-    const cpl = archivedLoss(attempt, move.color);
+    const assessment = reference && attempt.ply - 1 >= reference.index
+      ? archivedAssessment(attempt, move.color, reference.score)
+      : archivedAssessment(attempt, move.color);
     return {
       move, number: move.before.split(' ')[5], side: move.color === 'w' ? 'Vit' : 'Svart',
-      played: swedish(move.san), best: best ? swedish(best.san) : attempt.best ?? '–', cpl,
+      played: swedish(move.san), best: best ? swedish(best.san) : attempt.best ?? '–', assessment,
     };
   });
 }
@@ -160,7 +206,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
   let column = 0, direction = -1;
   let selected, chess, line;
   let attempts, attemptIndex;
-  let replayCells, replayPgn;
+  let replayCells, replayPgn, reference;
 
   function list(message = '') {
     selected = null;
@@ -274,8 +320,10 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       row.insertCell().append(button);
       row.insertCell().textContent = a.best;
       const score = row.insertCell();
-      score.textContent = a.cpl;
-      if (Number.isFinite(a.cpl)) score.className = lossColor(a.cpl);
+      score.textContent = a.assessment.text;
+      score.title = a.assessment.label;
+      score.className = Number.isFinite(a.assessment.cpl)
+        ? lossColor(a.assessment.cpl) : a.assessment.className ?? '';
     });
     body.querySelector('button').focus();
   }
@@ -286,12 +334,16 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     chess = start(g);
     line = [];
     const position = start(g);
+    reference = firstMateReference(g.moves);
     const assessments = [];
-    const moves = g.moves.map(entry => {
-      const text = archivedLoss(entry, position.turn());
+    const moves = g.moves.map((entry, index) => {
+      const assessment = reference && index >= reference.index
+        ? archivedAssessment(entry, position.turn(), reference.score)
+        : archivedAssessment(entry, position.turn());
       const best = entry.best && entry.best !== entry.move
         ? position.moves({ verbose: true }).find(m => uci(m) === entry.best)?.san : null;
-      assessments.push({ text, best, className: Number.isFinite(text) ? lossColor(text) : '' });
+      assessments.push({ ...assessment, best, className: Number.isFinite(assessment.cpl)
+        ? lossColor(assessment.cpl) : assessment.className ?? '' });
       return apply(position, entry);
     });
     replayCells = fillMoveList(el('replay-moves'), moves, assessments);
@@ -319,7 +371,8 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       setLichessLink(el('replay-lichess'), pgn({ ...selected, moves, result: '*' }), board);
       el('players').textContent = 'Ångrat drag · ' + a.number + (a.side === 'Vit' ? '. ' : '... ') + a.played;
       el('analysis').textContent = [attemptIndex + 1 + '/' + attempts.length, a.side,
-        'Bästa drag ' + a.best, 'CPL ' + a.cpl].join(' · ');
+        'Bästa drag ' + a.best, 'Bedömning ' + a.assessment.text].join(' · ');
+      el('analysis').title = a.assessment.label;
       el('previous').disabled = attemptIndex === 0;
       el('next').disabled = attemptIndex === attempts.length - 1;
       return;
@@ -344,8 +397,14 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     const score = i ? moves[i - 1].eval : next?.before;
     drawBoard(el('saved-board'), chess.board(), line.at(-1));
     setLichessLink(el('replay-lichess'), replayPgn, chess);
+    const trajectory = reference && i > reference.index
+      ? archivedAssessment(moves[i - 1], line.at(-1).color, reference.score).text
+      : reference && i === reference.index && reference.score.type === 'mate' ? '0'
+      : displayScoreText(score, line.at(-1)?.color);
     el('analysis').textContent = [i + '/' + moves.length, line.at(-1)?.san ?? 'Start',
-      'Värde ' + scoreText(score), 'Bästa drag ' + (next?.best ?? '–')].join(' · ');
+      'Värde ' + trajectory,
+      'Bästa drag ' + (next?.best ?? '–')].join(' · ');
+    el('analysis').title = score == null ? 'Utvärdering saknas' : 'Utvärdering: ' + displayScoreText(score);
     el('previous').disabled = !i;
     el('next').disabled = i === moves.length;
   }

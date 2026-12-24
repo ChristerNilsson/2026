@@ -26,7 +26,7 @@ adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad
 
 ## Utdata
 
-* Senaste dragets värde i CPL, dvs Centi Pawn Loss.
+* Senaste dragets CPL (Centi Pawn Loss) eller mattbedömning.
 * PGN
 * Länk till Lichess
 
@@ -129,8 +129,22 @@ Efter analysen visas dragets värde. När du godkänner draget står värdet
 kvar i kursiv stil med samma färg tills det blir din tur igen. Om du ångrar
 draget blir fältet tomt igen.
 
-CPL visas i hela centibönder. Samma färgskala används under spel,
-vid uppspelning och i tabellen över ångrade drag.
+CPL visas i hela centibönder så länge partiets utvärderingsserie saknar matt.
+Drag som har samma värde som bästa draget visas alltid som blå **0**,
+även vid lika mattavstånd och efter en tidigare mattsekvens.
+För övriga drag i en mattsekvens visas förändringen jämfört med den
+första utvärderingen i sekvensen. Exempel: `M2`, `M4`, `M7` visas som `0`,
+`M+2`, `M+5`. När motorn sedan ger centibönder visas `M!` om spelaren
+som drog har fördel, `M=` vid exakt 0 centibönder och `M?` vid underläge.
+Symbolerna beskriver ställningen efter draget, inte dragets kvalitet.
+Om motorn först ser forcerad matt för motståndaren och sedan för
+spelaren som drog visas `M!!`. Vid motsatt vändning visas `M??`.
+Mattavståndet visar en kumulativ
+utveckling från referensen, inte CPL för det enskilda draget. Partier utan
+mattsekvens fortsätter visa CPL-differensen som vanligt.
+
+CPL visas med samma färgskala under spel, vid uppspelning och i tabellen
+över ångrade drag.
 
 | CPL | Färg |
 |---:|---|
@@ -140,8 +154,8 @@ vid uppspelning och i tabellen över ångrade drag.
 | 60–99 | Orange |
 | 100 eller mer | Röd |
 
-Panelen, draglistan och arkivet visar hela förlusten i centibönder, upp till 20 000.
-Draglistan visar CPL för varje godkänt drag. Om Stockfish föredrog
+Panelen, draglistan och arkivet visar hela CPL-värdet utan tak.
+Draglistan visar CPL eller mattbedömning för varje godkänt drag. Om Stockfish föredrog
 ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas separat.
 
 ## Resultat
@@ -174,7 +188,7 @@ Om du tar bort det pågående partiet upphör sparandet för det partiet.
 
 Klicka på ett antal över noll i **Undos** för att se alla ångrade försök.
 Tabellen visar dragnummer, spelarfärg, ångrat drag, bästa drag och förlust
-i centibönder (CPL). Klicka på en rad för att se ställningen efter
+i centibönder (CPL) eller mattbedömning. Klicka på en rad för att se ställningen efter
 försöket. **←** och **→** bläddrar mellan försöken. **Esc** tar dig
 först tillbaka till historiken och sedan till partilistan.
 

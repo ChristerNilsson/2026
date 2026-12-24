@@ -1,6 +1,6 @@
 import { setupArchive, saveRecord, download, results, setLichessLink } from './archive.js';
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
-import { Engine, loss, uci } from './engine.js';
+import { Engine, assessMove, progressAssessment, uci } from './engine.js';
 import { startFen960 } from './chess960.js';
 
 const el = id => document.getElementById(id);
@@ -125,6 +125,7 @@ function showDamage(output, feedback, passive) {
   output.textContent = feedback.text;
   output.className = (passive ? 'passive ' : '') + (feedback.className ?? '');
   output.setAttribute('aria-label', feedback.label ?? 'Dragbedömning ' + feedback.text);
+  output.title = feedback.label ?? 'Dragbedömning ' + feedback.text;
 }
 
 
@@ -229,6 +230,8 @@ function fillMoveList(body, moves, assessments) {
     const score = document.createElement('span');
     score.className = assessment.className ?? '';
     score.textContent = assessment.text;
+    score.title = assessment.label ?? 'Dragbedömning ' + assessment.text;
+    score.setAttribute('aria-label', assessment.label ?? 'Dragbedömning ' + assessment.text);
     cell.append(' ', score);
     if (assessment.best) {
       const suggestion = document.createElement('small');
@@ -338,7 +341,9 @@ async function computerTurn() {
   current.thinking = true;
   try {
     const root = position(current.chess.history({ verbose: true }));
-    const best = current.pendingBest ?? await current.engine.search(root, current.limit);
+    const legalMoves = current.chess.moves({ verbose: true });
+    const best = current.pendingBest ?? await current.engine.search(root, current.limit,
+      { multiPV: legalMoves.length });
     current.thinking = false;
     if (current !== game || current.phase !== 'computer' || checkTimeout()) return;
     if (!current.running) {
@@ -346,9 +351,12 @@ async function computerTurn() {
       return;
     }
     current.pendingBest = null;
-    const move = current.chess.moves({ verbose: true }).find(m => uci(m) === best.move);
+    const bestCandidate = best.candidates.find(candidate => candidate.move === best.move) ?? best.candidates[0];
+    const bestScore = bestCandidate?.score ?? best.score;
+    logCandidateScores(legalMoves, best, current.chess.turn(), bestScore);
+    const move = legalMoves.find(m => uci(m) === best.move);
     if (!move) throw new Error('Stockfish gav inget giltigt drag.');
-    const score = whiteScore(best.score, move.color);
+    const score = whiteScore(bestScore, move.color);
     commitMove(move, { move: best.move, best: best.move, before: score, eval: score },
       { text: '0', className: lossColor(0) });
   } catch (error) {
@@ -360,6 +368,52 @@ function whiteScore(score, color) {
   if (!score) return null;
   const value = color === 'w' ? score.value : -score.value;
   return score.type === 'mate' ? 'M' + value : value;
+}
+
+function displayEngineScore(value) {
+  if (value == null) return '–';
+  if (typeof value === 'string') return value;
+  return (value > 0 ? '+' : '') + (value / 100).toFixed(2);
+}
+
+function candidateAssessment(best, played, color, reference) {
+  const asWhite = score => ({ type: score.type, value: color === 'w' ? score.value : -score.value });
+  if (!reference && (best.type === 'mate' || played.type === 'mate')) reference = asWhite(best);
+  return reference ? progressAssessment(reference, asWhite(played), asWhite(best), color) : assessMove(best, played, color);
+}
+
+function logCandidateScores(legalMoves, analysis, color, bestScore, reference = firstMateReference(game.record)) {
+  if (game.lastLoggedColor && game.lastLoggedColor !== color) console.log('');
+  game.lastLoggedColor = color;
+  // Stockfish returns candidates in MultiPV order, best first for the side to move.
+  const remaining = new Map(legalMoves.map(move => [uci(move), move]));
+  for (const candidate of analysis.candidates) {
+    const move = remaining.get(candidate.move);
+    if (!move) continue;
+    const damage = candidate.move === analysis.move ? '0'
+      : bestScore && candidate.score ? candidateAssessment(bestScore, candidate.score, color, reference).text : '–';
+    console.log(move.san, displayEngineScore(whiteScore(candidate.score, color)), damage);
+    remaining.delete(candidate.move);
+  }
+  for (const move of remaining.values()) {
+    console.log(move.san, '–', uci(move) === analysis.move ? '0' : '–');
+  }
+}
+
+function scoreFromRecord(value) {
+  return value == null ? null : typeof value === 'string'
+    ? { type: 'mate', value: Number(value.slice(1)) }
+    : { type: 'cp', value };
+}
+
+function firstMateReference(record) {
+  for (const attempt of record.moves) {
+    const before = scoreFromRecord(attempt.before);
+    const played = scoreFromRecord(attempt.eval);
+    if (before?.type === 'mate') return before;
+    if (played?.type === 'mate') return before ?? played;
+  }
+  return null;
 }
 
 function persist() {
@@ -383,24 +437,31 @@ async function play(choice) {
   render();
   try {
     const root = position(history);
-    const best = await current.engine.search(root, current.limit);
+    const legalMoves = current.chess.moves({ verbose: true });
+    const best = await current.engine.search(root, current.limit, { multiPV: legalMoves.length });
     if (current !== game || game.phase !== 'evaluating') return;
+    const bestCandidate = best.candidates.find(candidate => candidate.move === best.move) ?? best.candidates[0];
+    const bestScore = bestCandidate?.score ?? best.score;
     game.attempt.best = best.move;
-    game.attempt.before = whiteScore(best.score, color);
+    game.attempt.before = whiteScore(bestScore, color);
     const sameMove = best.move === uci(move);
     if (!sameMove) {
       current.feedback[color].best = current.chess.moves({ verbose: true })
         .find(candidate => uci(candidate) === best.move)?.san;
     }
-    const played = sameMove ? best : await current.engine.search(root, current.limit, { move: uci(move) });
+    const playedCandidate = best.candidates.find(candidate => candidate.move === uci(move));
+    const played = sameMove ? { ...best, score: bestScore }
+      : playedCandidate ? { ...best, score: playedCandidate.score }
+      : await current.engine.search(root, current.limit, { move: uci(move) });
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
+    if (!sameMove && !playedCandidate) best.candidates.push({ move: uci(move), score: played.score });
+    const reference = firstMateReference(current.record);
+    logCandidateScores(legalMoves, best, color, bestScore, reference);
     game.attempt.eval = whiteScore(played.score, color);
-    const value = loss(best.score, played.score);
-    Object.assign(current.feedback[color], {
-      text: String(value),
-      label: 'Förlust i centibönder: ' + value,
-      className: lossColor(value),
-    });
+    const assessment = candidateAssessment(bestScore, played.score, color, reference);
+    assessment.className = Number.isFinite(assessment.cpl)
+      ? lossColor(assessment.cpl) : assessment.className;
+    Object.assign(current.feedback[color], assessment);
   } catch (error) {
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
     current.feedback[color].text = '–';

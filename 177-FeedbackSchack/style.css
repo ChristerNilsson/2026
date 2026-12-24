@@ -95,6 +95,7 @@ p{margin:9px 0 0}
 .medium{color:#ffe363}
 .inaccuracy{color:#ffa85c}
 .bad{color:#ff8585}
+.mate{color:#c6a9ff}
 
 main{width:min(960px,100% - 16px);margin:0 auto}
 .table{
