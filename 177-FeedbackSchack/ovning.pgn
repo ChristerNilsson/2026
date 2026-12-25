@@ -1,0 +1,20 @@
+[Event "Feedbackschack - dragbedömningar vid 10k noder"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "Vit"]
+[Black "Svart"]
+[Result "*"]
+[SetUp "1"]
+[FEN "6k1/5ppp/8/R4q2/4Q3/5P2/3r2PP/6K1 b - - 0 1"]
+
+1... Qh3 {281 CPL. Vit kan nu sätta matt i ett.}
+(1... Qxe4 {0} 2. fxe4 {0} Rd8 {13 CPL, grön.})
+(1... Qc8 {178 CPL, röd.} 2. Ra1 {31 CPL, gul.} (2. h3 {63 CPL, orange.}))
+(1... h5 {277 CPL.} 2. Ra8+ {0} Qc8 {M-3. Från matt i fem till matt i två.})
+2. Ra8+ {M+2. Matt i tre i stället för matt i ett.}
+(2. Qe8# {0. Direkt matt.})
+(2. gxh3 {M! Vit har fördel.})
+(2. Qg6 {M? Svart har fördel.} fxg6 {M= Exakt noll centibönder.})
+(2. Ra1 {M?? för vit, M!! för svart.} Qxg2# {0. Svart sätter matt.})
+2... Qc8 3. Rxc8+ Rd8 4. Rxd8# *

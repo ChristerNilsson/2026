@@ -235,6 +235,12 @@ function fillMoveList(body, moves, assessments) {
     score.title = assessment.label ?? 'Dragbedömning ' + assessment.text;
     score.setAttribute('aria-label', assessment.label ?? 'Dragbedömning ' + assessment.text);
     cell.append(' ', score);
+    if (assessment.text === 'M??') {
+      const reversal = document.createElement('small');
+      reversal.textContent = side(other(move.color)) + ' M!!';
+      reversal.title = 'Motståndaren har nu forcerad matt.';
+      cell.append(reversal);
+    }
     if (assessment.best) {
       const suggestion = document.createElement('small');
       suggestion.textContent = '(' + assessment.best + ')';
@@ -569,7 +575,8 @@ function updateStartPosition() {
   el('settings-error').hidden = true;
 }
 form.elements.startType.addEventListener('change', () => {
-  form.elements.startPosition.value = '';
+  const field = form.elements.startPosition;
+  field.value = form.elements.startType.value === 'fen' ? field.defaultValue : '';
   updateStartPosition();
 });
 updateStartPosition();

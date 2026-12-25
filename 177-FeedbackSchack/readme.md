@@ -33,11 +33,36 @@ adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad
 ## Inställningar
 
 Ett nytt parti startar automatiskt när du öppnar eller laddar om sidan.
-Standardvalet är klassiskt schack mellan två människor på ett bräde med 15+10.
+Standardpartiet spelas mellan två människor på ett bräde med 15+10.
+Svart är vid draget i startställningen `6k1/5ppp/8/R4q2/4Q3/5P2/3r2PP/6K1 b - - 0 1`.
 Tryck på mittknappen för att öppna Inställningar och pausa klockan.
 Välj **Parti** för att se draglistan, ladda ned PGN eller analysera på Lichess.
 Välj **Partier** för att öppna arkivet.
 Välj **Starta nytt parti** för att spela med ändrade inställningar.
+
+### Öva på dragbedömningar
+
+[Öppna dragträdet som PGN](ovning.pgn). Värdena nedan är provspelade
+med Stockfish 17.1 Lite vid **10k noder**. Andra sökgränser kan ge andra
+värden. Välj **Starta nytt parti** för varje ny gren. Q är dam och R är torn.
+
+```text
+1... Qh3  281
+     ├─ 2. Qe8#   0
+     ├─ 2. Ra8+   M+2   2... Qc8  3. Rxc8+ Rd8  4. Rxd8#
+     ├─ 2. gxh3   M!
+     ├─ 2. Qg6    M?    2... fxg6  M=
+     └─ 2. Ra1    M??   (Svart M!!)  2... Qxg2#  0
+1... Qxe4  0    2. fxe4  0    2... Rd8  13
+1... Qc8  178
+     ├─ 2. Ra1  31
+     └─ 2. h3   63
+1... h5   277   2. Ra8+  0    2... Qc8  M-3
+```
+
+Efter **1... Qh3** kan vit sätta matt direkt. **2. Ra1** ger i stället
+svart matt i ett. I draglistan visar samma rad **M??** för vit och
+**Svart M!!** för svart. Svarts eget mattdrag får **0**.
 
 ### Spela mot datorn
 
@@ -146,8 +171,8 @@ första utvärderingen i sekvensen. Exempel: `M2`, `M4`, `M7` visas som `0`,
 `M+2`, `M+5`. När motorn sedan ger centibönder visas `M!` om spelaren
 som drog har fördel, `M=` vid exakt 0 centibönder och `M?` vid underläge.
 Symbolerna beskriver ställningen efter draget, inte dragets kvalitet.
-Om motorn först ser forcerad matt för motståndaren och sedan för
-spelaren som drog visas `M!!`. Vid motsatt vändning visas `M??`.
+När ett drag vänder en egen forcerad matt till en forcerad matt för
+motståndaren visar draglistan `M??` för spelaren och `M!!` för motståndaren.
 Mattavståndet visar en kumulativ
 utveckling från referensen, inte CPL för det enskilda draget. Partier utan
 mattsekvens fortsätter visa CPL-differensen som vanligt.
