@@ -73,8 +73,8 @@ rörelse i systemet visas en ljus ram i stället.
 Mittknappen visar det aktuella ångersaldot.
 
 * **0** stänger av ångermöjlighet. Dragbedömningen visas fortfarande.
-* **±1** (standard) tillåter en ångring mer än motståndaren.
-* **±2 till ±10** tillåter motsvarande antal ångringar mer än motståndaren.
+* **1** (standard) tillåter en ångring mer än motståndaren.
+* **2 till 10** tillåter motsvarande antal ångringar mer än motståndaren.
 
 ### Startställning
 
