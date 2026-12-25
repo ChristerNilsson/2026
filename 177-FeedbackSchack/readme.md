@@ -10,10 +10,15 @@ Efter varje drag ser man dragets styrka, och kan då ångra draget.
 Partiet spelas bäst mellan två spelare på en gemensam iPad i porträttläge.
 Spelvyn ligger still när du sveper. I inställningarna kan du scrolla som vanligt.
 
-På iPad kan du öppna sidan i Safari och välja **Dela → Lägg till på
-hemskärmen**. Slå på **Öppna som webbapp** om alternativet visas. Starta
-sedan Feedbackschack från hemskärmen för att spela utan Safaris flikar och
-adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados)
+På iPad:
+  1. Öppna sidan i Safari
+  2. Välj **Dela** (Nordost: kvadrat med uppåtpil)
+  3. **Visa mer**
+  4. **Lägg till på hemskärmen**
+  5. Slå på **Öppna som webbapp** om alternativet visas. 
+  6. **Lägg till** på hemskärmen.
+  7. Klicka på ikonen för att starta FBS utan flikar och adressfält.
+[Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad8f1f7a29/ipados)
 
 ## Indata
 
