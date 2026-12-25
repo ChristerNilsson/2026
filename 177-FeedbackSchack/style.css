@@ -183,6 +183,7 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 .control-strip button{height:33px;padding:0 1px;font-size:clamp(1.38rem,4.8vw,1.68rem);line-height:1;touch-action:manipulation}
 .square.confirm{background:#216e3980}
 .square.undo{background:#a22c3380}
+.square.in-check{background:radial-gradient(ellipse at center,#f00 0%,#e70000 25%,#ff00008c 55%,#ff000000 72%)}
 #toggle-settings{grid-area:settings;width:100%;height:39px;background:#7c7c7c;color:#111;border-color:#aaa;font-weight:750}
 #toggle-settings[data-priority="white"]{background:#fff;color:#111;border-color:#fff}
 #toggle-settings[data-priority="black"]{background:#000;color:#fff;border-color:#aaa}

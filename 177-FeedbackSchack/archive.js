@@ -365,7 +365,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       attemptIndex = Math.max(0, Math.min(target, attempts.length - 1));
       const a = attempts[attemptIndex];
       const board = new Chess(a.move.after, { chess960: selected.chess960 });
-      drawBoard(el('saved-board'), board.board(), a.move);
+      drawBoard(el('saved-board'), board, a.move);
       const attempt = selected.undoHistory[attemptIndex];
       const moves = [...selected.moves.slice(0, attempt.ply - 1), attempt];
       setLichessLink(el('replay-lichess'), pgn({ ...selected, moves, result: '*' }), board);
@@ -395,7 +395,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     current?.setAttribute('aria-current', 'step');
     const next = moves[i] ?? selected.undoHistory.findLast(m => m.ply === i + 1);
     const score = i ? moves[i - 1].eval : next?.before;
-    drawBoard(el('saved-board'), chess.board(), line.at(-1));
+    drawBoard(el('saved-board'), chess, line.at(-1));
     setLichessLink(el('replay-lichess'), replayPgn, chess);
     const trajectory = reference && i > reference.index
       ? archivedAssessment(moves[i - 1], line.at(-1).color, reference.score).text

@@ -133,22 +133,24 @@ function renderBoard(color) {
   const board = el('board-' + color);
   const focus = board.contains(document.activeElement) ? document.activeElement.dataset.square : null;
   const pending = game.phase !== 'over' && game.review?.color === color ? game.review : null;
-  const rows = pending ? new Chess(pending.after).board() : game.chess.board();
+  const position = pending ? new Chess(pending.after, { chess960: game.chess960 }) : game.chess;
   const reversed = color === 'b' && (!singleBoard() || computer('w'));
-  if (reversed) {
-    rows.reverse();
-    for (const row of rows) row.reverse();
-  }
   const targets = new Set(game.phase === 'play' && game.chess.turn() === color && game.selected ? game.chess.moves({ square: game.selected, verbose: true }).map(move => move.to) : []);
   const facing = viewColor();
   const last = color === facing
     ? pending ?? game.chess.history({ verbose: true }).at(-1)
     : null;
-  drawBoard(board, rows, last, reversed, targets, game.selected);
+  drawBoard(board, position, last, reversed, targets, game.selected);
   if (focus) board.querySelector('[data-square="' + focus + '"]')?.focus();
 }
 
-function drawBoard(board, rows, last, reversed = false, targets = new Set(), selected = null) {
+function drawBoard(board, position, last, reversed = false, targets = new Set(), selected = null) {
+  const rows = position.board();
+  const checkedColor = position.inCheck() ? position.turn() : null;
+  if (reversed) {
+    rows.reverse();
+    for (const row of rows) row.reverse();
+  }
   const files = reversed ? 'hgfedcba' : 'abcdefgh';
   board.replaceChildren();
   rows.forEach((row, y) => row.forEach((piece, x) => {
@@ -162,6 +164,7 @@ function drawBoard(board, rows, last, reversed = false, targets = new Set(), sel
     button.classList.toggle('selected', targets.size > 0 && selected === square);
     button.classList.toggle('target', targets.has(square));
     button.classList.toggle('occupied', Boolean(piece));
+    button.classList.toggle('in-check', piece?.type === 'k' && piece.color === checkedColor);
     button.setAttribute('aria-label', piece ? square + ', ' + side(piece.color).toLowerCase() + ' ' + names[piece.type] : square);
     if (piece) {
       const icon = document.createElement('img');
