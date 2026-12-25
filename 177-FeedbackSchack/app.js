@@ -5,6 +5,7 @@ import { startFen960 } from './chess960.js';
 
 const el = id => document.getElementById(id);
 const form = el('settings');
+form.reset();
 const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p: 'bonde' };
 
 
@@ -72,10 +73,8 @@ const undoStep = color => color === 'w' ? -1 : 1;
 const hasUndoRight = color => !computer(color) && Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
 
 function renderControls() {
-  el('result-field').disabled = ['idle', 'loading'].includes(game.phase);
-  for (const button of el('results').children) {
-    button.setAttribute('aria-pressed', String(button.value === (game.record?.result ?? '*')));
-  }
+  el('results').disabled = ['idle', 'loading'].includes(game.phase);
+  el('results').value = game.record?.result ?? '*';
   const facing = viewColor();
   const fixed = singleBoard() && game.computers?.length > 0;
   el('table').classList.toggle('single', singleBoard());
@@ -185,7 +184,7 @@ function renderPlayerNames() {
   const opponent = el('opponent-name');
   for (const color of colors) {
     const tag = color === 'w' ? 'White' : 'Black';
-    const name = game.record?.[tag.toLowerCase()] ?? form.elements[tag.toLowerCase()].value.trim();
+    const name = game.record?.[tag.toLowerCase()] ?? playerName(color);
     el('player-' + color).textContent = name || side(color);
     // chess.js writes header values verbatim.
     if (game.phase !== 'idle') game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
@@ -265,15 +264,10 @@ function changeResult(record, result) {
   return true;
 }
 
-for (const [value, label] of results) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.value = value;
-  button.textContent = label;
-  button.title = { '1-0': 'Vit vann', '0-1': 'Svart vann', '1/2-1/2': 'Remi', '*': 'Pågående eller avbrutet' }[value];
-  button.onclick = () => changeResult(game.record, value);
-  el('results').append(button);
-}
+el('results').addEventListener('change', event => {
+  const select = event.target;
+  if (!changeResult(game.record, select.value)) select.value = game.record.result;
+});
 
 function finish(result, message) {
   stopClock();
@@ -472,6 +466,10 @@ async function play(choice) {
     status(error.message);
   }
   current.phase = 'review';
+  if (!hasUndoRight(color) || current.feedback[color].cpl === 0) {
+    acceptMove(color);
+    return;
+  }
   renderControls();
 }
 
@@ -561,9 +559,20 @@ for (const color of colors) {
 }
 
 
-function isPositionNumber(input) {
-  return /^[0-9]{1,3}$/.test(input) && Number(input) <= 960;
+function updateStartPosition() {
+  const type = form.elements.startType.value;
+  const field = form.elements.startPosition;
+  field.disabled = type === 'classic' || type === 'random';
+  field.inputMode = type === 'number' ? 'numeric' : 'text';
+  field.placeholder = { classic: '', number: '0–959', random: 'Lottas', fen: 'Klistra in FEN' }[type];
+  if (field.disabled) field.value = '';
+  el('settings-error').hidden = true;
 }
+form.elements.startType.addEventListener('change', () => {
+  form.elements.startPosition.value = '';
+  updateStartPosition();
+});
+updateStartPosition();
 
 function updateLimit() {
   for (const option of form.elements.limit.options) {
@@ -572,7 +581,23 @@ function updateLimit() {
     field.closest('label').hidden = !option.selected;
   }
 }
-for (const field of [form.elements.white, form.elements.black]) {
+const playerKey = color => color === 'w' ? 'white' : 'black';
+const engineName = name => /^(sf|stockfish)$/i.test(name.trim());
+function playerName(color) {
+  const key = playerKey(color);
+  return form.elements[key].value.trim() || (form.elements[key + 'Type'].value === 'computer' ? 'Stockfish' : side(color));
+}
+for (const color of colors) {
+  const key = playerKey(color);
+  const field = form.elements[key];
+  const type = form.elements[key + 'Type'];
+  field.addEventListener('change', () => {
+    if (engineName(field.value)) type.value = 'computer';
+  });
+  type.addEventListener('change', () => {
+    if (type.value === 'human' && engineName(field.value)) field.value = '';
+    renderExport();
+  });
   field.addEventListener('input', renderExport);
 }
 form.addEventListener('change', event => {
@@ -599,6 +624,13 @@ el('toggle-settings').addEventListener('click', () => {
   showSettings(true);
 });
 
+el('current-game').addEventListener('click', () => {
+  el('game-info').showModal();
+  const scroll = el('current-moves').querySelector('.move-list-scroll');
+  scroll.scrollTop = scroll.scrollHeight;
+});
+el('close-game-info').addEventListener('click', () => el('game-info').close());
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (event.submitter !== el('start')) {
@@ -608,16 +640,20 @@ form.addEventListener('submit', async event => {
   const errorOutput = el('settings-error');
   errorOutput.hidden = true;
   const values = new FormData(form);
-  const input = values.get('startPosition').trim();
-  const chess960 = isPositionNumber(input);
-  const number = !chess960 ? null : Number(input) === 960 ? Math.floor(Math.random() * 960) : Number(input);
+  const type = values.get('startType');
+  const input = values.get('startPosition')?.trim() ?? '';
+  const chess960 = type === 'number' || type === 'random';
+  const number = type === 'random' ? Math.floor(Math.random() * 960) : chess960 ? Number(input) : null;
   let chess;
   try {
-    const fen = chess960 ? startFen960(number) : input;
-    chess = new Chess(fen || undefined, { chess960 });
+    if (type === 'number' && !/^\d{1,3}$/.test(input)) throw new Error();
+    if (type === 'fen' && !input) throw new Error();
+    const fen = chess960 ? startFen960(number) : type === 'fen' ? input : undefined;
+    chess = new Chess(fen, { chess960 });
     if (chess.isGameOver()) throw new Error();
   } catch {
-    errorOutput.textContent = 'Lämna fältet blankt, ange ett heltal mellan 0 och 960 eller en giltig FEN där partiet kan fortsätta.';
+    errorOutput.textContent = chess960 ? 'Ange ett heltal mellan 0 och 959.'
+      : 'Ange en giltig FEN där partiet kan fortsätta.';
     errorOutput.hidden = false;
     form.elements.startPosition.focus();
     return;
@@ -631,7 +667,7 @@ form.addEventListener('submit', async event => {
   game.engine?.close();
   const current = {
     chess,
-    computers: colors.filter(color => /^(sf|stockfish)$/i.test(values.get(color === 'w' ? 'white' : 'black').trim())),
+    computers: colors.filter(color => values.get(playerKey(color) + 'Type') === 'computer' || engineName(playerName(color))),
     chess960,
     startFen: chess.fen(),
     undoBalance: 0,
@@ -664,7 +700,7 @@ form.addEventListener('submit', async event => {
   current.record = {
     version: 1, id: today.toISOString(), startFen: current.startFen, chess960, number,
     date: chess.getHeaders().Date, startTime, timeControl: chess.getHeaders().TimeControl,
-    white: values.get('white').trim() || 'Vit', black: values.get('black').trim() || 'Svart',
+    white: playerName('w'), black: playerName('b'),
     eloW: Number(values.get('eloW')) || null, eloB: Number(values.get('eloB')) || null,
     result: '*', moves: [], undos: 0, undoHistory: [],
   };
@@ -690,4 +726,4 @@ el('download').addEventListener('click', () => {
 setupArchive(drawBoard, id => {
   if (game.record?.id === id) game.deleted = true;
 }, changeResult, fillMoveList, lossColor);
-render();
+form.requestSubmit(el('start'));

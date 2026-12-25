@@ -308,7 +308,6 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
         el('replay').hidden = false;
         el('save-pgn').hidden = true;
         el('replay-list').hidden = true;
-        el('back').textContent = 'Ångrade drag';
         seek(index);
         el('back').focus();
       };
@@ -354,7 +353,6 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     el('catalog').hidden = true;
     el('replay').hidden = false;
     el('save-pgn').hidden = false;
-    el('back').textContent = 'Partier';
     el('players').textContent = g.white + ' – ' + g.black + '   ' + results.get(g.result);
     seek(0);
     el('next').focus();
@@ -384,13 +382,13 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       line.pop();
     }
     const i = line.length;
-    const rows = el('replay-moves').rows;
     const current = replayCells[i - 1];
-    const center = current?.parentElement.sectionRowIndex ?? 0;
-    const first = Math.max(0, Math.min(center - 2, rows.length - 5));
-    for (const row of rows) {
-      row.hidden = row.sectionRowIndex < first || row.sectionRowIndex >= first + 5;
-    }
+    const list = el('replay-list');
+    const row = current?.parentElement;
+    if (row) {
+      list.scrollTop += row.getBoundingClientRect().top - list.getBoundingClientRect().top
+        - (list.clientHeight - row.offsetHeight) / 2;
+    } else list.scrollTop = 0;
     el('replay-moves').querySelector('[aria-current]')?.removeAttribute('aria-current');
     current?.setAttribute('aria-current', 'step');
     const next = moves[i] ?? selected.undoHistory.findLast(m => m.ply === i + 1);

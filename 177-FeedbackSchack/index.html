@@ -36,34 +36,33 @@
     <output id="clock-w" class="clock" aria-label="Vits tid">15:10</output>
   </section>
   <div id="settings-panel" class="game-panel" hidden>
+    <header class="window-header">
+      <h2 id="settings-heading">Inställningar</h2>
+      <button id="close-settings" type="submit" form="settings" formnovalidate aria-label="Stäng inställningar">×</button>
+    </header>
     <div class="settings-actions">
       <a href="readme.pdf" target="_blank" rel="noopener">Hjälp</a>
       <button id="games">Partier</button>
-      <button id="close-settings" class="primary" type="submit" form="settings" formnovalidate>Stäng</button>
+      <button id="current-game" type="button" aria-controls="game-info" aria-haspopup="dialog">Parti</button>
       <button id="start" type="submit" form="settings">Starta parti</button>
     </div>
     <section aria-labelledby="settings-heading">
-      <h2 id="settings-heading">Inställningar</h2>
       <form id="settings">
-        <fieldset id="result-field">
-          <legend>Resultat</legend>
-          <div class="choices" id="results"></div>
-        </fieldset>
-        <div class="fields">
-          <label>Vit<input name="white" placeholder="Namn eller SF" autocomplete="off"></label>
-          <label>Svart<input name="black" placeholder="Namn eller SF" autocomplete="off"></label>
-          <label>Elo vit<input name="eloW" type="number" min="0" max="9999"></label>
-          <label>Elo svart<input name="eloB" type="number" min="0" max="9999"></label>
-        </div>
-        <small>Skriv SF eller Stockfish för datorn. Namnen gäller från nästa partistart.</small>
-        <fieldset>
-          <legend>Antal bräden</legend>
-          <div class="choices">
-            <label><input type="radio" name="boards" value="1" checked><span>Ett bräde</span></label>
-            <label><input type="radio" name="boards" value="2"><span>Två bräden</span></label>
-          </div>
-        </fieldset>
-        <label>Ångersaldo
+        <label>Resultat
+          <select id="results" disabled>
+            <option value="0-1">0-1</option>
+            <option value="1/2-1/2">remi</option>
+            <option value="1-0">1-0</option>
+            <option value="*" selected aria-label="Pågående eller avbrutet"></option>
+          </select>
+        </label>
+        <label>Antal bräden
+          <select name="boards">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+        <label class="undo-limit">Ångergräns
           <select name="undoLimit">
             <option value="0">0</option>
             <option value="1" selected>±1</option>
@@ -78,60 +77,91 @@
             <option value="10">±10</option>
           </select>
         </label>
-        <label>Startställning
-          <input name="startPosition" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Blankt=Klassisk • 0–959=Exakt • 960=Random 960 • FEN=Valfri ställning">
-        </label>
+        <fieldset>
+          <legend>Vit</legend>
+          <div class="fields player">
+            <select name="whiteType" aria-label="Spelartyp för vit">
+              <option value="human">Människa</option>
+              <option value="computer">Stockfish</option>
+            </select>
+            <input name="white" placeholder="Namn" aria-label="Vits namn" autocomplete="off">
+            <input name="eloW" placeholder="Elo" aria-label="Elo vit" type="number" min="0" max="9999">
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Svart</legend>
+          <div class="fields player">
+            <select name="blackType" aria-label="Spelartyp för svart">
+              <option value="human">Människa</option>
+              <option value="computer">Stockfish</option>
+            </select>
+            <input name="black" placeholder="Namn" aria-label="Svarts namn" autocomplete="off">
+            <input name="eloB" placeholder="Elo" aria-label="Elo svart" type="number" min="0" max="9999">
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Startställning</legend>
+          <div class="fields">
+            <select name="startType" aria-label="Typ av startställning">
+              <option value="classic">Klassisk</option>
+              <option value="number">960 nr</option>
+              <option value="random">960 slump</option>
+              <option value="fen">FEN</option>
+            </select>
+            <input name="startPosition" aria-label="Ställningsnummer eller FEN" spellcheck="false" autocapitalize="off" autocomplete="off" disabled>
+          </div>
+        </fieldset>
         <fieldset>
           <legend>Betänketid</legend>
           <div class="fields">
-            <label>Grundtid
-              <select name="minutes">
-                <option value="1">1 minut</option>
-                <option value="2">2 minuter</option>
-                <option value="3">3 minuter</option>
-                <option value="4">4 minuter</option>
-                <option value="5">5 minuter</option>
-                <option value="6">6 minuter</option>
-                <option value="7">7 minuter</option>
-                <option value="8">8 minuter</option>
-                <option value="9">9 minuter</option>
-                <option value="10">10 minuter</option>
-                <option value="15" selected>15 minuter</option>
-                <option value="20">20 minuter</option>
-                <option value="25">25 minuter</option>
-                <option value="30">30 minuter</option>
-                <option value="45">45 minuter</option>
-                <option value="60">60 minuter</option>
-                <option value="90">90 minuter</option>
+            <label>
+              <select name="minutes" aria-label="Grundtid">
+                <option value="1">1 min</option>
+                <option value="2">2 min</option>
+                <option value="3">3 min</option>
+                <option value="4">4 min</option>
+                <option value="5">5 min</option>
+                <option value="6">6 min</option>
+                <option value="7">7 min</option>
+                <option value="8">8 min</option>
+                <option value="9">9 min</option>
+                <option value="10">10 min</option>
+                <option value="15" selected>15 min</option>
+                <option value="20">20 min</option>
+                <option value="25">25 min</option>
+                <option value="30">30 min</option>
+                <option value="45">45 min</option>
+                <option value="60">60 min</option>
+                <option value="90">90 min</option>
               </select>
             </label>
-            <label>Tillägg per drag
-              <select name="seconds">
-                <option value="0">0 sekunder</option>
-                <option value="1">1 sekund</option>
-                <option value="2">2 sekunder</option>
-                <option value="3">3 sekunder</option>
-                <option value="4">4 sekunder</option>
-                <option value="5">5 sekunder</option>
-                <option value="6">6 sekunder</option>
-                <option value="7">7 sekunder</option>
-                <option value="8">8 sekunder</option>
-                <option value="9">9 sekunder</option>
-                <option value="10" selected>10 sekunder</option>
-                <option value="15">15 sekunder</option>
-                <option value="20">20 sekunder</option>
-                <option value="25">25 sekunder</option>
-                <option value="30">30 sekunder</option>
+            <label>
+              <select name="seconds" aria-label="Tillägg per drag">
+                <option value="0">0 s</option>
+                <option value="1">1 s</option>
+                <option value="2">2 s</option>
+                <option value="3">3 s</option>
+                <option value="4">4 s</option>
+                <option value="5">5 s</option>
+                <option value="6">6 s</option>
+                <option value="7">7 s</option>
+                <option value="8">8 s</option>
+                <option value="9">9 s</option>
+                <option value="10" selected>10 s</option>
+                <option value="15">15 s</option>
+                <option value="20">20 s</option>
+                <option value="25">25 s</option>
+                <option value="30">30 s</option>
               </select>
             </label>
           </div>
         </fieldset>
         <fieldset>
-          <legend>Domarens sökgräns</legend>
+          <legend>Sökgräns</legend>
           <div class="fields">
-            <label>Begränsa med<select name="limit"><option value="nodes">Noder</option><option value="movetime">Tid</option><option value="depth">Sökdjup</option></select></label>
-            <label>Antal noder
-              <select name="nodes">
+            <label><select name="limit" aria-label="Begränsa med"><option value="nodes">Noder</option><option value="movetime">Tid</option><option value="depth">Sökdjup</option></select></label>
+            <label>
+              <select name="nodes" aria-label="Antal noder">
                 <option value="10">10</option>
                 <option value="20">20</option>
                 <option value="50">50</option>
@@ -141,20 +171,20 @@
                 <option value="1000">1k</option>
                 <option value="2000">2k</option>
                 <option value="5000">5k</option>
-                <option value="10000">10k</option>
+                <option value="10000" selected>10k</option>
                 <option value="20000">20k</option>
                 <option value="50000">50k</option>
                 <option value="100000">100k</option>
                 <option value="200000">200k</option>
                 <option value="500000">500k</option>
-                <option value="1000000" selected>1M</option>
+                <option value="1000000">1M</option>
                 <option value="2000000">2M</option>
                 <option value="5000000">5M</option>
                 <option value="10000000">10M</option>
               </select>
             </label>
-            <label hidden>Analystid
-              <select name="movetime" disabled>
+            <label hidden>
+              <select name="movetime" aria-label="Analystid" disabled>
                 <option value="1">1ms</option>
                 <option value="2">2ms</option>
                 <option value="5">5ms</option>
@@ -170,13 +200,53 @@
                 <option value="10000">10s</option>
               </select>
             </label>
-            <label hidden>Antal nivåer<input name="depth" type="number" min="1" max="20" value="20" disabled required></label>
+            <label hidden>
+              <select name="depth" aria-label="Antal nivåer" disabled>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+                <option>6</option>
+                <option>7</option>
+                <option>8</option>
+                <option>9</option>
+                <option>10</option>
+                <option>11</option>
+                <option>12</option>
+                <option>13</option>
+                <option>14</option>
+                <option>15</option>
+                <option>16</option>
+                <option>17</option>
+                <option>18</option>
+                <option>19</option>
+                <option selected>20</option>
+              </select>
+            </label>
           </div>
         </fieldset>
         <p id="settings-error" role="alert" hidden></p>
       </form>
     </section>
-    <section class="move-list">
+  </div>
+</main>
+<dialog id="game-info" aria-labelledby="game-title">
+  <header class="window-header">
+    <h2 id="game-title">Parti</h2>
+    <button id="close-game-info" aria-label="Stäng parti">×</button>
+  </header>
+  <div class="game-content">
+    <section>
+      <h3>PGN och Lichess</h3>
+      <textarea id="pgn" aria-label="Partiets PGN" readonly rows="5"></textarea>
+      <div class="actions">
+        <button id="download" type="button" disabled>Ladda ned PGN</button>
+        <a id="lichess" target="_blank" rel="noopener noreferrer" href="https://lichess.org/analysis" hidden>Analysera på Lichess</a>
+      </div>
+    </section>
+    <section class="move-list" id="current-moves">
+      <h3>Draglista</h3>
       <div class="move-list-scroll" tabindex="0">
         <table aria-label="Draglista">
           <thead><tr><th scope="col">Nr</th><th id="player-w" scope="col">Vit</th><th id="player-b" scope="col">Svart</th></tr></thead>
@@ -184,55 +254,55 @@
         </table>
       </div>
     </section>
-    <section>
-      <h2>PGN och Lichess</h2>
-      <textarea id="pgn" aria-label="Partiets PGN" readonly rows="5"></textarea>
-      <div class="actions">
-        <button id="download" type="button" disabled>Ladda ned PGN</button>
-        <a id="lichess" target="_blank" rel="noopener noreferrer" href="https://lichess.org/analysis" hidden>Analysera på Lichess</a>
-      </div>
-    </section>
   </div>
-</main>
+</dialog>
 <p id="save-error" role="alert" hidden>Kunde inte spara lokalt. Kontrollera webbläsarens lagringsutrymme.</p>
 <dialog id="archive" aria-label="Sparade partier">
   <section id="catalog">
-    <h2>Sparade partier</h2>
+    <header class="window-header">
+      <h2>Sparade partier</h2>
+      <button id="dismiss" aria-label="Stäng partier">×</button>
+    </header>
     <div class="move-list-scroll"><table><thead><tr id="columns"></tr></thead><tbody id="records"></tbody></table></div>
     <p id="summary" role="status"></p>
     <div class="actions">
       <button id="backup">Exportera JSON</button>
       <button id="restore">Importera JSON</button>
       <input hidden type="file" id="json-file" accept=".json,application/json">
-      <button id="dismiss">Stäng</button>
     </div>
   </section>
   <section id="undo-list" hidden>
-    <h2 id="undo-title"></h2>
+    <header class="window-header">
+      <h2 id="undo-title"></h2>
+      <button id="undo-back" aria-label="Stäng ångrade drag">×</button>
+    </header>
     <div class="move-list-scroll">
       <table aria-label="Ångrade drag">
         <thead><tr><th>Drag</th><th>Spelare</th><th>Ångrat drag</th><th>Bästa drag</th><th>Bedömning</th></tr></thead>
         <tbody id="attempts"></tbody>
       </table>
     </div>
-    <button id="undo-back">Partier</button>
   </section>
   <section id="replay" hidden>
-    <h2 id="players"></h2>
+    <header class="window-header">
+      <h2 id="players"></h2>
+      <button id="back" aria-label="Stäng parti">×</button>
+    </header>
+    <div class="move-navigation">
+      <button id="previous" aria-label="Föregående drag">←</button>
+      <button id="next" aria-label="Nästa drag">→</button>
+    </div>
     <div class="board" id="saved-board" inert></div>
+    <p id="analysis" aria-live="polite"></p>
+    <div class="actions">
+      <a id="replay-lichess" target="_blank" rel="noopener noreferrer" title="Analysera hela partiet på Lichess">Lichess</a>
+      <button id="save-pgn">Exportera PGN</button>
+    </div>
     <div id="replay-list" class="move-list" hidden>
       <table aria-label="Drag vid uppspelning">
         <thead><tr><th>Nr</th><th>Vit</th><th>Svart</th></tr></thead>
         <tbody id="replay-moves"></tbody>
       </table>
-    </div>
-    <p id="analysis" aria-live="polite"></p>
-    <div class="actions">
-      <button id="previous" aria-label="Föregående drag">←</button>
-      <button id="next" aria-label="Nästa drag">→</button>
-      <a id="replay-lichess" target="_blank" rel="noopener noreferrer" title="Analysera hela partiet på Lichess">Lichess</a>
-      <button id="save-pgn">Exportera PGN</button>
-      <button id="back">Partier</button>
     </div>
   </section>
 </dialog>

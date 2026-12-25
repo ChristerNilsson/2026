@@ -19,7 +19,7 @@ adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad
 
 * Spelarnas namn
 * Antal bräden
-* Ångersaldo
+* Ångergräns
 * Startställning
 * Betänketid
 * Domarens sökgräns
@@ -32,19 +32,24 @@ adressfält. [Apples iPad-guide](https://support.apple.com/en-ca/guide/ipad/ipad
 
 ## Inställningar
 
-Gå till Inställningar genom att trycka på den grå knappen.
-Klicka på Starta parti.
+Ett nytt parti startar automatiskt när du öppnar eller laddar om sidan.
+Standardvalet är klassiskt schack mellan två människor på ett bräde med 15+10.
+Tryck på mittknappen för att öppna Inställningar och pausa klockan.
+Välj **Parti** för att se draglistan, ladda ned PGN eller analysera på Lichess.
+Välj **Partier** för att öppna arkivet.
+Välj **Starta nytt parti** för att spela med ändrade inställningar.
 
 ### Spela mot datorn
 
-Skriv **SF** eller **Stockfish** som namn på datorns sida och starta ett
-parti. Stora och små bokstäver fungerar lika bra. Ange datorn på båda
+För vit och svart kan du välja **Stockfish** i respektive rullista och ange ett eget namn.
+Du kan också skriva **SF** eller **Stockfish** som namn för vit eller svart.
+Stora och små bokstäver fungerar lika bra. Ange datorn på båda
 sidor för att se den spela mot sig själv. Namnen gäller från partistart.
 
 Stockfish använder sin egen klocka och samma gräns för noder, tid eller
 sökdjup som domaren. Datorns bästa drag godkänns direkt och får 0 CPL
 eftersom samma sökning används för bedömningen. Datorn ångrar aldrig.
-Mot datorn anger det valda ångersaldot därför hur många gånger du kan ångra under hela partiet.
+Mot datorn anger ångergränsen därför hur många gånger du kan ångra under hela partiet.
 
 Med ett bräde ser du alltid dina egna pjäser nedtill. Vid dator mot
 dator är vit nedtill. Öppna inställningarna för att pausa spelet.
@@ -62,7 +67,10 @@ rörelse i systemet visas en ljus ram i stället.
   varandra till vänster om mittknappen, rättvända från sin sida.
   Mittknappen är vänd mot den aktiva spelaren. Namnen döljs på spelskärmen.
 
-### Ångersaldo
+### Ångergräns
+
+Ångergränsen anger hur stor skillnaden i antalet ångrade drag får vara.
+Mittknappen visar det aktuella ångersaldot.
 
 * **0** stänger av ångermöjlighet. Dragbedömningen visas fortfarande.
 * **±1** (standard) tillåter en ångring mer än motståndaren.
@@ -70,11 +78,11 @@ rörelse i systemet visas en ljus ram i stället.
 
 ### Startställning
 
-* **Blankt** ger klassiskt schack.
+* **Klassisk** ger klassiskt schack.
 * **FEN** ger en valfri ställning. Klistra in FEN-strängen direkt i fältet **Startställning**.
-* **0–959** väljer en exakt FischerRandom-ställning enligt Scharnagls
+* **960 nr** låter dig ange ett nummer från 0 till 959 enligt Scharnagls
   numrering. 518 ger den klassiska uppställningen.
-* **960** lottar en FischerRandom-ställning från 0 till 959 vid varje partistart.
+* **960 slump** lottar en FischerRandom-ställning från 0 till 959 vid varje partistart.
 
 I FischerRandom gör du rockad genom att välja
 kungen och sedan det egna tornet. PGN sparar startställningen som FEN och
@@ -109,7 +117,8 @@ med försöket. Om länken blir för lång visas hela PGN-texten för kopiering.
 1. Flytta genom att klicka på startruta och slutruta
 2. Nu analyseras draget
 3. Läs av dragets värde i panelen, en fjärdedel in från vänster.
-4. Tryck på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
+4. Draget godkänns automatiskt om du saknar ångerrätt eller om draget är perfekt (blå **0**).
+5. Annars trycker du på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 
 Mittknappen visar skillnaden i antal ångringar. Varje parti börjar på 0.
 När vit ångrar minskar värdet med 1. När svart ångrar ökar det med 1.
@@ -117,9 +126,9 @@ Positiva tal visas på vit bakgrund, negativa på svart och 0 på grå.
 
 En spelare kan ångra så länge det nya värdet ligger inom det valda intervallet.
 
-Spelarna sitter vid varsin kortsida av iPaden. När Stockfish har bedömt
-draget blir till-rutan grön. Från-rutan blir röd om du har ångerrätt.
-Klockan fortsätter gå under analysen och tills du väljer. Använd tid dras även om draget ångras.
+Spelarna sitter vid varsin kortsida av iPaden.
+Klockan går under analysen och tills draget godkänns eller ångras.
+Använd tid dras även om draget ångras.
 Båda klockorna börjar med grundtiden plus det första tidstillägget.
 Vid 15+10 visar de alltså 15:10. När ett drag godkänns får spelaren
 tidstillägget för sitt nästa drag.
@@ -161,7 +170,8 @@ ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag spa
 ## Resultat
 
 Vid uppgivning eller överenskommen remi öppnar du **Inställningar** och
-väljer **1-0** (vit vann), **½-½** (remi) eller **0-1** (svart vann).
+väljer **0-1** (svart vann), **remi** eller **1-0** (vit vann).
+Det tomma valet i rullistan motsvarar `*` för ett pågående eller avbrutet parti.
 När du bekräftar avslutas partiet och klockorna stannar. Bara godkända
 drag räknas. Spelet registrerar fortfarande matt, regelremi och tidsförlust
 automatiskt.
@@ -181,7 +191,7 @@ avbrutna partier har resultatet `*`. Arkivet är till för uppspelning.
 eller på en rad för att spela igenom partiet. **←** och **→** går ett
 halvdrag i taget. **Home** och **End** går till början och slutet.
 **Esc** går tillbaka till listan. **Ta bort** kräver bekräftelse.
-Vid uppspelning visar draglistan fem rader med vits och svarts drag.
+Vid uppspelning ligger draglistan sist och fyller återstående utrymme.
 Det aktuella halvdraget är markerat. Klicka på ett drag i listan för
 att hoppa dit. Färgerna visar CPL och parentesen visar domarens förslag.
 Om du tar bort det pågående partiet upphör sparandet för det partiet.
