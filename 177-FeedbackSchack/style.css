@@ -79,6 +79,7 @@ h2{font-size:1.15rem;margin:0 0 12px}
   #settings fieldset:has(.player){--caption:3rem}
   #settings .player{grid-template-columns:6.5rem minmax(0,1fr) 4.5rem}
   #settings .player input{padding-inline:4px}
+  #settings .player input[readonly]{font-size:.875rem}
   #settings select{padding-inline:6px 21px;background-position:right 5px center}
 }
 @media(min-width:720px){
@@ -89,9 +90,6 @@ h2{font-size:1.15rem;margin:0 0 12px}
 #status{margin:0}
 .table output{font-weight:700;font-variant-numeric:tabular-nums;font-size:var(--panel-font);line-height:1.3;white-space:nowrap}
 .clock.active{color:var(--accent)}
-.single.black-turn .clock{transform:rotate(180deg)}
-.single #clock-b{right:calc(var(--board-size) / 4)}
-.single #clock-w{left:calc(var(--board-size) / 4)}
 .board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;margin:8px 0;border-radius:5px;overflow:hidden;background:url("vendor/brown.png") center/100% 100%}
 .square{position:relative;display:grid;place-items:center;border:0;border-radius:0;padding:0;min-width:0;aspect-ratio:1;background:transparent;cursor:pointer}
 :root{--last-move:#9bc70066}
@@ -128,9 +126,10 @@ p{margin:9px 0 0}
 
 main{width:min(960px,100% - 16px);margin:0 auto}
 .table{
-  --center-height:max(40px,calc(1.3 * var(--panel-font)));
+  --center-height:96px;
   --panel-font:min(clamp(1.4rem,4.8vw,2.3rem),5.4vw);
-  --board-size:min(100%,calc((100svh - var(--center-height) - 8px)/2));
+  --board-size:min(100%,calc(100svh - 2 * var(--center-height) - 8px));
+  grid-template-rows:var(--center-height) auto var(--center-height);
   display:grid;
   grid-template-columns:minmax(0,1fr);
   justify-items:center;
@@ -140,97 +139,62 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 }
 .seat{width:var(--board-size);position:relative}
 .move-flash{position:absolute;inset:0;pointer-events:none;z-index:5;background:#fffbd14d;box-shadow:inset 0 0 0 6px var(--accent);animation:move-flash 420ms ease-out}
-.single .move-flash{position:fixed}
+.table .move-flash{position:fixed}
 @keyframes move-flash{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){
   .move-flash{background:transparent}
 }
-.seat-black{transform:rotate(180deg)}
-.table:not(.single){
-  --clock-inset:max(calc(50% - var(--board-size) / 2 + 3px),calc(50% - var(--board-size) / 4 - 4.2em));
-  --panel-font:min(2.3rem,5.4vw,calc((100svh - 80px) * .027));
-}
-.table:not(.single) .seat-black{grid-area:1/1}
-.table:not(.single) .seat:not(.seat-black){grid-area:3/1}
-.table:not(.single) :is(.clock,.center){grid-area:2/1}
-.table:not(.single) .clock{align-self:center;z-index:1;pointer-events:none}
-.table:not(.single) #clock-w{justify-self:start;margin-left:var(--clock-inset)}
-.table:not(.single) #clock-b{justify-self:end;margin-right:var(--clock-inset);transform:rotate(180deg)}
-.table:not(.single) #evaluation-b{left:calc(50% + var(--board-size) / 4);transform:translateX(-50%) rotate(180deg)}
-.table:not(.single).black-turn :is(#toggle-settings,#status){transform:rotate(180deg)}
-.table.single{
-  --white-row:3;
-  --black-row:1;
-  --center-height:72px;
-  --board-size:min(100%,calc(100svh - 2 * var(--center-height) - 8px));
-  grid-template-rows:var(--center-height) auto var(--center-height);
-}
-.single .seat{grid-area:2/1}
-.single .clock{position:relative;align-self:center;z-index:1;pointer-events:none}
-.single.black-view{--white-row:1;--black-row:3}
-.single:has(.clock.active)::before{
-  content:"";
-  justify-self:stretch;
-  background:var(--last-move);
-  pointer-events:none;
-}
-.single #clock-b,.single:has(#clock-b.active)::before{grid-area:var(--black-row)/1}
-.single #clock-w,.single:has(#clock-w.active)::before{grid-area:var(--white-row)/1}
-.single.black-view #clock-w{left:auto;right:calc(var(--board-size) / 4)}
-.single.black-view #clock-b{right:auto;left:calc(var(--board-size) / 4)}
-.single .center{grid-area:3/1}
-.single :is(#opponent-name,#opponent-damage){
-  --clock-space:calc(50% - var(--board-size) / 4 + 1.6 * var(--panel-font) + 8px);
-  grid-area:1/1;
-  align-self:center;
+.table .seat{grid-area:2/1}
+.table :is(.center,#opponent-panel){
+  width:100%;
+  display:grid;
+  grid-template-rows:1fr 1fr;
   min-width:0;
-  justify-self:end;
-  width:calc(100% - var(--clock-space));
-  text-align:center;
+  align-items:center;
+}
+.table :is(.center,#opponent-panel):has(.clock.active){background:var(--last-move)}
+.center{grid-area:3/1}
+#opponent-panel{grid-area:1/1;text-align:center}
+#opponent-panel .player-strip{grid-row:1}
+#opponent-elo{grid-area:1/1}
+#opponent-name,#opponent-damage{grid-area:1/3}
+.table.black-turn .center{grid-row:1}
+.table.black-turn #opponent-panel{grid-row:3}
+.table.black-turn :is(.center,#opponent-panel){transform:rotate(180deg)}
+.player-strip span{
+  font-size:calc(.85 * var(--panel-font));
+  font-weight:600;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
-  font-size:2.4rem;
-  font-weight:600;
+  max-width:100%;
 }
-.single.black-turn :is(#opponent-name,#opponent-damage){grid-row:3;justify-self:start;transform:rotate(180deg)}
-.table output.passive,.single #opponent-damage{font-style:italic;font-size:calc(.75 * var(--panel-font));line-height:1}
-.single.black-turn .center{grid-row:1;transform:rotate(180deg)}
-.single .seat-black{transform:none}
-.single.black-turn .seat-black .piece{transform:rotate(180deg)}
-.single.black-turn .seat-black .promotion{inset:56px 0 auto;transform:rotate(180deg)}
+.player-strip .engine-name{font-size:min(.85 * var(--panel-font),4vw)}
+.table output.passive,.table #opponent-damage{font-style:italic;font-size:calc(.75 * var(--panel-font));line-height:1}
+#status{grid-column:1/-1;font-size:clamp(.9rem,3vw,1.3rem);line-height:1.1;overflow-wrap:anywhere}
+#opponent-damage:not([hidden]) + #status{grid-column:1/3}
+#status:empty{display:none}
+.table.black-turn .seat-black .piece{transform:rotate(180deg)}
+.table.black-turn .seat-black .promotion{inset:56px 0 auto;transform:rotate(180deg)}
 .board{margin:0;touch-action:pinch-zoom;grid-template-rows:repeat(8,minmax(0,1fr))}
-.center{width:100%;height:var(--center-height);display:grid;justify-items:center;position:relative}
-.control-strip{
-  width:100%;
-  position:relative;
-  container-type:inline-size;
+.control-strip,.player-strip{
   display:grid;
-  grid-template-columns:minmax(0,1fr) clamp(35.1px,10.125vw,43.2px) minmax(0,1fr);
-  grid-template-areas:". settings .";
+  grid-template-columns:minmax(0,1fr) clamp(6rem,24vw,10rem) minmax(0,1fr);
   align-items:center;
   justify-items:center;
+  padding-inline:6px;
 }
-.control-strip output{
-  position:absolute;
-  left:calc(50% - var(--board-size) / 4);
-  transform:translateX(-50%);
-}
+.control-strip output{grid-area:1/1}
+.player-strip .clock{grid-area:1/2}
 .control-strip button{height:33px;padding:0 1px;font-size:clamp(1.38rem,4.8vw,1.68rem);line-height:1;touch-action:manipulation}
 .square.confirm{background:#216e3980}
 .square.undo{background:#a22c3380}
 .square.in-check{background:radial-gradient(ellipse at center,#f00 0%,#e70000 25%,#ff00008c 55%,#ff000000 72%)}
-#toggle-settings{grid-area:settings;width:100%;height:39px;background:#7c7c7c;color:#111;border-color:#aaa;font-weight:750}
+#toggle-settings{grid-area:1/2;width:48px;height:42px;background:#7c7c7c;color:#111;border-color:#aaa;font-weight:750}
 #toggle-settings[data-priority="white"]{background:#fff;color:#111;border-color:#fff}
 #toggle-settings[data-priority="black"]{background:#000;color:#fff;border-color:#aaa}
-#status{position:absolute;inset:auto 0 0;text-align:center;line-height:1;font-size:1.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.center:has(#status:not(:empty)){padding-bottom:1.4rem}
-.table:not(.single):has(#status:not(:empty)){
-  --center-height:calc(max(40px,1.3 * var(--panel-font)) + 1.4rem);
-}
-.table:not(.single):has(#status:not(:empty)) .clock{margin-bottom:1.4rem}
 @media(max-width:500px){
-  .table.single{--center-height:90px}
+  .table{--center-height:90px}
 }
 #settings-error{color:#ff9c8d;margin:0}
 .promotion{position:absolute;inset:auto 0 56px;justify-content:center;padding:8px;background:var(--panel);border-radius:8px;z-index:2}

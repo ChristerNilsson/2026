@@ -23,7 +23,6 @@ På iPad:
 ## Indata
 
 * Spelarnas namn
-* Antal bräden
 * Ångergräns
 * Startställning
 * Betänketid
@@ -38,14 +37,21 @@ På iPad:
 ## Inställningar
 
 Ett nytt parti startar automatiskt när du öppnar eller laddar om sidan.
-Standardpartiet spelas mellan två människor på ett bräde med 15+10.
-Svart är vid draget i startställningen `6k1/5ppp/8/R4q2/4Q3/5P2/3r2PP/6K1 b - - 0 1`.
+Standardpartiet startar i klassisk ställning med vit vid draget.
+Två människor spelar på ett bräde med 15+10.
 Tryck på mittknappen för att öppna Inställningar och pausa klockan.
 Välj **Parti** för att se draglistan, ladda ned PGN eller analysera på Lichess.
 Välj **Partier** för att öppna arkivet.
-Välj **Starta nytt parti** för att spela med ändrade inställningar.
+Namn, Elo, spelartyp, sökgräns, ångergräns och betänketid gäller direkt
+i pågående parti. Stäng med **×** för att fortsätta. Redan använd tid
+dras av även när du ändrar betänketiden. Om du ändrar sökgränsen
+analyseras ett ännu inte godkänt drag på nytt när du fortsätter.
+En ändrad startställning används när du väljer **Starta nytt parti**.
 
 ### Öva på dragbedömningar
+
+Välj **FEN** under **Startställning** och tryck på **Starta nytt parti**.
+Svart är vid draget i den förifyllda övningsställningen `6k1/5ppp/8/R4q2/4Q3/5P2/3r2PP/6K1 b - - 0 1`.
 
 [Öppna dragträdet som PGN](ovning.pgn). Värdena nedan är provspelade
 med Stockfish 17.1 Lite vid **10k noder**. Andra sökgränser kan ge andra
@@ -71,10 +77,12 @@ svart matt i ett. I draglistan visar samma rad **M??** för vit och
 
 ### Spela mot datorn
 
-För vit och svart kan du välja **Stockfish** i respektive rullista och ange ett eget namn.
+Välj **Stockfish** för vit eller svart. Namnfältet visar **Stockfish 17.1**
+och Elo-fältet visar sökgränsen. När du väljer **Människa** igen kommer
+spelarens namn och Elo tillbaka. Uppgifterna finns kvar tills sidan laddas om.
 Du kan också skriva **SF** eller **Stockfish** som namn för vit eller svart.
 Stora och små bokstäver fungerar lika bra. Ange datorn på båda
-sidor för att se den spela mot sig själv. Namnen gäller från partistart.
+sidor för att se den spela mot sig själv.
 
 Stockfish använder sin egen klocka och samma gräns för noder, tid eller
 sökdjup som domaren. Datorns bästa drag godkänns direkt och får 0 CPL
@@ -84,18 +92,13 @@ Mot datorn anger ångergränsen därför hur många gånger du kan ångra under 
 Med ett bräde ser du alltid dina egna pjäser nedtill. Vid dator mot
 dator är vit nedtill. Öppna inställningarna för att pausa spelet.
 
-### Antal bräden
+### Gemensamt bräde
 
 När motståndaren har gjort sitt drag lyser skärmen till en gång.
-Med två bräden lyser bara mottagarens bräde. Om du har valt minskad
-rörelse i systemet visas en ljus ram i stället.
+Om du har valt minskad rörelse i systemet visas en ljus ram i stället.
 
-* **Ett gemensamt bräde** mellan två människor visar svarts klocka upptill och vits nedtill.
-  Båda klockorna och motståndarens namn är vända mot den aktiva spelaren.
-* **Två bräden** samlar klockor, dragbedömningar och mittknapp mellan
-  brädena. Varje spelare ser sin klocka och sin dragbedömning intill
-  varandra till vänster om mittknappen, rättvända från sin sida.
-  Mittknappen är vänd mot den aktiva spelaren. Namnen döljs på spelskärmen.
+När två människor spelar visas svarts klocka upptill och vits nedtill.
+Båda klockorna och dragbedömningarna är vända mot den aktiva spelaren.
 
 ### Ångergräns
 
@@ -146,7 +149,7 @@ med försöket. Om länken blir för lång visas hela PGN-texten för kopiering.
 
 1. Flytta genom att klicka på startruta och slutruta
 2. Nu analyseras draget
-3. Läs av dragets värde i panelen, en fjärdedel in från vänster.
+3. Läs av dragets värde till vänster om inställningsknappen. På raden under visas ditt namn, din klocka och ditt Elo-tal.
 4. Draget godkänns automatiskt om du saknar ångerrätt eller om draget är perfekt (blå **0**).
 5. Annars trycker du på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 

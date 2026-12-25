@@ -14,26 +14,37 @@
 <body>
 <main>
   <section id="table" class="table" aria-label="Parti">
-    <output id="clock-b" class="clock" aria-label="Svarts tid">15:10</output>
-    <div id="opponent-name" hidden></div>
-    <section class="seat seat-black" aria-label="Svarts sida">
+    <div id="opponent-panel">
+      <div class="control-strip">
+        <output id="opponent-damage" hidden aria-live="polite"></output>
+        <p id="status" role="status"></p>
+      </div>
+      <div class="player-strip">
+        <span id="opponent-name"></span>
+        <output id="clock-b" class="clock" aria-label="Svarts tid">15:10</output>
+        <span id="opponent-elo"></span>
+      </div>
+    </div>
+    <section class="seat seat-black" aria-label="Svarts sida" hidden>
       <div id="board-b" class="board" aria-label="Svarts schackbräde"></div>
       <div id="promotion-b" class="actions promotion" aria-label="Välj pjäs" hidden></div>
     </section>
-    <output id="opponent-damage" hidden aria-live="polite"></output>
     <div class="center">
       <div id="control-strip" class="control-strip">
         <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
         <button id="toggle-settings" type="button" title="Inställningar" aria-controls="settings-panel" aria-label="Inställningar. Båda får ångra"></button>
         <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
       </div>
-      <p id="status" role="status"></p>
+      <div id="player-strip" class="player-strip">
+        <span id="own-name"></span>
+        <output id="clock-w" class="clock" aria-label="Vits tid">15:10</output>
+        <span id="own-elo"></span>
+      </div>
     </div>
     <section class="seat" aria-label="Vits sida">
       <div id="board-w" class="board" aria-label="Vits schackbräde"></div>
       <div id="promotion-w" class="actions promotion" aria-label="Välj pjäs" hidden></div>
     </section>
-    <output id="clock-w" class="clock" aria-label="Vits tid">15:10</output>
   </section>
   <div id="settings-panel" class="game-panel" hidden>
     <header class="window-header">
@@ -54,12 +65,6 @@
             <option value="1/2-1/2">remi</option>
             <option value="1-0">1-0</option>
             <option value="*" selected aria-label="Pågående eller avbrutet"></option>
-          </select>
-        </label>
-        <label>Antal bräden
-          <select name="boards">
-            <option value="1" selected>1</option>
-            <option value="2">2</option>
           </select>
         </label>
         <label class="undo-limit">Ångergräns
@@ -103,10 +108,10 @@
           <legend>Startställning</legend>
           <div class="fields">
             <select name="startType" aria-label="Typ av startställning">
-              <option value="classic">Klassisk</option>
+              <option value="classic" selected>Klassisk</option>
               <option value="number">960 nr</option>
               <option value="random">960 slump</option>
-              <option value="fen" selected>FEN</option>
+              <option value="fen">FEN</option>
             </select>
             <input name="startPosition" value="6k1/5ppp/8/R4q2/4Q3/5P2/3r2PP/6K1 b - - 0 1" aria-label="Ställningsnummer eller FEN" spellcheck="false" autocapitalize="off" autocomplete="off">
           </div>
@@ -171,13 +176,13 @@
                 <option value="1000">1k</option>
                 <option value="2000">2k</option>
                 <option value="5000">5k</option>
-                <option value="10000" selected>10k</option>
+                <option value="10000">10k</option>
                 <option value="20000">20k</option>
                 <option value="50000">50k</option>
                 <option value="100000">100k</option>
                 <option value="200000">200k</option>
                 <option value="500000">500k</option>
-                <option value="1000000">1M</option>
+                <option value="1000000" selected>1M</option>
                 <option value="2000000">2M</option>
                 <option value="5000000">5M</option>
                 <option value="10000000">10M</option>

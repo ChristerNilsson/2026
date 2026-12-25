@@ -66,6 +66,7 @@ export function validate(g) {
     typeof g.startFen === 'string' && typeof g.chess960 === 'boolean' &&
     [g.white, g.black].every(s => typeof s === 'string' && !/[\r\n]/.test(s)) &&
     [g.eloW, g.eloB].every(n => n === null || (Number.isInteger(n) && n >= 0 && n <= 9999)) &&
+    [g.limitW, g.limitB].every(s => s == null || (typeof s === 'string' && /^(?:Djup )?\d+(?:k|M|ms|s)?$/.test(s))) &&
     typeof g.date === 'string' && /^\d{4}\.\d\d\.\d\d(?: (?:[01]\d|2[0-3]):[0-5]\d)?$/.test(g.date) &&
     (g.startTime == null || (typeof g.startTime === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(g.startTime))) &&
     typeof g.timeControl === 'string' && /^\d+\+\d+$/.test(g.timeControl) &&
@@ -201,7 +202,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
   const dialog = el('archive');
   const summary = el('summary');
   const columns = ['Tidpunkt', 'VIT', 'SVART', 'eloW', 'eloB', 'Drag', 'Resultat', 'Undos'];
-  const values = g => [g.id, g.white, g.black, g.eloW, g.eloB,
+  const values = g => [g.id, g.white, g.black, g.limitW ?? g.eloW, g.limitB ?? g.eloB,
     Math.ceil(g.moves.length / 2), g.result, g.undos];
   let column = 0, direction = -1;
   let selected, chess, line;

@@ -1,5 +1,7 @@
 ﻿const workerUrl = new URL('./vendor/stockfish-17.1-lite-single-03e3232.js', import.meta.url);
 
+export const engineLabel = 'Stockfish ' + workerUrl.pathname.match(/stockfish-([\d.]+)-/)[1];
+
 export class Engine {
   constructor() {
     this.worker = new Worker(workerUrl);

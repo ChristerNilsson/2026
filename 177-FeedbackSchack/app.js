@@ -1,6 +1,6 @@
 import { setupArchive, saveRecord, download, results, setLichessLink } from './archive.js';
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
-import { Engine, assessMove, progressAssessment, uci } from './engine.js';
+import { Engine, engineLabel, assessMove, progressAssessment, uci } from './engine.js';
 import { startFen960 } from './chess960.js';
 
 const el = id => document.getElementById(id);
@@ -10,10 +10,9 @@ const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p:
 
 
 const colors = ['w', 'b'];
-const singleBoard = () => form.elements.boards.value === '1';
 const activePlayer = () => game.review?.color ?? game.chess.turn();
 const computer = color => game.computers?.includes(color);
-const viewColor = () => singleBoard() && game.computers?.length
+const viewColor = () => game.computers?.length
   ? (computer('w') && !computer('b') ? 'b' : 'w')
   : activePlayer();
 let game = {
@@ -76,8 +75,12 @@ function renderControls() {
   el('results').disabled = ['idle', 'loading'].includes(game.phase);
   el('results').value = game.record?.result ?? '*';
   const facing = viewColor();
-  const fixed = singleBoard() && game.computers?.length > 0;
-  el('table').classList.toggle('single', singleBoard());
+  const fixed = game.computers?.length > 0;
+  const clock = el('clock-' + facing);
+  if (clock.parentElement !== el('player-strip')) {
+    el('opponent-elo').before(el('clock-' + other(facing)));
+    el('own-elo').before(clock);
+  }
   el('table').classList.toggle('black-turn', !fixed && facing === 'b');
   el('table').classList.toggle('black-view', fixed && facing === 'b');
   const { undoBalance } = game;
@@ -89,11 +92,10 @@ function renderControls() {
   settings.dataset.priority = undoBalance > 0 ? 'white' : undoBalance < 0 ? 'black' : '=';
   settings.title = 'Inställningar. Ångersaldo ' + undoBalance + '. ' + rights;
   settings.setAttribute('aria-label', settings.title);
-  const opposite = singleBoard() && !fixed && game.lastAssessment[other(facing)];
-  el('opponent-name').hidden = !singleBoard() || !!opposite;
-  showDamage(el('opponent-damage'), opposite, true);
+  const opponent = other(facing);
+  showDamage(el('opponent-damage'), opponent !== activePlayer() && game.lastAssessment[opponent], true);
   for (const color of colors) {
-    el('board-' + color).parentElement.hidden = singleBoard() && color !== facing;
+    el('board-' + color).parentElement.hidden = color !== facing;
     const reviewing = game.phase === 'review' && game.review.color === color;
     if (reviewing) {
       const target = el('board-' + color).querySelector('[data-square="' + game.review.to + '"]');
@@ -107,7 +109,7 @@ function renderControls() {
         source.setAttribute('aria-label', 'Ångra draget ' + game.review.san);
       }
     }
-    const visible = !singleBoard() || color === facing;
+    const visible = color === facing;
     const passive = color !== activePlayer();
     const feedback = passive ? game.lastAssessment[color] : game.feedback[color];
     showDamage(el('evaluation-' + color), visible && feedback, passive);
@@ -133,7 +135,7 @@ function renderBoard(color) {
   const focus = board.contains(document.activeElement) ? document.activeElement.dataset.square : null;
   const pending = game.phase !== 'over' && game.review?.color === color ? game.review : null;
   const position = pending ? new Chess(pending.after, { chess960: game.chess960 }) : game.chess;
-  const reversed = color === 'b' && (!singleBoard() || computer('w'));
+  const reversed = color === 'b' && computer('w');
   const targets = new Set(game.phase === 'play' && game.chess.turn() === color && game.selected ? game.chess.moves({ square: game.selected, verbose: true }).map(move => move.to) : []);
   const facing = viewColor();
   const last = color === facing
@@ -181,14 +183,20 @@ function drawBoard(board, position, last, reversed = false, targets = new Set(),
 
 
 function renderPlayerNames() {
-  const opponent = el('opponent-name');
   for (const color of colors) {
     const tag = color === 'w' ? 'White' : 'Black';
     const name = game.record?.[tag.toLowerCase()] ?? playerName(color);
     el('player-' + color).textContent = name || side(color);
     // chess.js writes header values verbatim.
     if (game.phase !== 'idle') game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
-    if (color === other(viewColor())) opponent.textContent = name || side(color);
+    const panel = color === viewColor() ? 'own' : 'opponent';
+    el(panel + '-name').textContent = name || side(color);
+    const suffix = color.toUpperCase();
+    const elo = game.record?.['elo' + suffix];
+    if (elo) game.chess.setHeader(tag + 'Elo', String(elo));
+    else game.chess.removeHeader(tag + 'Elo');
+    el(panel + '-name').classList.toggle('engine-name', !!computer(color));
+    el(panel + '-elo').textContent = game.record?.['limit' + suffix] ?? game.record?.['elo' + suffix] ?? '';
   }
 }
 
@@ -313,7 +321,7 @@ function position(moves) {
 
 
 function render() {
-  for (const color of singleBoard() ? [viewColor()] : colors) renderBoard(color);
+  renderBoard(viewColor());
   renderClocks();
   renderControls();
   renderExport();
@@ -495,11 +503,11 @@ function commitMove(move, attempt, assessment) {
   delete game.feedback[color];
   game.clocks[color] += game.increment;
   startTurn();
-  if (!computer(game.chess.turn())) flashMove(game.chess.turn());
+  if (!computer(game.chess.turn())) flashMove();
 }
 
-function flashMove(color) {
-  const area = singleBoard() ? el('table') : el('board-' + color).parentElement;
+function flashMove() {
+  const area = el('table');
   const flash = document.createElement('div');
   flash.className = 'move-flash';
   flash.setAttribute('aria-hidden', 'true');
@@ -581,38 +589,115 @@ form.elements.startType.addEventListener('change', () => {
 });
 updateStartPosition();
 
+function limitLabel() {
+  const kind = form.elements.limit.value;
+  const label = form.elements[kind].selectedOptions[0].textContent;
+  return kind === 'depth' ? 'Djup ' + label : label;
+}
 function updateLimit() {
   for (const option of form.elements.limit.options) {
     const field = form.elements[option.value];
     field.disabled = !option.selected;
     field.closest('label').hidden = !option.selected;
   }
+  for (const color of colors) {
+    const elo = form.elements['elo' + color.toUpperCase()];
+    if (elo.readOnly) elo.value = limitLabel();
+  }
 }
 const playerKey = color => color === 'w' ? 'white' : 'black';
 const engineName = name => /^(sf|stockfish)$/i.test(name.trim());
 function playerName(color) {
   const key = playerKey(color);
-  return form.elements[key].value.trim() || (form.elements[key + 'Type'].value === 'computer' ? 'Stockfish' : side(color));
+  return form.elements[key + 'Type'].value === 'computer' ? engineLabel : form.elements[key].value.trim() || side(color);
 }
 for (const color of colors) {
   const key = playerKey(color);
   const field = form.elements[key];
   const type = form.elements[key + 'Type'];
+  const elo = form.elements['elo' + color.toUpperCase()];
+  const eloLabel = elo.getAttribute('aria-label');
+  let humanName = field.value;
+  let humanElo = elo.value;
+  function updatePlayer() {
+    const isEngine = type.value === 'computer';
+    if (isEngine && !field.readOnly) {
+      if (!engineName(field.value)) humanName = field.value;
+      humanElo = elo.value;
+    }
+    field.readOnly = elo.readOnly = isEngine;
+    elo.type = isEngine ? 'text' : 'number';
+    elo.setAttribute('aria-label', isEngine ? 'Sökgräns ' + side(color) : eloLabel);
+    field.value = isEngine ? engineLabel : humanName;
+    elo.value = isEngine ? limitLabel() : humanElo;
+  }
   field.addEventListener('change', () => {
-    if (engineName(field.value)) type.value = 'computer';
+    if (engineName(field.value)) {
+      type.value = 'computer';
+      updatePlayer();
+    } else humanName = field.value;
   });
-  type.addEventListener('change', () => {
-    if (type.value === 'human' && engineName(field.value)) field.value = '';
-    renderExport();
-  });
-  field.addEventListener('input', renderExport);
+  type.addEventListener('change', updatePlayer);
+  for (const input of [field, elo]) {
+    input.addEventListener('input', () => {
+      if (!game.record || game.phase === 'over' || !input.validity.valid) return;
+      game.record[key] = playerName(color);
+      game.record[elo.name] = Number(elo.value) || null;
+      renderExport();
+    });
+  }
 }
-form.addEventListener('change', event => {
-  if (event.target.name !== 'boards') return;
-  render();
-});
-form.elements.limit.addEventListener('change', updateLimit);
+for (const key of ['limit', 'nodes', 'movetime', 'depth']) form.elements[key].addEventListener('change', updateLimit);
 updateLimit();
+
+function readSettings(values) {
+  const kind = values.get('limit');
+  const base = Number(values.get('minutes')) * 60;
+  const seconds = Number(values.get('seconds'));
+  const computers = colors.filter(color => values.get(playerKey(color) + 'Type') === 'computer');
+  const players = { white: playerName('w'), black: playerName('b'), timeControl: base + '+' + seconds };
+  for (const color of colors) {
+    const suffix = color.toUpperCase();
+    const engine = computers.includes(color);
+    players['elo' + suffix] = engine ? null : Number(values.get('elo' + suffix)) || null;
+    players['limit' + suffix] = engine ? limitLabel() : null;
+  }
+  return {
+    players, computers, baseTime: base * 1000, increment: seconds * 1000,
+    undoLimit: Number(values.get('undoLimit')), limit: kind + ' ' + values.get(kind),
+  };
+}
+
+function applySettings() {
+  if (!game.record || game.phase === 'over' || !form.checkValidity()) return;
+  const { players, ...settings } = readSettings(new FormData(form));
+  const changedLimit = settings.limit !== game.limit;
+  const changedPlayer = !!computer(activePlayer()) !== settings.computers.includes(activePlayer());
+  for (const color of colors) {
+    game.clocks[color] += settings.baseTime - game.baseTime + settings.increment - game.increment;
+  }
+  Object.assign(game, settings);
+  Object.assign(game.record, players);
+  game.chess.setHeader('TimeControl', players.timeControl);
+  if (game.record.moves.length || game.record.undos) persist();
+
+  if (changedLimit || changedPlayer) game.pendingBest = null;
+  if (changedLimit && game.review) game.recheck = true;
+  if ((changedLimit && game.phase === 'evaluating') || ((changedLimit || changedPlayer) && game.thinking)) {
+    // Invalidate the old search before terminating its worker.
+    const previous = game;
+    game = { ...previous, phase: 'loading', thinking: false };
+    previous.engine.close();
+    loadEngine(game);
+  } else if (changedPlayer && ['play', 'computer'].includes(game.phase)) {
+    game.selected = game.promotion = null;
+    startTurn();
+  } else render();
+}
+
+form.addEventListener('change', event => {
+  if (event.target.name && !['startType', 'startPosition'].includes(event.target.name)) applySettings();
+});
 
 function showSettings(show) {
   if (show && !checkTimeout()) stopClock();
@@ -620,7 +705,9 @@ function showSettings(show) {
   el('settings-panel').hidden = !show;
   if (!show) {
     resumeClock();
-    if (game.phase === 'computer') computerTurn();
+    if (game.phase === 'review' && game.recheck) recheckMove();
+    else if (game.phase === 'review' && !canUndo(activePlayer())) acceptMove(activePlayer());
+    else if (game.phase === 'computer') computerTurn();
   }
   renderClocks();
   el(show ? 'close-settings' : 'toggle-settings').focus();
@@ -638,9 +725,10 @@ el('current-game').addEventListener('click', () => {
 });
 el('close-game-info').addEventListener('click', () => el('game-info').close());
 
-form.addEventListener('submit', async event => {
+form.addEventListener('submit', event => {
   event.preventDefault();
   if (event.submitter !== el('start')) {
+    if (!form.reportValidity()) return;
     showSettings(false);
     return;
   }
@@ -666,25 +754,19 @@ form.addEventListener('submit', async event => {
     return;
   }
 
-  const minutes = Number(values.get('minutes'));
-  const seconds = Number(values.get('seconds'));
-  const time = (minutes * 60 + seconds) * 1000;
-  const kind = values.get('limit');
-  const amount = Number(values.get(kind));
+  const { players, ...settings } = readSettings(values);
+  const time = settings.baseTime + settings.increment;
   game.engine?.close();
   const current = {
     chess,
-    computers: colors.filter(color => values.get(playerKey(color) + 'Type') === 'computer' || engineName(playerName(color))),
+    ...settings,
     chess960,
     startFen: chess.fen(),
     undoBalance: 0,
-    undoLimit: Number(values.get('undoLimit')),
     feedback: {},
     lastAssessment: {},
     assessments: [],
     clocks: { w: time, b: time },
-    increment: seconds * 1000,
-    limit: kind + ' ' + amount,
     phase: 'loading',
   };
   game = current;
@@ -699,30 +781,42 @@ form.addEventListener('submit', async event => {
   const startTime = today.toTimeString().slice(0, 5);
   chess.setHeader('Date', `${today.getFullYear()}.${month}.${day}`);
   chess.setHeader('Time', startTime);
-  chess.setHeader('TimeControl', minutes * 60 + '+' + seconds);
+  chess.setHeader('TimeControl', players.timeControl);
   if (chess960 || game.startFen !== DEFAULT_POSITION) {
     chess.setHeader('SetUp', '1');
     chess.setHeader('FEN', game.startFen);
   }
   current.record = {
     version: 1, id: today.toISOString(), startFen: current.startFen, chess960, number,
-    date: chess.getHeaders().Date, startTime, timeControl: chess.getHeaders().TimeControl,
-    white: playerName('w'), black: playerName('b'),
-    eloW: Number(values.get('eloW')) || null, eloB: Number(values.get('eloB')) || null,
+    date: chess.getHeaders().Date, startTime, ...players,
     result: '*', moves: [], undos: 0, undoHistory: [],
   };
   el('start').textContent = 'Starta nytt parti';
   showSettings(false);
+  loadEngine(current);
+});
+
+function recheckMove() {
+  game.recheck = false;
+  resumeClock();
+  play(game.review);
+}
+
+async function loadEngine(current) {
   status('Laddar Stockfish …');
   render();
   try {
-    game.engine = new Engine();
-    await game.engine.init(chess960);
-    if (current === game) startTurn();
+    current.engine = new Engine();
+    await current.engine.init(current.chess960);
+    if (current !== game || current.phase !== 'loading') return;
+    if (current.recheck) {
+      current.phase = 'review';
+      if (el('settings-panel').hidden) recheckMove();
+    } else startTurn();
   } catch (error) {
     if (current === game) finish('*', error.message);
   }
-});
+}
 
 
 
