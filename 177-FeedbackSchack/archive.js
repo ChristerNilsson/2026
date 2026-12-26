@@ -62,6 +62,7 @@ function requireValid(condition) {
 }
 
 function validateAttempt(m) {
+  requireValid(m.searchMs == null || (Number.isSafeInteger(m.searchMs) && m.searchMs >= 0));
   const validMove = s => typeof s === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(s);
   requireValid(validMove(m.move) && (m.best === null || validMove(m.best)));
   for (const score of [m.before, m.eval]) {
@@ -303,7 +304,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       const assessment = archivedAssessment(entry, position.turn());
       const best = entry.best && entry.best !== entry.move
         ? position.moves({ verbose: true }).find(m => uci(m) === entry.best)?.san : null;
-      assessments.push({ ...assessment, best, className: Number.isFinite(assessment.cpl)
+      assessments.push({ ...assessment, best, searchMs: entry.searchMs, className: Number.isFinite(assessment.cpl)
         ? lossColor(assessment.cpl) : assessment.className ?? '' });
       return apply(position, entry);
     });

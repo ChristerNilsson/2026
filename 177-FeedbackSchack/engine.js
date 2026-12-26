@@ -74,7 +74,11 @@ export class Engine {
       'isready',
     ], line => line === 'readyok' || undefined);
     const candidates = new Map();
+    let searchMs;
+    const started = performance.now();
     return this.exchange([position, 'go ' + limit + (move ? ' searchmoves ' + move : '')], line => {
+      const time = line.match(/^info (?!string ).*?\btime (\d+)/);
+      if (time) searchMs = Number(time[1]);
       const score = line.match(/^info .*\bscore (cp|mate) (-?\d+)/);
       if (score) {
         const depth = Number(line.match(/\bdepth (\d+)/)?.[1] ?? 0);
@@ -94,6 +98,7 @@ export class Engine {
         const best = candidates.get(1);
         return {
           move: bestMove,
+          searchMs: searchMs ?? Math.round(performance.now() - started),
           score: best?.score,
           candidates: [...candidates.values()].sort((a, b) => a.index - b.index),
         };

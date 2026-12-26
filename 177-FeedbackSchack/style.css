@@ -83,6 +83,7 @@ h2{font-size:1.15rem;margin:0 0 12px}
 .move-list td{vertical-align:top;white-space:nowrap}
 .move-list td span{margin-left:.3em;font-weight:700}
 .move-list td small{margin-left:.6em;color:#aaa}
+.table output small{margin-left:.5em;font-size:.68em;color:var(--text, #ddd);white-space:nowrap}
 .game-panel{display:grid;gap:8px;margin:4px auto;padding:10px;grid-template-columns:minmax(0,1fr);align-items:start}
 #game-info{width:min(94vw,920px);height:94dvh}
 #game-info[open]{display:flex;flex-direction:column}

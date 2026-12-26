@@ -155,6 +155,14 @@ function renderControls() {
   }
 }
 
+function appendSearchTime(output, feedback) {
+  if (!Number.isSafeInteger(feedback.searchMs)) return;
+  const time = document.createElement('small');
+  time.textContent = feedback.searchMs + ' ms';
+  time.title = 'Stockfishs betänketid';
+  output.append(time);
+}
+
 function showDamage(output, feedback, passive) {
   output.hidden = !feedback;
   if (!feedback) {
@@ -162,8 +170,10 @@ function showDamage(output, feedback, passive) {
     return;
   }
   output.textContent = feedback.text;
+  appendSearchTime(output, feedback);
   output.className = (passive ? 'passive ' : '') + (feedback.className ?? '');
-  output.setAttribute('aria-label', feedback.label ?? 'Dragbedömning ' + feedback.text);
+  output.setAttribute('aria-label', (feedback.label ?? 'Dragbedömning ' + feedback.text) +
+    (feedback.searchMs == null ? '' : ', Stockfish ' + feedback.searchMs + ' ms'));
   output.title = feedback.label ?? 'Dragbedömning ' + feedback.text;
 }
 
@@ -281,6 +291,7 @@ function fillMoveList(body, moves, assessments) {
     score.title = assessment.label ?? 'Dragbedömning ' + assessment.text;
     score.setAttribute('aria-label', assessment.label ?? 'Dragbedömning ' + assessment.text);
     cell.append(' ', score);
+    appendSearchTime(cell, assessment);
     if (assessment.best) {
       const suggestion = document.createElement('small');
       suggestion.textContent = '(' + assessment.best + ')';
@@ -401,8 +412,8 @@ async function computerTurn() {
     const move = legalMoves.find(m => uci(m) === best.move);
     if (!move) throw new Error('Stockfish gav inget giltigt drag.');
     const score = whiteScore(bestScore, move.color);
-    commitMove(move, { move: best.move, best: best.move, before: score, eval: score },
-      { text: '0', className: lossColor(0) });
+    commitMove(move, { move: best.move, best: best.move, before: score, eval: score, searchMs: best.searchMs },
+      { text: '0', className: lossColor(0), searchMs: best.searchMs });
   } catch (error) {
     if (current === game && current.phase === 'computer') finish('*', error.message);
   }
