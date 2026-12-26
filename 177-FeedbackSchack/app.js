@@ -4,6 +4,28 @@ import { Engine, engineLabel, assessMove, progressAssessment, uci } from './engi
 import { startFen960 } from './chess960.js';
 
 const el = id => document.getElementById(id);
+// iPadOS can request the desktop site and identify itself as a Mac.
+if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  document.documentElement.classList.add('ipad');
+  document.querySelector('meta[name="viewport"]').content =
+    'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no';
+
+  // Safari also reports pinch gestures independently of touch events.
+  const prevent = event => {
+    if (event.cancelable) event.preventDefault();
+  };
+  const options = { passive: false, capture: true };
+  for (const type of ['gesturestart', 'gesturechange']) document.addEventListener(type, prevent, options);
+  document.addEventListener('touchstart', event => {
+    if (event.touches.length > 1) prevent(event);
+  }, options);
+  document.addEventListener('touchmove', event => {
+    if (event.touches.length > 1 || !event.target.closest('dialog, #settings-panel, input, textarea')) prevent(event);
+  }, options);
+  document.addEventListener('wheel', event => {
+    if (event.ctrlKey) prevent(event);
+  }, options);
+}
 const form = el('settings');
 form.reset();
 const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p: 'bonde' };

@@ -8,7 +8,9 @@ Man spelar ett parti schack mellan två människor.
 Efter varje drag ser man dragets styrka, och kan då ångra draget.
 
 Partiet spelas bäst mellan två spelare på en gemensam iPad i porträttläge.
-Spelvyn ligger still när du sveper. I inställningarna kan du scrolla som vanligt.
+På iPad kan du vrida skärmen mellan stående och liggande läge.
+Appens vyer ligger still när du sveper eller nyper. Långa listor,
+inställningar och PGN-text kan rullas inom sina egna fält.
 
 På iPad:
   1. Öppna sidan i Safari
