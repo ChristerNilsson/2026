@@ -1,5 +1,5 @@
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
-import { assessMove, afterMoveScore, progressAssessment, uci } from './engine.js';
+import { assessMove, afterMoveScore, uci } from './engine.js';
 
 const key = 'feedbackschack.games.v1';
 export function setLichessLink(link, pgnText, chess) {
@@ -139,32 +139,9 @@ function swedish(san) {
   return san.replace(/[KQRBN]/g, piece => pieces[piece]);
 }
 
-function recordScore(value) {
-  return value == null ? null : typeof value === 'string'
-    ? { type: 'mate', value: Number(value.slice(1)) }
-    : { type: 'cp', value };
-}
-
-function firstMateReference(entries) {
-  for (let index = 0; index < entries.length; index++) {
-    const before = recordScore(entries[index].before);
-    const played = recordScore(entries[index].eval);
-    if (before?.type === 'mate' || played?.type === 'mate') {
-      return { score: before ?? played, index: entries[index].ply ? entries[index].ply - 1 : index };
-    }
-  }
-  return null;
-}
-
-function archivedAssessment(attempt, color, reference = null) {
+function archivedAssessment(attempt, color) {
   if (attempt.before == null || attempt.eval == null) {
     return { text: '–', label: 'Bedömning saknas', cpl: null };
-  }
-  const before = recordScore(attempt.before);
-  const played = recordScore(attempt.eval);
-  if (reference) return progressAssessment(reference, played, before, color);
-  if (before.type === 'mate' || played.type === 'mate') {
-    return progressAssessment(before, played, before, color);
   }
   // Archived scores use White's perspective; assessment expects the mover's.
   const score = value => {
@@ -172,12 +149,11 @@ function archivedAssessment(attempt, color, reference = null) {
     return { type: mate ? 'mate' : 'cp',
       value: (mate ? Number(value.slice(1)) : value) * (color === 'w' ? 1 : -1) };
   };
-  return assessMove(score(attempt.before), score(attempt.eval), color);
+  return assessMove(score(attempt.before), score(attempt.eval));
 }
 
 function undoAttempts(g) {
   const position = start(g);
-  const reference = firstMateReference(g.moves) ?? firstMateReference(g.undoHistory);
   let ply = 1;
   return g.undoHistory.map(attempt => {
     while (ply < attempt.ply) {
@@ -187,9 +163,7 @@ function undoAttempts(g) {
     const best = position.moves({ verbose: true }).find(m => uci(m) === attempt.best);
     const move = apply(position, attempt);
     position.undo();
-    const assessment = reference && attempt.ply - 1 >= reference.index
-      ? archivedAssessment(attempt, move.color, reference.score)
-      : archivedAssessment(attempt, move.color);
+    const assessment = archivedAssessment(attempt, move.color);
     return {
       move, number: move.before.split(' ')[5], side: move.color === 'w' ? 'Vit' : 'Svart',
       played: swedish(move.san), best: best ? swedish(best.san) : attempt.best ?? '–', assessment,
@@ -324,12 +298,9 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     chess = start(g);
     line = [];
     const position = start(g);
-    const reference = firstMateReference(g.moves);
     const assessments = [];
     const moves = g.moves.map((entry, index) => {
-      const assessment = reference && index >= reference.index
-        ? archivedAssessment(entry, position.turn(), reference.score)
-        : archivedAssessment(entry, position.turn());
+      const assessment = archivedAssessment(entry, position.turn());
       const best = entry.best && entry.best !== entry.move
         ? position.moves({ verbose: true }).find(m => uci(m) === entry.best)?.san : null;
       assessments.push({ ...assessment, best, className: Number.isFinite(assessment.cpl)

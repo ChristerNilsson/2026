@@ -32,7 +32,7 @@ På iPad:
 
 ## Utdata
 
-* Senaste dragets CPL (Centi Pawn Loss) eller mattbedömning.
+* Senaste dragets värde.
 * PGN
 * Länk till Lichess
 
@@ -66,22 +66,18 @@ med Stockfish 17.1 Lite vid **10k noder**. Andra sökgränser kan ge andra
 värden. Välj **Starta nytt parti** för varje ny gren. Q är dam och R är torn.
 
 ```text
-1... Qh3  281
+1... Qh3
      ├─ 2. Qe8#   0
-     ├─ 2. Ra8+   M+2   2... Qc8  3. Rxc8+ Rd8  4. Rxd8#
-     ├─ 2. gxh3   M!
-     ├─ 2. Qg6    M?    2... fxg6  M=
-     └─ 2. Ra1    M??   (Svart M!!)  2... Qxg2#  0
+     ├─ 2. Ra8+   20     2... Qc8  3. Rxc8+ Rd8  4. Rxd8#
+     └─ 2. Ra1    19980  2... Qxg2#  0
 1... Qxe4  0    2. fxe4  0    2... Rd8  13
 1... Qc8  178
      ├─ 2. Ra1  31
      └─ 2. h3   63
-1... h5   277   2. Ra8+  0    2... Qc8  M-3
 ```
 
 Efter **1... Qh3** kan vit sätta matt direkt. **2. Ra1** ger i stället
-svart matt i ett. I draglistan visar samma rad **M??** för vit och
-**Svart M!!** för svart. Svarts eget mattdrag får **0**.
+svart matt i ett. Det kostar vit **19980**. Svarts eget mattdrag får **0**.
 
 ### Spela mot datorn
 
@@ -94,7 +90,7 @@ Stora och små bokstäver fungerar lika bra. Ange datorn på båda
 sidor för att se den spela mot sig själv.
 
 Stockfish använder sin egen klocka och samma gräns för noder, tid eller
-sökdjup som domaren. Datorns bästa drag godkänns direkt och får 0 CPL
+sökdjup som domaren. Datorns bästa drag godkänns direkt och får dragvärdet 0
 eftersom samma sökning används för bedömningen. Datorn ångrar aldrig.
 Mot datorn anger ångergränsen därför hur många gånger du kan ångra under hela partiet.
 
@@ -172,9 +168,11 @@ med försöket. Om länken blir för lång visas hela PGN-texten för kopiering.
 5. Annars trycker du på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 
 Mittknappen visar ångersaldot med vita cirklar till vänster, en neutral
-grå cirkel i mitten och svarta cirklar till höger. En gul ring visar
-aktuellt saldo. Den börjar i mitten. När vit ångrar flyttas ringen ett
-steg åt höger mot svart. När svart ångrar flyttas den åt vänster mot vit.
+grå cirkel i mitten och svarta cirklar till höger. Den gula ringen börjar
+i mitten. Räkna prickarna till vänster om ringen för att se hur många
+ångringar vit har kvar och prickarna till höger för svart. Räkna inte
+med den inringade pricken. När vit ångrar flyttas ringen ett steg åt
+vänster och när svart ångrar flyttas den ett steg åt höger.
 
 En spelare kan ångra så länge det nya värdet ligger inom det valda intervallet.
 
@@ -190,24 +188,16 @@ Efter analysen visas dragets värde. När du godkänner draget står värdet
 kvar i kursiv stil med samma färg tills det blir din tur igen. Om du ångrar
 draget blir fältet tomt igen.
 
-CPL visas i hela centibönder så länge partiets utvärderingsserie saknar matt.
-Drag som har samma värde som bästa draget visas alltid som blå **0**,
-även vid lika mattavstånd och efter en tidigare mattsekvens.
-För övriga drag i en mattsekvens visas förändringen jämfört med den
-första utvärderingen i sekvensen. Exempel: `M2`, `M4`, `M7` visas som `0`,
-`M+2`, `M+5`. När motorn sedan ger centibönder visas `M!` om spelaren
-som drog har fördel, `M=` vid exakt 0 centibönder och `M?` vid underläge.
-Symbolerna beskriver ställningen efter draget, inte dragets kvalitet.
-När ett drag vänder en egen forcerad matt till en forcerad matt för
-motståndaren visar draglistan `M??` för spelaren och `M!!` för motståndaren.
-Mattavståndet visar en kumulativ
-utveckling från referensen, inte CPL för det enskilda draget. Partier utan
-mattsekvens fortsätter visa CPL-differensen som vanligt.
+**Undvik stora tal.** Bästa draget får **0**. Dragvärdet är skillnaden
+mellan bästa och spelat drag ur spelarens perspektiv, som lägst 0.
+Vanliga ställningar värderas i centibönder från −9999 till 9999.
+Varje extra mattdrag kostar 10 poäng. Matt i tre är 10000 − 3 × 10 = 9970. Matt emot i tre är −9970.
+Matt i fem i stället för matt i tre kostar 20 poäng.
 
-CPL visas med samma färgskala under spel, vid uppspelning och i tabellen
+Dragvärdet visas med samma färgskala under spel, vid uppspelning och i tabellen
 över ångrade drag.
 
-| CPL | Färg |
+| Dragvärde | Färg |
 |---:|---|
 | 0 | Blå, extra fet |
 | 1–29 | Grön |
@@ -215,8 +205,8 @@ CPL visas med samma färgskala under spel, vid uppspelning och i tabellen
 | 60–99 | Orange |
 | 100 eller mer | Röd |
 
-Panelen, draglistan och arkivet visar hela CPL-värdet utan tak.
-Draglistan visar CPL eller mattbedömning för varje godkänt drag. Om Stockfish föredrog
+Panelen, draglistan och arkivet visar dragvärden med upp till fem siffror.
+Draglistan visar dragvärdet för varje godkänt drag. Om Stockfish föredrog
 ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag sparas separat.
 
 ## Resultat
@@ -247,12 +237,11 @@ I liggande läge ligger draglistan till höger om brädet. Under brädet
 finns **Lichess** och **PGN** på första raden och **←** och **→** på nästa.
 I stående läge ligger draglistan längst ned.
 Det aktuella halvdraget är markerat. Klicka på ett drag i listan för
-att hoppa dit. Färgerna visar CPL och parentesen visar domarens förslag.
+att hoppa dit. Färgerna visar dragvärdet och parentesen visar domarens förslag.
 Om du tar bort det pågående partiet upphör sparandet för det partiet.
 
 Öppna partiet och välj **Ångrade drag** under spelarnamnen för att se alla ångrade försök.
-Tabellen visar dragnummer, spelarfärg, ångrat drag, bästa drag och förlust
-i centibönder (CPL) eller mattbedömning. Klicka på en rad för att se ställningen efter
+Tabellen visar dragnummer, spelarfärg, ångrat drag, bästa drag och dragvärde. Klicka på en rad för att se ställningen efter
 försöket. **←** och **→** bläddrar mellan försöken. **Esc** tar dig
 först tillbaka till historiken, sedan till partiet och sist till partilistan.
 

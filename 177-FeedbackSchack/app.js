@@ -1,6 +1,6 @@
 import { setupArchive, saveRecord, download, results, setLichessLink } from './archive.js';
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
-import { Engine, engineLabel, assessMove, progressAssessment, uci } from './engine.js';
+import { Engine, engineLabel, assessMove, uci } from './engine.js';
 import { startFen960 } from './chess960.js';
 
 const el = id => document.getElementById(id);
@@ -108,13 +108,13 @@ function renderUndoBalance() {
     }
   }
   // A lower limit can leave an existing balance outside the new scale.
-  const index = Math.max(0, Math.min(count - 1, undoLimit - undoBalance));
+  // Dots before the ring are White's remaining undos, those after it are Black's.
+  const index = Math.max(0, Math.min(count - 1, undoLimit + undoBalance));
   settings.querySelector('.current')?.classList.remove('current');
   settings.children[index].classList.add('current');
-  const allowed = colors.filter(hasUndoRight);
-  const rights = allowed.length === 2 ? 'Båda får ångra' :
-    allowed.length === 1 ? side(allowed[0]) + ' får ångra' : 'Ingen får ångra';
-  settings.setAttribute('aria-label', 'Inställningar. Ångersaldo ' + undoBalance + '. ' + rights);
+  const white = hasUndoRight('w') ? index : 0;
+  const black = hasUndoRight('b') ? count - 1 - index : 0;
+  settings.setAttribute('aria-label', `Inställningar. Ångringar kvar. Vit ${white}, svart ${black}.`);
 }
 
 function renderControls() {
@@ -281,12 +281,6 @@ function fillMoveList(body, moves, assessments) {
     score.title = assessment.label ?? 'Dragbedömning ' + assessment.text;
     score.setAttribute('aria-label', assessment.label ?? 'Dragbedömning ' + assessment.text);
     cell.append(' ', score);
-    if (assessment.text === 'M??') {
-      const reversal = document.createElement('small');
-      reversal.textContent = side(other(move.color)) + ' M!!';
-      reversal.title = 'Motståndaren har nu forcerad matt.';
-      cell.append(reversal);
-    }
     if (assessment.best) {
       const suggestion = document.createElement('small');
       suggestion.textContent = '(' + assessment.best + ')';
@@ -426,13 +420,7 @@ function displayEngineScore(value) {
   return (value > 0 ? '+' : '') + (value / 100).toFixed(2);
 }
 
-function candidateAssessment(best, played, color, reference) {
-  const asWhite = score => ({ type: score.type, value: color === 'w' ? score.value : -score.value });
-  if (!reference && (best.type === 'mate' || played.type === 'mate')) reference = asWhite(best);
-  return reference ? progressAssessment(reference, asWhite(played), asWhite(best), color) : assessMove(best, played, color);
-}
-
-function logCandidateScores(legalMoves, analysis, color, bestScore, reference = firstMateReference(game.record)) {
+function logCandidateScores(legalMoves, analysis, color, bestScore) {
   if (game.lastLoggedColor && game.lastLoggedColor !== color) console.log('');
   game.lastLoggedColor = color;
   // Stockfish returns candidates in MultiPV order, best first for the side to move.
@@ -441,29 +429,13 @@ function logCandidateScores(legalMoves, analysis, color, bestScore, reference = 
     const move = remaining.get(candidate.move);
     if (!move) continue;
     const damage = candidate.move === analysis.move ? '0'
-      : bestScore && candidate.score ? candidateAssessment(bestScore, candidate.score, color, reference).text : '–';
+      : bestScore && candidate.score ? assessMove(bestScore, candidate.score).text : '–';
     console.log(move.san, displayEngineScore(whiteScore(candidate.score, color)), damage);
     remaining.delete(candidate.move);
   }
   for (const move of remaining.values()) {
     console.log(move.san, '–', uci(move) === analysis.move ? '0' : '–');
   }
-}
-
-function scoreFromRecord(value) {
-  return value == null ? null : typeof value === 'string'
-    ? { type: 'mate', value: Number(value.slice(1)) }
-    : { type: 'cp', value };
-}
-
-function firstMateReference(record) {
-  for (const attempt of record.moves) {
-    const before = scoreFromRecord(attempt.before);
-    const played = scoreFromRecord(attempt.eval);
-    if (before?.type === 'mate') return before;
-    if (played?.type === 'mate') return before ?? played;
-  }
-  return null;
 }
 
 function persist() {
@@ -505,10 +477,9 @@ async function play(choice) {
       : await current.engine.search(root, current.limit, { move: uci(move) });
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
     if (!sameMove && !playedCandidate) best.candidates.push({ move: uci(move), score: played.score });
-    const reference = firstMateReference(current.record);
-    logCandidateScores(legalMoves, best, color, bestScore, reference);
+    logCandidateScores(legalMoves, best, color, bestScore);
     game.attempt.eval = whiteScore(played.score, color);
-    const assessment = candidateAssessment(bestScore, played.score, color, reference);
+    const assessment = assessMove(bestScore, played.score);
     assessment.className = Number.isFinite(assessment.cpl)
       ? lossColor(assessment.cpl) : assessment.className;
     Object.assign(current.feedback[color], assessment);

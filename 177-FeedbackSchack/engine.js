@@ -116,50 +116,8 @@ export class Engine {
 
 export const uci = move => move.from + move.to + (move.promotion ?? '');
 
-export function loss(best, played) {
-  if (!best || !played || best.type !== 'cp' || played.type !== 'cp') {
-    throw new Error('CPL kräver två centibondevärden.');
-  }
-  return Math.max(0, best.value - played.value);
-}
-
-export function progressAssessment(reference, current, before, mover) {
-  if (!reference || !current) throw new Error('Sökgränsen räckte inte för en bedömning.');
-  // Compare with the best move in this position before using the earlier mate reference.
-  if (before?.type === current.type && before.value === current.value) {
-    return { text: '0', label: 'Samma värde som bästa draget.', cpl: 0 };
-  }
-  const referenceSign = Math.sign(reference.value);
-  const side = mover === 'w' ? 1 : -1;
-  let text = current.value * side > 0 ? 'M!' : 'M?';
-  let label;
-  if (current.type === 'mate') {
-    if (before?.type === 'mate' && before.value * current.value < 0) {
-      const winning = current.value * side > 0;
-      text = winning ? 'M!!' : 'M??';
-      label = winning ? 'Spelaren har nu forcerad matt.' : 'Motståndaren har nu forcerad matt.';
-    } else if (reference.type === 'mate' && Math.sign(current.value) === referenceSign) {
-      const difference = current.value - reference.value;
-      text = difference === 0 ? '0' : 'M' + (difference > 0 ? '+' : '') + difference;
-      label = difference === 0 ? 'Samma mattavstånd som referensen.'
-        : 'Mattavståndets förändring från referensen: ' + difference + ' drag.';
-    } else {
-      label = 'Forcerad matt för ' + (current.value > 0 ? 'vit' : 'svart') + '.';
-    }
-  } else {
-    const sign = Math.sign(current.value);
-    if (sign === 0) text = 'M=';
-    label = 'Ställning jämfört med mattsekvensens referens: ' +
-      (sign > 0 ? 'vit har fördel' : sign < 0 ? 'svart har fördel' : 'jämnt');
-  }
-  return { text, label, cpl: null, className: 'mate' };
-}
-
 const other = color => color === 'w' ? 'b' : 'w';
 const mateWinner = (score, mover) => score.winner ?? (score.value > 0 ? mover : other(mover));
-const mateText = (score, mover) => (mateWinner(score, mover) === 'w' ? 'W' : 'B') + '#' + Math.abs(score.value);
-const pawnText = score => (score.value > 0 ? '+' : '') + (score.value / 100).toFixed(2);
-
 export function afterMoveScore(score, mover) {
   if (score.type !== 'mate') return score;
   const winner = mateWinner(score, mover);
@@ -167,42 +125,19 @@ export function afterMoveScore(score, mover) {
   return { ...score, value: score.value < 0 ? -distance : distance, winner };
 }
 
-export function assessMove(best, played, mover) {
+const mateBase = 10000;
+const mateWeight = 10;
+
+// Both scores come from the same root, from the mover's perspective.
+function moveValue(score) {
+  if (score.type === 'mate') {
+    return (score.value > 0 ? 1 : -1) * (mateBase - mateWeight * Math.abs(score.value));
+  }
+  return Math.max(1 - mateBase, Math.min(mateBase - 1, score.value));
+}
+
+export function assessMove(best, played) {
   if (!best || !played) throw new Error('Sökgränsen räckte inte för en bedömning.');
-  if (best.type === 'cp' && played.type === 'cp') {
-    const cpl = loss(best, played);
-    return { text: String(cpl), label: 'Förlust i centibönder: ' + cpl, cpl };
-  }
-
-  const bestAfter = afterMoveScore(best, mover);
-  const playedAfter = afterMoveScore(played, mover);
-  const bestText = bestAfter.type === 'mate' ? mateText(bestAfter, mover) : pawnText(bestAfter);
-  const playedText = playedAfter.type === 'mate' ? mateText(playedAfter, mover) : pawnText(playedAfter);
-  if (playedAfter.type === 'mate') {
-    const winner = mateWinner(playedAfter, mover);
-    let detail = winner === mover ? 'Spelaren har matt' : 'Spelaren blir matt';
-    if (bestAfter.type === 'mate') {
-      const bestWinner = mateWinner(bestAfter, mover);
-      if (winner !== bestWinner) {
-        detail += '; mattbilden vänder från ' + bestText;
-      } else {
-        const difference = Math.abs(playedAfter.value) - Math.abs(bestAfter.value);
-        if (difference > 0) detail += ', ' + difference + ' drag senare än bästa draget';
-        else if (difference < 0) detail += ', ' + -difference + ' drag snabbare än bästa draget';
-        else detail += ', samma mattavstånd som bästa draget';
-      }
-    } else {
-      detail += ' efter draget';
-    }
-    return { text: playedText, label: playedText + '. ' + detail, cpl: null, className: 'mate' };
-  }
-
-  const bestWinner = mateWinner(bestAfter, mover);
-  const detail = bestWinner === mover ? 'Mattchans missad' : 'Undvek matt';
-  return {
-    text: playedText,
-    label: detail + '. Efter draget ' + playedText + '; bästa draget ger ' + bestText + '.',
-    cpl: null,
-    className: 'mate',
-  };
+  const cpl = Math.max(0, moveValue(best) - moveValue(played));
+  return { text: String(cpl), label: 'Dragvärde ' + cpl, cpl };
 }
