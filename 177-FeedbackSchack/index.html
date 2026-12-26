@@ -32,7 +32,7 @@
     <div class="center">
       <div id="control-strip" class="control-strip">
         <output id="evaluation-w" aria-label="Vits dragbedömning" aria-live="polite"></output>
-        <button id="toggle-settings" type="button" title="Inställningar" aria-controls="settings-panel" aria-label="Inställningar. Båda får ångra"></button>
+        <button id="toggle-settings" type="button" aria-controls="settings-panel" aria-label="Inställningar"></button>
         <output id="evaluation-b" aria-label="Svarts dragbedömning" aria-live="polite"></output>
       </div>
       <div id="player-strip" class="player-strip">
@@ -82,28 +82,31 @@
             <option value="10">10</option>
           </select>
         </label>
-        <fieldset>
-          <legend>Vit</legend>
-          <div class="fields player">
-            <select name="whiteType" aria-label="Spelartyp för vit">
-              <option value="human">Människa</option>
-              <option value="computer">Stockfish</option>
-            </select>
-            <input name="white" placeholder="Namn" aria-label="Vits namn" autocomplete="off">
-            <input name="eloW" placeholder="Elo" aria-label="Elo vit" type="number" min="0" max="9999">
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Svart</legend>
-          <div class="fields player">
-            <select name="blackType" aria-label="Spelartyp för svart">
-              <option value="human">Människa</option>
-              <option value="computer">Stockfish</option>
-            </select>
-            <input name="black" placeholder="Namn" aria-label="Svarts namn" autocomplete="off">
-            <input name="eloB" placeholder="Elo" aria-label="Elo svart" type="number" min="0" max="9999">
-          </div>
-        </fieldset>
+        <div class="player-settings">
+          <fieldset>
+            <legend>Vit</legend>
+            <div class="fields player">
+              <select name="whiteType" aria-label="Spelartyp för vit">
+                <option value="human">Människa</option>
+                <option value="computer">Stockfish</option>
+              </select>
+              <input name="white" placeholder="Namn" aria-label="Vits namn" autocomplete="off">
+              <input name="eloW" placeholder="Elo" aria-label="Elo vit" type="number" min="0" max="9999">
+            </div>
+          </fieldset>
+          <button type="button" id="flip-players" title="Byt plats på vit och svart" aria-label="Byt plats på vit och svart">⇅</button>
+          <fieldset>
+            <legend>Svart</legend>
+            <div class="fields player">
+              <select name="blackType" aria-label="Spelartyp för svart">
+                <option value="human">Människa</option>
+                <option value="computer">Stockfish</option>
+              </select>
+              <input name="black" placeholder="Namn" aria-label="Svarts namn" autocomplete="off">
+              <input name="eloB" placeholder="Elo" aria-label="Elo svart" type="number" min="0" max="9999">
+            </div>
+          </fieldset>
+        </div>
         <fieldset>
           <legend>Startställning</legend>
           <div class="fields">
@@ -290,7 +293,10 @@
   </section>
   <section id="replay" hidden>
     <header class="window-header">
-      <h2 id="players"></h2>
+      <div>
+        <h2 id="players"></h2>
+        <button id="show-undos" class="undo-link" hidden>Ångrade drag</button>
+      </div>
       <button id="back" aria-label="Stäng parti">×</button>
     </header>
     <div class="move-navigation">
@@ -301,7 +307,7 @@
     <p id="analysis" aria-live="polite"></p>
     <div class="actions">
       <a id="replay-lichess" target="_blank" rel="noopener noreferrer" title="Analysera hela partiet på Lichess">Lichess</a>
-      <button id="save-pgn">Exportera PGN</button>
+      <button id="save-pgn" title="Exportera PGN">PGN</button>
     </div>
     <div id="replay-list" class="move-list" hidden>
       <table aria-label="Drag vid uppspelning">

@@ -71,6 +71,30 @@ function renderClocks() {
 const undoStep = color => color === 'w' ? -1 : 1;
 const hasUndoRight = color => !computer(color) && Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
 
+function renderUndoBalance() {
+  const { undoBalance, undoLimit } = game;
+  const settings = el('toggle-settings');
+  const count = 2 * undoLimit + 1;
+  if (settings.childElementCount !== count) {
+    settings.style.setProperty('--steps', count);
+    settings.replaceChildren();
+    for (let step = undoLimit; step >= -undoLimit; step--) {
+      const dot = document.createElement('span');
+      dot.className = step > 0 ? 'white' : step < 0 ? 'black' : 'neutral';
+      dot.setAttribute('aria-hidden', 'true');
+      settings.append(dot);
+    }
+  }
+  // A lower limit can leave an existing balance outside the new scale.
+  const index = Math.max(0, Math.min(count - 1, undoLimit - undoBalance));
+  settings.querySelector('.current')?.classList.remove('current');
+  settings.children[index].classList.add('current');
+  const allowed = colors.filter(hasUndoRight);
+  const rights = allowed.length === 2 ? 'Båda får ångra' :
+    allowed.length === 1 ? side(allowed[0]) + ' får ångra' : 'Ingen får ångra';
+  settings.setAttribute('aria-label', 'Inställningar. Ångersaldo ' + undoBalance + '. ' + rights);
+}
+
 function renderControls() {
   el('results').disabled = ['idle', 'loading'].includes(game.phase);
   el('results').value = game.record?.result ?? '*';
@@ -83,15 +107,7 @@ function renderControls() {
   }
   el('table').classList.toggle('black-turn', !fixed && facing === 'b');
   el('table').classList.toggle('black-view', fixed && facing === 'b');
-  const { undoBalance } = game;
-  const allowed = colors.filter(hasUndoRight);
-  const rights = allowed.length === 2 ? 'Båda får ångra' :
-    allowed.length === 1 ? side(allowed[0]) + ' får ångra' : 'Ingen får ångra';
-  const settings = el('toggle-settings');
-  settings.textContent = String(undoBalance);
-  settings.dataset.priority = undoBalance > 0 ? 'white' : undoBalance < 0 ? 'black' : '=';
-  settings.title = 'Inställningar. Ångersaldo ' + undoBalance + '. ' + rights;
-  settings.setAttribute('aria-label', settings.title);
+  renderUndoBalance();
   const opponent = other(facing);
   showDamage(el('opponent-damage'), opponent !== activePlayer() && game.lastAssessment[opponent], true);
   for (const color of colors) {
@@ -196,7 +212,7 @@ function renderPlayerNames() {
     if (elo) game.chess.setHeader(tag + 'Elo', String(elo));
     else game.chess.removeHeader(tag + 'Elo');
     el(panel + '-name').classList.toggle('engine-name', !!computer(color));
-    el(panel + '-elo').textContent = game.record?.['limit' + suffix] ?? game.record?.['elo' + suffix] ?? '';
+    el(panel + '-elo').textContent = elo ?? '';
   }
 }
 
@@ -288,7 +304,7 @@ function finish(result, message) {
   if (game.review) delete game.feedback[game.review.color];
   game.review = null;
   game.phase = 'over';
-  game.engine?.close();
+  game.engine?.finish();
   game.selected = null;
   game.chess.setHeader('Result', result);
   game.record.result = result;
@@ -330,6 +346,7 @@ function render() {
 
 function startTurn() {
   game.review = null;
+  game.engine.reportPosition(position(game.chess.history({ verbose: true })));
   if (game.chess.isCheckmate()) {
     const winner = other(game.chess.turn());
     finish(winner === 'w' ? '1-0' : '0-1', side(winner) + ' vann med schackmatt.');
@@ -589,10 +606,9 @@ form.elements.startType.addEventListener('change', () => {
 });
 updateStartPosition();
 
-function limitLabel() {
+function stockfishName() {
   const kind = form.elements.limit.value;
-  const label = form.elements[kind].selectedOptions[0].textContent;
-  return kind === 'depth' ? 'Djup ' + label : label;
+  return engineLabel + ' ' + form.elements[kind].selectedOptions[0].textContent;
 }
 function updateLimit() {
   for (const option of form.elements.limit.options) {
@@ -601,43 +617,92 @@ function updateLimit() {
     field.closest('label').hidden = !option.selected;
   }
   for (const color of colors) {
-    const elo = form.elements['elo' + color.toUpperCase()];
-    if (elo.readOnly) elo.value = limitLabel();
+    const field = form.elements[playerKey(color)];
+    if (field.readOnly) field.value = stockfishName();
   }
 }
 const playerKey = color => color === 'w' ? 'white' : 'black';
 const engineName = name => /^(sf|stockfish)$/i.test(name.trim());
+const settingsKey = 'feedbackschack.settings.v1';
+const savedFields = [
+  'whiteType', 'blackType', 'white', 'black', 'eloW', 'eloB',
+  'undoLimit', 'minutes', 'seconds', 'limit', 'nodes', 'movetime', 'depth',
+];
+
+function restoreSettings() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(settingsKey));
+  } catch {
+    return; // Keep the form defaults if storage is unavailable or malformed.
+  }
+  for (const key of savedFields) {
+    const value = saved?.[key];
+    if (typeof value !== 'string') continue;
+    const field = form.elements[key];
+    if (field.options && !Array.from(field.options).some(option => option.value === value)) continue;
+    if (field.type === 'number' && !/^\d{0,4}$/.test(value)) continue;
+    field.value = value;
+  }
+}
+
+function saveSettings() {
+  const saved = {};
+  for (const key of savedFields) {
+    const field = form.elements[key];
+    saved[key] = field.readOnly ? field.dataset.humanValue : field.value;
+  }
+  try {
+    localStorage.setItem(settingsKey, JSON.stringify(saved));
+  } catch {
+    el('save-error').hidden = false;
+  }
+}
+
+restoreSettings();
 function playerName(color) {
   const key = playerKey(color);
-  return form.elements[key + 'Type'].value === 'computer' ? engineLabel : form.elements[key].value.trim() || side(color);
+  return form.elements[key + 'Type'].value === 'computer' ? stockfishName() : form.elements[key].value.trim() || side(color);
 }
+const playerControls = {};
 for (const color of colors) {
   const key = playerKey(color);
   const field = form.elements[key];
   const type = form.elements[key + 'Type'];
   const elo = form.elements['elo' + color.toUpperCase()];
-  const eloLabel = elo.getAttribute('aria-label');
-  let humanName = field.value;
-  let humanElo = elo.value;
-  function updatePlayer() {
+  field.dataset.humanValue = field.value;
+  function updatePlayer(rememberHuman = true) {
     const isEngine = type.value === 'computer';
-    if (isEngine && !field.readOnly) {
-      if (!engineName(field.value)) humanName = field.value;
-      humanElo = elo.value;
+    if (rememberHuman && isEngine && !field.readOnly) {
+      if (!engineName(field.value)) field.dataset.humanValue = field.value;
+      elo.dataset.humanValue = elo.value;
     }
     field.readOnly = elo.readOnly = isEngine;
-    elo.type = isEngine ? 'text' : 'number';
-    elo.setAttribute('aria-label', isEngine ? 'Sökgräns ' + side(color) : eloLabel);
-    field.value = isEngine ? engineLabel : humanName;
-    elo.value = isEngine ? limitLabel() : humanElo;
+    elo.placeholder = isEngine ? '' : 'Elo';
+    field.value = isEngine ? stockfishName() : field.dataset.humanValue;
+    elo.value = isEngine ? '' : elo.dataset.humanValue;
   }
+  if (type.value === 'computer') updatePlayer();
+  playerControls[color] = {
+    read: () => ({
+      type: type.value,
+      name: field.readOnly ? field.dataset.humanValue : field.value,
+      elo: elo.readOnly ? elo.dataset.humanValue : elo.value,
+    }),
+    write(player) {
+      type.value = player.type;
+      field.dataset.humanValue = player.name;
+      elo.dataset.humanValue = player.elo;
+      updatePlayer(false);
+    },
+  };
   field.addEventListener('change', () => {
     if (engineName(field.value)) {
       type.value = 'computer';
       updatePlayer();
-    } else humanName = field.value;
+    } else field.dataset.humanValue = field.value;
   });
-  type.addEventListener('change', updatePlayer);
+  type.addEventListener('change', () => updatePlayer());
   for (const input of [field, elo]) {
     input.addEventListener('input', () => {
       if (!game.record || game.phase === 'over' || !input.validity.valid) return;
@@ -647,6 +712,14 @@ for (const color of colors) {
     });
   }
 }
+el('flip-players').addEventListener('click', () => {
+  if (!form.reportValidity()) return;
+  const white = playerControls.w.read();
+  playerControls.w.write(playerControls.b.read());
+  playerControls.b.write(white);
+  applySettings();
+  saveSettings();
+});
 for (const key of ['limit', 'nodes', 'movetime', 'depth']) form.elements[key].addEventListener('change', updateLimit);
 updateLimit();
 
@@ -660,7 +733,6 @@ function readSettings(values) {
     const suffix = color.toUpperCase();
     const engine = computers.includes(color);
     players['elo' + suffix] = engine ? null : Number(values.get('elo' + suffix)) || null;
-    players['limit' + suffix] = engine ? limitLabel() : null;
   }
   return {
     players, computers, baseTime: base * 1000, increment: seconds * 1000,
@@ -696,7 +768,9 @@ function applySettings() {
 }
 
 form.addEventListener('change', event => {
-  if (event.target.name && !['startType', 'startPosition'].includes(event.target.name)) applySettings();
+  if (!savedFields.includes(event.target.name)) return;
+  applySettings();
+  if (form.checkValidity()) saveSettings();
 });
 
 function showSettings(show) {
@@ -727,6 +801,7 @@ el('close-game-info').addEventListener('click', () => el('game-info').close());
 
 form.addEventListener('submit', event => {
   event.preventDefault();
+  if (form.checkValidity()) saveSettings();
   if (event.submitter !== el('start')) {
     if (!form.reportValidity()) return;
     showSettings(false);

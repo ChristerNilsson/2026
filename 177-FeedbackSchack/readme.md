@@ -38,8 +38,14 @@ På iPad:
 
 Ett nytt parti startar automatiskt när du öppnar eller laddar om sidan.
 Standardpartiet startar i klassisk ställning med vit vid draget.
-Två människor spelar på ett bräde med 15+10.
+Första gången spelar två människor på ett bräde med 15+10 och 1M noder.
+Webbläsaren sparar spelartyp, namn och Elo för båda färgerna samt
+ångergräns, grundtid, tillägg och sökgränser i localStorage.
+Varje nytt parti börjar med nytt ångersaldo och nya klockor.
+Vid omladdning används alltid klassisk startställning.
 Tryck på mittknappen för att öppna Inställningar och pausa klockan.
+Tryck på **⇅** för att byta plats på vit och svart. Spelartyp, namn och
+Elo följer med. Klockorna och draghistoriken ligger kvar på respektive färg.
 Välj **Parti** för att se draglistan, ladda ned PGN eller analysera på Lichess.
 Välj **Partier** för att öppna arkivet.
 Namn, Elo, spelartyp, sökgräns, ångergräns och betänketid gäller direkt
@@ -77,9 +83,10 @@ svart matt i ett. I draglistan visar samma rad **M??** för vit och
 
 ### Spela mot datorn
 
-Välj **Stockfish** för vit eller svart. Namnfältet visar **Stockfish 17.1**
-och Elo-fältet visar sökgränsen. När du väljer **Människa** igen kommer
-spelarens namn och Elo tillbaka. Uppgifterna finns kvar tills sidan laddas om.
+Välj **Stockfish** för vit eller svart. Namnet visar version och sökgräns,
+exempelvis **Stockfish 17.1 1k**, **Stockfish 17.1 1s** eller **Stockfish 17.1 20**.
+Elo-fältet är tomt. När du väljer **Människa** igen kommer
+spelarens namn och Elo tillbaka, även efter att sidan laddats om.
 Du kan också skriva **SF** eller **Stockfish** som namn för vit eller svart.
 Stora och små bokstäver fungerar lika bra. Ange datorn på båda
 sidor för att se den spela mot sig själv.
@@ -134,6 +141,15 @@ Ange ett av följande alternativ
 * Tid (default 1 sekund)
 * Sökdjup (default 20)
 
+### Stockfish i webbläsarens konsol
+
+Öppna konsolen och fäll ut grupperna för Stockfish. **Ställning och NNUE**
+visar brädet, FEN, positionsnyckeln, schackgivande pjäser och motorns
+statiska utvärdering när den finns. **Sökning** innehåller alla UCI-rader
+för varje djup och variant, inklusive huvudvariant, poäng, nodantal, tid,
+hashbeläggning och bästa drag. `wdl` anger vinst, remi och förlust per
+tusen partier för den sida som är vid draget.
+
 ### PGN
 Visar partiets PGN
 
@@ -153,9 +169,10 @@ med försöket. Om länken blir för lång visas hela PGN-texten för kopiering.
 4. Draget godkänns automatiskt om du saknar ångerrätt eller om draget är perfekt (blå **0**).
 5. Annars trycker du på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 
-Mittknappen visar skillnaden i antal ångringar. Varje parti börjar på 0.
-När vit ångrar minskar värdet med 1. När svart ångrar ökar det med 1.
-Positiva tal visas på vit bakgrund, negativa på svart och 0 på grå.
+Mittknappen visar ångersaldot med vita cirklar till vänster, en neutral
+grå cirkel i mitten och svarta cirklar till höger. En gul ring visar
+aktuellt saldo. Den börjar i mitten. När vit ångrar flyttas ringen ett
+steg åt höger mot svart. När svart ångrar flyttas den åt vänster mot vit.
 
 En spelare kan ångra så länge det nya värdet ligger inom det valda intervallet.
 
@@ -224,22 +241,20 @@ avbrutna partier har resultatet `*`. Arkivet är till för uppspelning.
 eller på en rad för att spela igenom partiet. **←** och **→** går ett
 halvdrag i taget. **Home** och **End** går till början och slutet.
 **Esc** går tillbaka till listan. **Ta bort** kräver bekräftelse.
-Vid uppspelning ligger draglistan sist och fyller återstående utrymme.
+I liggande läge ligger draglistan till höger om brädet. Under brädet
+finns **Lichess** och **PGN** på första raden och **←** och **→** på nästa.
+I stående läge ligger draglistan längst ned.
 Det aktuella halvdraget är markerat. Klicka på ett drag i listan för
 att hoppa dit. Färgerna visar CPL och parentesen visar domarens förslag.
 Om du tar bort det pågående partiet upphör sparandet för det partiet.
 
-Klicka på ett antal över noll i **Undos** för att se alla ångrade försök.
+Öppna partiet och välj **Ångrade drag** under spelarnamnen för att se alla ångrade försök.
 Tabellen visar dragnummer, spelarfärg, ångrat drag, bästa drag och förlust
 i centibönder (CPL) eller mattbedömning. Klicka på en rad för att se ställningen efter
 försöket. **←** och **→** bläddrar mellan försöken. **Esc** tar dig
-först tillbaka till historiken och sedan till partilistan.
+först tillbaka till historiken, sedan till partiet och sist till partilistan.
 
-Värdet visas i bönder ur vits perspektiv. Bästa drag visas i UCI-format
-för ställningen på brädet. Ett streck betyder att analys saknas.
-Stockfish analyserar från ställningen före draget, så värdet efter draget
-är motorns bedömning av den spelade fortsättningen. **Exportera PGN**
-tar med hela huvudvarianten med utvärderingar som kommentarer.
+**PGN** sparar hela huvudvarianten med utvärderingar som kommentarer.
 
 **Exportera JSON** säkerhetskopierar alla partier inklusive ångrade försök.
 Gör detta innan du rensar webbplatsdata eller byter webbläsare.
