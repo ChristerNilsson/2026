@@ -267,3 +267,7 @@ levereras med sina licenser i `vendor/`.
 Brädet använder [Lichess Brown](https://github.com/lichess-org/lila/blob/master/public/images/board/brown.png)
 (AGPLv3+) och [Maestro-pjäserna](https://github.com/lichess-org/lila/tree/master/public/piece/maestro)
 av sadsnake1 (CC BY-NC-SA 4.0). Licenserna finns i `vendor/`.
+
+## Slutspel
+KBNK 8/8/8/6B1/8/8/4k3/1K5N b - - 0 1
+
