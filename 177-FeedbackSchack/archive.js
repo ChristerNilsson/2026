@@ -62,7 +62,6 @@ function requireValid(condition) {
 }
 
 function validateAttempt(m) {
-  requireValid(m.searchMs == null || (Number.isSafeInteger(m.searchMs) && m.searchMs >= 0));
   const validMove = s => typeof s === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(s);
   requireValid(validMove(m.move) && (m.best === null || validMove(m.best)));
   for (const score of [m.before, m.eval]) {
@@ -135,11 +134,6 @@ export function pgn(g) {
   return chess.pgn({ maxWidth: 78 });
 }
 
-function swedish(san) {
-  const pieces = { K: 'K', Q: 'D', R: 'T', B: 'L', N: 'S' };
-  return san.replace(/[KQRBN]/g, piece => pieces[piece]);
-}
-
 function archivedAssessment(attempt, color) {
   if (attempt.before == null || attempt.eval == null) {
     return { text: '–', label: 'Bedömning saknas', cpl: null };
@@ -153,25 +147,6 @@ function archivedAssessment(attempt, color) {
   return assessMove(score(attempt.before), score(attempt.eval));
 }
 
-function undoAttempts(g) {
-  const position = start(g);
-  let ply = 1;
-  return g.undoHistory.map(attempt => {
-    while (ply < attempt.ply) {
-      apply(position, g.moves[ply - 1]);
-      ply++;
-    }
-    const best = position.moves({ verbose: true }).find(m => uci(m) === attempt.best);
-    const move = apply(position, attempt);
-    position.undo();
-    const assessment = archivedAssessment(attempt, move.color);
-    return {
-      move, number: move.before.split(' ')[5], side: move.color === 'w' ? 'Vit' : 'Svart',
-      played: swedish(move.san), best: best ? swedish(best.san) : attempt.best ?? '–', assessment,
-    };
-  });
-}
-
 export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lossColor) {
   const dialog = el('archive');
   const summary = el('summary');
@@ -180,13 +155,10 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     Math.ceil(g.moves.length / 2), g.result];
   let column = 0, direction = -1;
   let selected, chess, line;
-  let attempts, attemptIndex;
   let replayCells, replayPgn;
 
   function list(message = '') {
     selected = null;
-    attempts = null;
-    el('undo-list').hidden = true;
     el('catalog').hidden = false;
     el('replay').hidden = true;
     const body = el('records');
@@ -254,46 +226,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
   actions.setAttribute('aria-label', 'Åtgärder');
   el('columns').append(actions);
 
-  function openUndos(g) {
-    selected = g;
-    attempts = undoAttempts(g);
-    el('replay').hidden = true;
-    el('show-undos').hidden = true;
-    el('undo-list').hidden = false;
-    el('undo-title').textContent = 'Ångrade drag · ' + g.white + ' – ' + g.black;
-    const body = el('attempts');
-    body.replaceChildren();
-    attempts.forEach((a, index) => {
-      const row = body.insertRow();
-      row.onclick = () => {
-        el('undo-list').hidden = true;
-        el('replay').hidden = false;
-        el('save-pgn').hidden = true;
-        el('analysis').hidden = false;
-        el('replay-list').hidden = true;
-        seek(index);
-        el('back').focus();
-      };
-      row.insertCell().textContent = a.number;
-      row.insertCell().textContent = a.side;
-      const button = document.createElement('button');
-      button.className = 'undo-link';
-      button.textContent = a.played;
-      row.insertCell().append(button);
-      row.insertCell().textContent = a.best;
-      const score = row.insertCell();
-      score.textContent = a.assessment.text;
-      score.title = a.assessment.label;
-      score.className = Number.isFinite(a.assessment.cpl)
-        ? lossColor(a.assessment.cpl) : a.assessment.className ?? '';
-    });
-    body.querySelector('button').focus();
-  }
-
-  function openGame(g, ply = 0) {
-    attempts = null;
-    el('undo-list').hidden = true;
-    el('show-undos').hidden = !g.undos;
+  function openGame(g) {
     selected = g;
     replayPgn = pgn(g);
     chess = start(g);
@@ -304,7 +237,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       const assessment = archivedAssessment(entry, position.turn());
       const best = entry.best && entry.best !== entry.move
         ? position.moves({ verbose: true }).find(m => uci(m) === entry.best)?.san : null;
-      assessments.push({ ...assessment, best, searchMs: entry.searchMs, className: Number.isFinite(assessment.cpl)
+      assessments.push({ ...assessment, best, className: Number.isFinite(assessment.cpl)
         ? lossColor(assessment.cpl) : assessment.className ?? '' });
       return apply(position, entry);
     });
@@ -316,29 +249,12 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     el('catalog').hidden = true;
     el('replay').hidden = false;
     el('save-pgn').hidden = false;
-    el('analysis').hidden = true;
     el('players').textContent = g.white + ' – ' + g.black + '   ' + results.get(g.result);
-    seek(ply);
+    seek(0);
     el('next').focus();
   }
 
   function seek(target) {
-    if (attempts) {
-      attemptIndex = Math.max(0, Math.min(target, attempts.length - 1));
-      const a = attempts[attemptIndex];
-      const board = new Chess(a.move.after, { chess960: selected.chess960 });
-      drawBoard(el('saved-board'), board, a.move);
-      const attempt = selected.undoHistory[attemptIndex];
-      const moves = [...selected.moves.slice(0, attempt.ply - 1), attempt];
-      setLichessLink(el('replay-lichess'), pgn({ ...selected, moves, result: '*' }), board);
-      el('players').textContent = 'Ångrat drag · ' + a.number + (a.side === 'Vit' ? '. ' : '... ') + a.played;
-      el('analysis').textContent = [attemptIndex + 1 + '/' + attempts.length, a.side,
-        'Bästa drag ' + a.best, 'Bedömning ' + a.assessment.text].join(' · ');
-      el('analysis').title = a.assessment.label;
-      el('previous').disabled = attemptIndex === 0;
-      el('next').disabled = attemptIndex === attempts.length - 1;
-      return;
-    }
     const moves = selected.moves;
     while (line.length < Math.min(target, moves.length)) line.push(apply(chess, moves[line.length]));
     while (line.length > Math.max(0, target)) {
@@ -363,31 +279,19 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
 
   el('games').onclick = () => { list(); dialog.showModal(); };
   el('dismiss').onclick = () => dialog.close();
-  el('show-undos').onclick = () => openUndos(selected);
-  function back() {
-    if (attempts && !el('replay').hidden) {
-      el('replay').hidden = true;
-      el('undo-list').hidden = false;
-      el('attempts').rows[attemptIndex].querySelector('button').focus();
-    } else if (attempts) {
-      openGame(selected, line.length);
-      el('show-undos').focus();
-    } else list();
-  }
-  const currentIndex = () => attempts ? attemptIndex : line.length;
-  el('undo-back').onclick = el('back').onclick = back;
-  el('previous').onclick = () => seek(currentIndex() - 1);
-  el('next').onclick = () => seek(currentIndex() + 1);
+  el('back').onclick = () => list();
+  el('previous').onclick = () => seek(line.length - 1);
+  el('next').onclick = () => seek(line.length + 1);
   dialog.oncancel = event => {
     if (selected) {
       event.preventDefault();
-      back();
+      list();
     }
   };
   document.addEventListener('keydown', event => {
     if (!dialog.open || el('replay').hidden) return;
-    const target = { ArrowLeft: currentIndex() - 1, ArrowRight: currentIndex() + 1,
-      Home: 0, End: attempts ? attempts.length - 1 : selected.moves.length }[event.key];
+    const target = { ArrowLeft: line.length - 1, ArrowRight: line.length + 1,
+      Home: 0, End: selected.moves.length }[event.key];
     if (target == null) return;
     event.preventDefault();
     seek(target);

@@ -279,41 +279,25 @@
       <input hidden type="file" id="json-file" accept=".json,application/json">
     </div>
   </section>
-  <section id="undo-list" hidden>
-    <header class="window-header">
-      <h2 id="undo-title"></h2>
-      <button id="undo-back" aria-label="Stäng ångrade drag">×</button>
-    </header>
-    <div class="move-list-scroll">
-      <table aria-label="Ångrade drag">
-        <thead><tr><th>Drag</th><th>Spelare</th><th>Ångrat drag</th><th>Bästa drag</th><th>Bedömning</th></tr></thead>
-        <tbody id="attempts"></tbody>
-      </table>
-    </div>
-  </section>
   <section id="replay" hidden>
     <header class="window-header">
       <div>
         <h2 id="players"></h2>
-        <button id="show-undos" class="undo-link" hidden>Ångrade drag</button>
       </div>
       <button id="back" aria-label="Stäng parti">×</button>
     </header>
-    <div class="move-navigation">
-      <button id="previous" aria-label="Föregående drag">←</button>
-      <button id="next" aria-label="Nästa drag">→</button>
-    </div>
     <div class="board" id="saved-board" inert></div>
-    <p id="analysis" aria-live="polite"></p>
-    <div class="actions">
-      <a id="replay-lichess" target="_blank" rel="noopener noreferrer" title="Analysera hela partiet på Lichess">Lichess</a>
-      <button id="save-pgn" title="Exportera PGN">PGN</button>
-    </div>
     <div id="replay-list" class="move-list" hidden>
       <table aria-label="Drag vid uppspelning">
         <thead><tr><th>Nr</th><th>Vit</th><th>Svart</th></tr></thead>
         <tbody id="replay-moves"></tbody>
       </table>
+    </div>
+    <div class="move-navigation">
+      <button id="previous" aria-label="Föregående drag">←</button>
+      <a id="replay-lichess" target="_blank" rel="noopener noreferrer" title="Analysera hela partiet på Lichess">Lichess</a>
+      <button id="save-pgn" title="Exportera PGN">PGN</button>
+      <button id="next" aria-label="Nästa drag">→</button>
     </div>
   </section>
 </dialog>

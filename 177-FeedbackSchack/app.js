@@ -155,14 +155,6 @@ function renderControls() {
   }
 }
 
-function appendSearchTime(output, feedback) {
-  if (!Number.isSafeInteger(feedback.searchMs)) return;
-  const time = document.createElement('small');
-  time.textContent = feedback.searchMs + ' ms';
-  time.title = 'Stockfishs betänketid';
-  output.append(time);
-}
-
 function showDamage(output, feedback, passive) {
   output.hidden = !feedback;
   if (!feedback) {
@@ -170,10 +162,8 @@ function showDamage(output, feedback, passive) {
     return;
   }
   output.textContent = feedback.text;
-  appendSearchTime(output, feedback);
   output.className = (passive ? 'passive ' : '') + (feedback.className ?? '');
-  output.setAttribute('aria-label', (feedback.label ?? 'Dragbedömning ' + feedback.text) +
-    (feedback.searchMs == null ? '' : ', Stockfish ' + feedback.searchMs + ' ms'));
+  output.setAttribute('aria-label', feedback.label ?? 'Dragbedömning ' + feedback.text);
   output.title = feedback.label ?? 'Dragbedömning ' + feedback.text;
 }
 
@@ -291,7 +281,6 @@ function fillMoveList(body, moves, assessments) {
     score.title = assessment.label ?? 'Dragbedömning ' + assessment.text;
     score.setAttribute('aria-label', assessment.label ?? 'Dragbedömning ' + assessment.text);
     cell.append(' ', score);
-    appendSearchTime(cell, assessment);
     if (assessment.best) {
       const suggestion = document.createElement('small');
       suggestion.textContent = '(' + assessment.best + ')';
@@ -331,7 +320,7 @@ function finish(result, message) {
   if (game.review) delete game.feedback[game.review.color];
   game.review = null;
   game.phase = 'over';
-  game.engine?.finish();
+  game.engine?.close();
   game.selected = null;
   game.chess.setHeader('Result', result);
   game.record.result = result;
@@ -373,7 +362,6 @@ function render() {
 
 function startTurn() {
   game.review = null;
-  game.engine.reportPosition(position(game.chess.history({ verbose: true })));
   if (game.chess.isCheckmate()) {
     const winner = other(game.chess.turn());
     finish(winner === 'w' ? '1-0' : '0-1', side(winner) + ' vann med schackmatt.');
@@ -408,12 +396,11 @@ async function computerTurn() {
     current.pendingBest = null;
     const bestCandidate = best.candidates.find(candidate => candidate.move === best.move) ?? best.candidates[0];
     const bestScore = bestCandidate?.score ?? best.score;
-    logCandidateScores(legalMoves, best, current.chess.turn(), bestScore);
     const move = legalMoves.find(m => uci(m) === best.move);
     if (!move) throw new Error('Stockfish gav inget giltigt drag.');
     const score = whiteScore(bestScore, move.color);
-    commitMove(move, { move: best.move, best: best.move, before: score, eval: score, searchMs: best.searchMs },
-      { text: '0', className: lossColor(0), searchMs: best.searchMs });
+    commitMove(move, { move: best.move, best: best.move, before: score, eval: score },
+      { text: '0', className: lossColor(0) });
   } catch (error) {
     if (current === game && current.phase === 'computer') finish('*', error.message);
   }
@@ -423,30 +410,6 @@ function whiteScore(score, color) {
   if (!score) return null;
   const value = color === 'w' ? score.value : -score.value;
   return score.type === 'mate' ? 'M' + value : value;
-}
-
-function displayEngineScore(value) {
-  if (value == null) return '–';
-  if (typeof value === 'string') return value;
-  return (value > 0 ? '+' : '') + (value / 100).toFixed(2);
-}
-
-function logCandidateScores(legalMoves, analysis, color, bestScore) {
-  if (game.lastLoggedColor && game.lastLoggedColor !== color) console.log('');
-  game.lastLoggedColor = color;
-  // Stockfish returns candidates in MultiPV order, best first for the side to move.
-  const remaining = new Map(legalMoves.map(move => [uci(move), move]));
-  for (const candidate of analysis.candidates) {
-    const move = remaining.get(candidate.move);
-    if (!move) continue;
-    const damage = candidate.move === analysis.move ? '0'
-      : bestScore && candidate.score ? assessMove(bestScore, candidate.score).text : '–';
-    console.log(move.san, displayEngineScore(whiteScore(candidate.score, color)), damage);
-    remaining.delete(candidate.move);
-  }
-  for (const move of remaining.values()) {
-    console.log(move.san, '–', uci(move) === analysis.move ? '0' : '–');
-  }
 }
 
 function persist() {
@@ -487,8 +450,6 @@ async function play(choice) {
       : playedCandidate ? { ...best, score: playedCandidate.score }
       : await current.engine.search(root, current.limit, { move: uci(move) });
     if (current !== game || game.phase !== 'evaluating' || checkTimeout()) return;
-    if (!sameMove && !playedCandidate) best.candidates.push({ move: uci(move), score: played.score });
-    logCandidateScores(legalMoves, best, color, bestScore);
     game.attempt.eval = whiteScore(played.score, color);
     const assessment = assessMove(bestScore, played.score);
     assessment.className = Number.isFinite(assessment.cpl)

@@ -8,7 +8,6 @@ export class Engine {
     this.worker.onmessage = ({ data }) => {
       for (const line of String(data).split(/\r?\n/)) {
         if (this.pending) this.pending.receive(line);
-        else console.log(engineLabel, line);
       }
     };
     this.worker.onerror = () => {
@@ -17,20 +16,12 @@ export class Engine {
     };
   }
 
-  exchange(commands, receive, title) {
+  exchange(commands, receive) {
     return new Promise((resolve, reject) => {
       if (this.failure) return reject(this.failure);
-      const lines = [];
       const finish = (callback, value) => {
         clearTimeout(timer);
         this.pending = null;
-        if (title || lines.some(line => line !== 'readyok')) {
-          console.groupCollapsed(engineLabel + ' · ' + (title ?? 'UCI'));
-          console.log(commands.join('\n'));
-          // Keep the entire search trace without a console call per worker message.
-          for (let i = 0; i < lines.length; i += 50) console.log(lines.slice(i, i + 50).join('\n'));
-          console.groupEnd();
-        }
         callback(value);
       };
       const timer = setTimeout(() => {
@@ -38,7 +29,6 @@ export class Engine {
       }, 90000);
       this.pending = {
         receive: line => {
-          lines.push(line);
           const value = receive(line);
           if (value !== undefined) finish(resolve, value);
         },
@@ -49,36 +39,21 @@ export class Engine {
   }
 
   async init(chess960 = false) {
-    await this.exchange(['uci'], line => line === 'uciok' || undefined, 'Motor och inställningar');
+    await this.exchange(['uci'], line => line === 'uciok' || undefined);
     await this.exchange([
-      'setoption name UCI_ShowWDL value true',
       'setoption name UCI_Chess960 value ' + chess960,
       'isready',
-    ], line => line === 'readyok' || undefined, 'Aktiva inställningar');
-  }
-
-  reportPosition(position) {
-    if (this.reportedPosition === position) return;
-    this.reportedPosition = position;
-    this.report = this.exchange([position, 'd', 'eval', 'isready'],
-      line => line === 'readyok' || undefined, 'Ställning och NNUE')
-      .catch(error => console.log(engineLabel, error.message))
-      .finally(() => { this.report = null; });
+    ], line => line === 'readyok' || undefined);
   }
 
   async search(position, limit, { move, multiPV = 1 } = {}) {
-    if (this.report) await this.report;
     await this.exchange([
       'setoption name MultiPV value ' + multiPV,
       'setoption name Clear Hash',
       'isready',
     ], line => line === 'readyok' || undefined);
     const candidates = new Map();
-    let searchMs;
-    const started = performance.now();
     return this.exchange([position, 'go ' + limit + (move ? ' searchmoves ' + move : '')], line => {
-      const time = line.match(/^info (?!string ).*?\btime (\d+)/);
-      if (time) searchMs = Number(time[1]);
       const score = line.match(/^info .*\bscore (cp|mate) (-?\d+)/);
       if (score) {
         const depth = Number(line.match(/\bdepth (\d+)/)?.[1] ?? 0);
@@ -98,18 +73,11 @@ export class Engine {
         const best = candidates.get(1);
         return {
           move: bestMove,
-          searchMs: searchMs ?? Math.round(performance.now() - started),
           score: best?.score,
           candidates: [...candidates.values()].sort((a, b) => a.index - b.index),
         };
       }
-    }, 'Sökning · ' + limit + ' · MultiPV ' + multiPV);
-  }
-
-  async finish() {
-    // Let the final board and evaluation reach the console before stopping the worker.
-    if (this.report) await this.report;
-    this.close();
+    });
   }
 
   close(error = new Error('Motorn stängdes.')) {

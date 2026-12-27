@@ -139,23 +139,13 @@ Ange ett av följande alternativ
 * Tid (default 1 sekund)
 * Sökdjup (default 20)
 
-### Stockfish i webbläsarens konsol
-
-Öppna konsolen och fäll ut grupperna för Stockfish. **Ställning och NNUE**
-visar brädet, FEN, positionsnyckeln, schackgivande pjäser och motorns
-statiska utvärdering när den finns. **Sökning** innehåller alla UCI-rader
-för varje djup och variant, inklusive huvudvariant, poäng, nodantal, tid,
-hashbeläggning och bästa drag. `wdl` anger vinst, remi och förlust per
-tusen partier för den sida som är vid draget.
-
 ### PGN
 Visar partiets PGN
 
 ### Lichess
 Knappen **Lichess** skickar hela partiets PGN med spelarnamn till
 Lichess analysbräde i en ny flik. Vid uppspelning öppnas partiet vid
-det valda draget. För ångrade drag skickas dragföljden fram till och
-med försöket. Om länken blir för lång visas hela PGN-texten för kopiering.
+det valda draget. Om länken blir för lång visas hela PGN-texten för kopiering.
 
 ## Användning
 
@@ -194,8 +184,7 @@ Vanliga ställningar värderas i centibönder från −9999 till 9999.
 Varje extra mattdrag kostar 10 poäng. Matt i tre är 10000 − 3 × 10 = 9970. Matt emot i tre är −9970.
 Matt i fem i stället för matt i tre kostar 20 poäng.
 
-Dragvärdet visas med samma färgskala under spel, vid uppspelning och i tabellen
-över ångrade drag.
+Dragvärdet visas med samma färgskala under spel och vid uppspelning.
 
 | Dragvärde | Färg |
 |---:|---|
@@ -240,10 +229,7 @@ Det aktuella halvdraget är markerat. Klicka på ett drag i listan för
 att hoppa dit. Färgerna visar dragvärdet och parentesen visar domarens förslag.
 Om du tar bort det pågående partiet upphör sparandet för det partiet.
 
-Öppna partiet och välj **Ångrade drag** under spelarnamnen för att se alla ångrade försök.
-Tabellen visar dragnummer, spelarfärg, ångrat drag, bästa drag och dragvärde. Klicka på en rad för att se ställningen efter
-försöket. **←** och **→** bläddrar mellan försöken. **Esc** tar dig
-först tillbaka till historiken, sedan till partiet och sist till partilistan.
+Endast godkända drag visas i draglistan.
 
 **PGN** sparar hela huvudvarianten med utvärderingar som kommentarer.
 

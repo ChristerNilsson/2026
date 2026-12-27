@@ -39,6 +39,4 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(500).end();
   }
-}).listen(port, '127.0.0.1', function () {
-  console.log('http://127.0.0.1:' + this.address().port);
-});
+}).listen(port, '127.0.0.1');
