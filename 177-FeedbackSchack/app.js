@@ -92,6 +92,7 @@ function renderClocks() {
 // Positive values favor White. Undoing a move spends one step in that direction.
 const undoStep = color => color === 'w' ? -1 : 1;
 const hasUndoRight = color => !computer(color) && Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
+const freeUndo = color => game.computers?.length === 1 && !game.freeUndoUsed && hasUndoRight(color);
 
 function renderUndoBalance() {
   const { undoBalance, undoLimit } = game;
@@ -114,7 +115,8 @@ function renderUndoBalance() {
   settings.children[index].classList.add('current');
   const white = hasUndoRight('w') ? index : 0;
   const black = hasUndoRight('b') ? count - 1 - index : 0;
-  settings.setAttribute('aria-label', `Inställningar. Ångringar kvar. Vit ${white}, svart ${black}.`);
+  const bonus = freeUndo(activePlayer()) ? ' Första ångringen är gratis.' : '';
+  settings.setAttribute('aria-label', `Inställningar. Ångringar kvar. Vit ${white}, svart ${black}.${bonus}`);
 }
 
 function renderControls() {
@@ -143,8 +145,8 @@ function renderControls() {
       if (canUndo(color)) {
         const source = el('board-' + color).querySelector('[data-square="' + game.review.from + '"]');
         source.classList.add('undo');
-        source.title = 'Ångra draget';
-        source.setAttribute('aria-label', 'Ångra draget ' + game.review.san);
+        source.title = freeUndo(color) ? 'Ångra draget gratis' : 'Ångra draget';
+        source.setAttribute('aria-label', source.title + ' ' + game.review.san);
       }
     }
     const visible = color === facing;
@@ -479,6 +481,7 @@ function commitMove(move, attempt, assessment) {
   stopClock();
   game.chess.move(move);
   game.record.moves.push(attempt);
+  game.freeUndoUsed = false;
   persist();
   game.assessments.push(assessment);
   game.lastAssessment[color] = assessment;
@@ -509,7 +512,8 @@ function undoMove(color) {
   game.record.undoHistory.push({ ...game.attempt, ply: game.record.moves.length + 1 });
   game.record.undos++;
   persist();
-  game.undoBalance += undoStep(color);
+  if (freeUndo(color)) game.freeUndoUsed = true;
+  else game.undoBalance += undoStep(color);
   startTurn();
 }
 
@@ -803,6 +807,7 @@ form.addEventListener('submit', event => {
     chess960,
     startFen: chess.fen(),
     undoBalance: 0,
+    freeUndoUsed: false,
     feedback: {},
     lastAssessment: {},
     assessments: [],
