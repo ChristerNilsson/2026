@@ -217,8 +217,9 @@ I JSON och PGN sparas resultaten som `1-0`, `1/2-1/2` och `0-1`.
 
 ## Sparade partier
 
-Fyll gärna i namn innan du startar. Vid varje godkännande, ångring
-och partislut sparas partiet i webbläsarens localStorage. Pågående och
+Partiet sparas första gången efter tre godkända halvdrag.
+Ångrade försök räknas inte. Därefter uppdateras partiet i webbläsarens
+localStorage vid varje godkännande, ångring och partislut. Pågående och
 avbrutna partier har resultatet `*`. Arkivet är till för uppspelning.
 
 Öppna **Inställningar → Partier**. Klicka på en rubrik för att sortera
@@ -241,7 +242,8 @@ Endast godkända drag visas i draglistan.
 **Exportera JSON** säkerhetskopierar alla partier inklusive ångrade försök.
 Gör detta innan du rensar webbplatsdata eller byter webbläsare.
 **Importera JSON** lägger till partier och hoppar över dubbletter med
-samma starttid. Det lokala partiet behålls.
+samma starttid. Det lokala partiet behålls. Partier med färre än tre
+godkända halvdrag hoppas över.
 
 ## Kör lokalt
 

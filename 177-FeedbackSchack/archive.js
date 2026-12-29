@@ -41,6 +41,8 @@ function read() {
 }
 const write = games => localStorage.setItem(key, JSON.stringify(games));
 
+export const canArchive = record => record.moves.length >= 3;
+
 export function saveRecord(record) {
   try {
     const games = read().filter(g => g.id !== record.id);
@@ -326,16 +328,21 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       requireValid(Array.isArray(incoming));
       const games = read();
       const ids = new Set(games.map(g => g.id));
-      let added = 0;
+      let added = 0, short = 0;
       for (const g of incoming) {
         validate(g);
         if (ids.has(g.id)) continue;
+        if (!canArchive(g)) {
+          short++;
+          continue;
+        }
         games.push(g);
         ids.add(g.id);
         added++;
       }
       write(games);
-      list('Importerade ' + added + ' partier. Dubbletter ' + (incoming.length - added) + '.');
+      list('Importerade ' + added + ' partier. Dubbletter ' + (incoming.length - added - short) +
+        '. För korta partier ' + short + '.');
     } catch {
       summary.textContent = 'Importen misslyckades. Kontrollera filen och lagringsutrymmet.';
     }

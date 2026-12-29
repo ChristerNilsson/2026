@@ -1,4 +1,4 @@
-import { setupArchive, saveRecord, results, fillResults } from './archive.js';
+import { setupArchive, saveRecord, canArchive, results, fillResults } from './archive.js';
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
 import { Engine, engineLabel, assessMove, uci } from './engine.js';
 import { startFen960 } from './chess960.js';
@@ -387,7 +387,7 @@ function whiteScore(score, color) {
 }
 
 function persist() {
-  if (!game.deleted) saveRecord(game.record);
+  if (!game.deleted && canArchive(game.record)) saveRecord(game.record);
 }
 
 async function play(choice) {
@@ -682,7 +682,7 @@ function applySettings() {
   }
   Object.assign(game.record, players);
   game.chess.setHeader('TimeControl', players.timeControl);
-  if (game.record.moves.length || game.record.undos) persist();
+  persist();
 
   if (changedLimit || changedPlayer) game.pendingBest = null;
   if (changedLimit && game.review) game.recheck = true;
