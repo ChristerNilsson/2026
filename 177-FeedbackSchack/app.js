@@ -92,7 +92,6 @@ function renderClocks() {
 // Positive values favor White. Undoing a move spends one step in that direction.
 const undoStep = color => color === 'w' ? -1 : 1;
 const hasUndoRight = color => !computer(color) && Math.abs(game.undoBalance + undoStep(color)) <= game.undoLimit;
-const freeUndo = color => game.computers?.length === 1 && !game.freeUndoUsed && hasUndoRight(color);
 
 function renderUndoBalance() {
   const { undoBalance, undoLimit } = game;
@@ -115,8 +114,7 @@ function renderUndoBalance() {
   settings.children[index].classList.add('current');
   const white = hasUndoRight('w') ? index : 0;
   const black = hasUndoRight('b') ? count - 1 - index : 0;
-  const bonus = freeUndo(activePlayer()) ? ' Första ångringen är gratis.' : '';
-  settings.setAttribute('aria-label', `Inställningar. Ångringar kvar. Vit ${white}, svart ${black}.${bonus}`);
+  settings.setAttribute('aria-label', `Inställningar. Ångringar kvar. Vit ${white}, svart ${black}.`);
 }
 
 function renderControls() {
@@ -145,7 +143,7 @@ function renderControls() {
       if (canUndo(color)) {
         const source = el('board-' + color).querySelector('[data-square="' + game.review.from + '"]');
         source.classList.add('undo');
-        source.title = freeUndo(color) ? 'Ångra draget gratis' : 'Ångra draget';
+        source.title = 'Ångra draget';
         source.setAttribute('aria-label', source.title + ' ' + game.review.san);
       }
     }
@@ -481,7 +479,10 @@ function commitMove(move, attempt, assessment) {
   stopClock();
   game.chess.move(move);
   game.record.moves.push(attempt);
-  game.freeUndoUsed = false;
+  if (game.computers.length === 1 && !computer(color)) {
+    const earned = game.undoBalance - undoStep(color);
+    if (Math.abs(earned) <= game.undoLimit) game.undoBalance = earned;
+  }
   persist();
   game.assessments.push(assessment);
   game.lastAssessment[color] = assessment;
@@ -512,8 +513,7 @@ function undoMove(color) {
   game.record.undoHistory.push({ ...game.attempt, ply: game.record.moves.length + 1 });
   game.record.undos++;
   persist();
-  if (freeUndo(color)) game.freeUndoUsed = true;
-  else game.undoBalance += undoStep(color);
+  game.undoBalance += undoStep(color);
   startTurn();
 }
 
@@ -718,6 +718,9 @@ function applySettings() {
     game.clocks[color] += settings.baseTime - game.baseTime + settings.increment - game.increment;
   }
   Object.assign(game, settings);
+  if (game.computers.length === 1) {
+    game.undoBalance = Math.max(-game.undoLimit, Math.min(game.undoLimit, game.undoBalance));
+  }
   Object.assign(game.record, players);
   game.chess.setHeader('TimeControl', players.timeControl);
   if (game.record.moves.length || game.record.undos) persist();
@@ -807,7 +810,6 @@ form.addEventListener('submit', event => {
     chess960,
     startFen: chess.fen(),
     undoBalance: 0,
-    freeUndoUsed: false,
     feedback: {},
     lastAssessment: {},
     assessments: [],

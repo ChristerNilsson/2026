@@ -92,10 +92,10 @@ sidor för att se den spela mot sig själv.
 Stockfish använder sin egen klocka och samma gräns för noder, tid eller
 sökdjup som domaren. Datorns bästa drag godkänns direkt och får dragvärdet 0
 eftersom samma sökning används för bedömningen. Datorn ångrar aldrig.
-Mot datorn är den första ångringen på varje eget drag gratis så länge
-du har ångerrätt. Ringen står då kvar. Ångrar du fler försök på samma
-drag förbrukar du en ångring per gång. När saldot är slut får du
-heller ingen gratis ångring på nästa drag.
+Mot datorn börjar ångersaldot på 0. Varje eget godkänt drag ger dig
+ett steg till godo upp till ångergränsen. Varje ångring kostar ett steg.
+Med gränsen 2 kan ditt saldo gå från −2 till +2. Efter ditt första
+godkända drag står du på +1. Stockfishs drag påverkar inte saldot.
 
 Med ett bräde ser du alltid dina egna pjäser nedtill. Vid dator mot
 dator är vit nedtill. Öppna inställningarna för att pausa spelet.
