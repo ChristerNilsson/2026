@@ -41,29 +41,30 @@ På iPad:
 Ett nytt parti startar automatiskt när du öppnar eller laddar om sidan.
 Standardpartiet startar i klassisk ställning med vit vid draget.
 Första gången spelar två människor på ett bräde med 15+10 och 1M noder.
-Webbläsaren sparar spelartyp, namn och Elo för båda färgerna samt
+Webbläsaren sparar spelartyp och namn för båda färgerna samt
 ångergräns, grundtid, tillägg och sökgränser i localStorage.
 Varje nytt parti börjar med nytt ångersaldo och nya klockor.
 Vid omladdning används alltid klassisk startställning.
 Tryck på mittknappen för att öppna Inställningar och pausa klockan.
-Tryck på **⇅** för att byta plats på vit och svart. Spelartyp, namn och
-Elo följer med. Klockorna och draghistoriken ligger kvar på respektive färg.
-Välj **Parti** för att se draglistan, ladda ned PGN eller analysera på Lichess.
+Tryck på **⇅** för att byta plats på vit och svart. Spelartyp och namn
+följer med. Klockorna och draghistoriken ligger kvar på respektive färg.
+Välj **Parti** för att spela upp det översta partiet i **Partier** direkt.
+Med standardsorteringen är det det senaste sparade partiet.
 Välj **Partier** för att öppna arkivet.
-Namn, Elo, spelartyp, sökgräns, ångergräns och betänketid gäller direkt
+Namn, spelartyp, sökgräns, ångergräns och betänketid gäller direkt
 i pågående parti. Stäng med **×** för att fortsätta. Redan använd tid
 dras av även när du ändrar betänketiden. Om du ändrar sökgränsen
 analyseras ett ännu inte godkänt drag på nytt när du fortsätter.
-En ändrad startställning används när du väljer **Starta nytt parti**.
+En ändrad startställning används när du väljer **Nytt parti**.
 
 ### Öva på dragbedömningar
 
-Välj **FEN** under **Startställning** och tryck på **Starta nytt parti**.
+Välj **FEN** under **Startställning** och tryck på **Nytt parti**.
 Svart är vid draget i den förifyllda övningsställningen `6k1/5ppp/8/R4q2/4Q3/5P2/3r2PP/6K1 b - - 0 1`.
 
 [Öppna dragträdet som PGN](ovning.pgn). Värdena nedan är provspelade
 med Stockfish 17.1 Lite vid **10k noder**. Andra sökgränser kan ge andra
-värden. Välj **Starta nytt parti** för varje ny gren. Q är dam och R är torn.
+värden. Välj **Nytt parti** för varje ny gren. Q är dam och R är torn.
 
 ```text
 1... Qh3
@@ -83,8 +84,8 @@ svart matt i ett. Det kostar vit **19980**. Svarts eget mattdrag får **0**.
 
 Välj **Stockfish** för vit eller svart. Namnet visar version och sökgräns,
 exempelvis **Stockfish 17.1 1k**, **Stockfish 17.1 1s** eller **Stockfish 17.1 20**.
-Elo-fältet är tomt. När du väljer **Människa** igen kommer
-spelarens namn och Elo tillbaka, även efter att sidan laddats om.
+När du väljer **Människa** igen kommer spelarens namn tillbaka,
+även efter att sidan laddats om.
 Du kan också skriva **SF** eller **Stockfish** som namn för vit eller svart.
 Stora och små bokstäver fungerar lika bra. Ange datorn på båda
 sidor för att se den spela mot sig själv.
@@ -143,7 +144,7 @@ Ange ett av följande alternativ
 * Sökdjup (default 20)
 
 ### PGN
-Visar partiets PGN
+Knappen **PGN** i uppspelningen laddar ned partiet som en PGN-fil.
 
 ### Lichess
 Knappen **Lichess** skickar hela partiets PGN med spelarnamn till
@@ -156,7 +157,7 @@ det valda draget. Om länken blir för lång visas hela PGN-texten för kopierin
 
 1. Flytta genom att klicka på startruta och slutruta
 2. Nu analyseras draget
-3. Läs av dragets värde till vänster om inställningsknappen. På raden under visas ditt namn, din klocka och ditt Elo-tal.
+3. Läs av dragets värde till vänster om inställningsknappen. På raden under visas ditt namn och din klocka.
 4. Draget godkänns automatiskt om du saknar ångerrätt eller om draget är perfekt (blå **0**).
 5. Annars trycker du på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 
@@ -204,25 +205,26 @@ ett annat drag visas det i grått inom parentes på samma rad. Ångrade drag spa
 ## Resultat
 
 Vid uppgivning eller överenskommen remi öppnar du **Inställningar** och
-väljer **0-1** (svart vann), **remi** eller **1-0** (vit vann).
-Det tomma valet i rullistan motsvarar `*` för ett pågående eller avbrutet parti.
+väljer **Vit**, **Remi** eller **Svart**. Fältet är tomt för ett pågående
+eller avbrutet parti.
 När du bekräftar avslutas partiet och klockorna stannar. Bara godkända
 drag räknas. Spelet registrerar fortfarande matt, regelremi och tidsförlust
 automatiskt.
 
 Under **Partier** kan du ändra resultatet direkt i tabellen. Om du väljer
 ett slutresultat för det pågående partiet avslutas det även här.
-Att återställa ett avslutat parti till `*` markerar det som avbrutet
-utan att starta om klockorna. I JSON och PGN skrivs remi som `1/2-1/2`.
+I JSON och PGN sparas resultaten som `1-0`, `1/2-1/2` och `0-1`.
 
 ## Sparade partier
 
-Fyll gärna i namn och Elo innan du startar. Vid varje godkännande, ångring
+Fyll gärna i namn innan du startar. Vid varje godkännande, ångring
 och partislut sparas partiet i webbläsarens localStorage. Pågående och
 avbrutna partier har resultatet `*`. Arkivet är till för uppspelning.
 
 Öppna **Inställningar → Partier**. Klicka på en rubrik för att sortera
-eller på en rad för att spela igenom partiet. **←** och **→** går ett
+eller på en rad för att spela igenom partiet. Både **Parti** och **Partier**
+öppnar uppspelningen med det senaste godkända draget markerat.
+**←** och **→** går ett
 halvdrag i taget. **Home** och **End** går till början och slutet.
 **Esc** går tillbaka till listan. **Ta bort** kräver bekräftelse.
 I liggande läge ligger draglistan till höger om brädet. Under brädet
@@ -246,8 +248,6 @@ samma starttid. Det lokala partiet behålls.
 Kör `node serve.mjs` från projektmappen och öppna <http://127.0.0.1:8080>.
 Spelet körs i moderna webbläsare med WebAssembly. Motorn och schackreglerna
 ligger i projektet, så själva partiet kan spelas utan internet.
-
-**Ladda ned PGN** sparar hela partiet, även från en egen FEN.
 
 [Stockfish.js 17.1.0 (källkod, GPLv3)](https://github.com/nmrugg/stockfish.js/tree/v17.1.0)
 och [chess.js 1.4.0 (BSD-2-Clause)](https://github.com/jhlywa/chess.js/tree/v1.4.0)

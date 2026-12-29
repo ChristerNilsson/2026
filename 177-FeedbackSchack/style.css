@@ -3,8 +3,8 @@
 *{box-sizing:border-box;touch-action:manipulation}
 [hidden]{display:none!important}
 body{margin:0}
-#archive,#game-info{max-width:96vw;color:inherit;background:var(--panel);border:1px solid #536255;border-radius:12px}
-#archive::backdrop,#game-info::backdrop{background:#000a}
+#archive{max-width:96vw;color:inherit;background:var(--panel);border:1px solid #536255;border-radius:12px}
+#archive::backdrop{background:#000a}
 #archive table{border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
 #archive td{padding:6px;border-bottom:1px solid #536255}
 #archive th{position:sticky;top:0;background:var(--panel)}
@@ -60,7 +60,7 @@ html.ipad,.ipad body{
 }
 .ipad body{position:fixed;inset:0}
 .ipad #table,.ipad .board{touch-action:none}
-.ipad :is(#settings-panel,dialog,.move-list-scroll,#replay-list,textarea){
+.ipad :is(#settings-panel,dialog,#replay-list,textarea){
   overscroll-behavior:none;
   touch-action:pan-x pan-y;
 }
@@ -69,7 +69,6 @@ html.ipad,.ipad body{
 .ipad textarea{resize:none}
 h2{font-size:1.15rem;margin:0 0 12px}
 .game-panel,.move-list{background:var(--panel);border:1px solid #39453c;border-radius:10px;padding:14px}
-.move-list-scroll{max-height:min(65vh,580px);overflow:auto}
 .move-list table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 .move-list th,.move-list td{text-align:left;padding:6px 8px;border-bottom:1px solid #39453c}
 .move-list thead th{position:sticky;top:0;background:var(--panel);overflow-wrap:anywhere}
@@ -79,13 +78,6 @@ h2{font-size:1.15rem;margin:0 0 12px}
 .move-list td span{margin-left:.3em;font-weight:700}
 .move-list td small{margin-left:.6em;color:#aaa}
 .game-panel{display:grid;gap:8px;margin:4px auto;padding:10px;grid-template-columns:minmax(0,1fr);align-items:start}
-#game-info{width:min(94vw,920px);height:94dvh}
-#game-info[open]{display:flex;flex-direction:column}
-.game-content{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr);flex:1;min-height:0;gap:16px;margin-top:12px}
-.game-content h3{margin:0 0 8px;font-size:1rem}
-#current-moves{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0;border:0}
-#current-moves .move-list-scroll{max-height:none;flex:1}
-#pgn{display:block;margin-bottom:10px;height:20dvh}
 #settings{--caption:8rem;grid-template-columns:minmax(0,1fr);gap:7px}
 #settings :is(fieldset,label,.fields,input,select){min-width:0}
 #settings fieldset{padding:0;border:0}
@@ -93,7 +85,7 @@ h2{font-size:1.15rem;margin:0 0 12px}
 #settings > label{grid-template-columns:var(--caption) minmax(0,1fr);align-items:center;gap:0}
 #settings .fields{gap:6px}
 #settings :is(input,select){height:39px;font-size:1rem}
-#settings .player{grid-template-columns:10rem minmax(0,1fr) 7rem}
+#settings .player{grid-template-columns:10rem minmax(0,1fr)}
 .player-settings{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 #flip-players{position:absolute;left:4rem;top:50%;transform:translateY(-50%);width:46px;height:44px;padding:0;font-size:1.75rem;line-height:1}
 #settings input::placeholder{color:#a8afa9;opacity:1}
@@ -103,9 +95,8 @@ h2{font-size:1.15rem;margin:0 0 12px}
   #settings{--caption:6.5rem;gap:5px}
   #settings fieldset:has(.player){--caption:3rem}
   #flip-players{position:static;transform:none;justify-self:center;width:5rem}
-  #settings .player{grid-template-columns:6.5rem minmax(0,1fr) 4.5rem}
+  #settings .player{grid-template-columns:6.5rem minmax(0,1fr)}
   #settings .player input{padding-inline:4px}
-  #settings .player:has(input[readonly]){grid-template-columns:6.5rem minmax(0,1fr) 2rem}
   #settings .player input[readonly]{padding-inline:2px}
   #settings select{padding-inline:6px 21px;background-position:right 5px center}
 }
@@ -183,7 +174,6 @@ main{width:min(960px,100% - 16px);margin:0 auto}
 .center{grid-area:3/1}
 #opponent-panel{grid-area:1/1;text-align:center}
 #opponent-panel .player-strip{grid-row:1}
-#opponent-elo{grid-area:1/1}
 #opponent-name,#opponent-damage{grid-area:1/3}
 .table.black-turn .center{grid-row:1}
 .table.black-turn #opponent-panel{grid-row:3}

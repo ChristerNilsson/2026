@@ -19,8 +19,15 @@ export function setLichessLink(link, pgnText, chess) {
 }
 
 export const results = new Map([
-  ['1-0', '1-0'], ['1/2-1/2', '½-½'], ['0-1', '0-1'], ['*', '*'],
+  ['1-0', 'Vit'], ['1/2-1/2', 'Remi'], ['0-1', 'Svart'], ['*', '*'],
 ]);
+
+export function fillResults(select, current) {
+  for (const [value, label] of results) {
+    if (value !== '*') select.add(new Option(label, value));
+  }
+  select.value = current;
+}
 const el = id => document.getElementById(id);
 function read() {
   const games = JSON.parse(localStorage.getItem(key) ?? '[]');
@@ -74,7 +81,7 @@ export function validate(g) {
   requireValid(g.version === 1 && new Date(g.id).toISOString() === g.id &&
     typeof g.startFen === 'string' && typeof g.chess960 === 'boolean' &&
     [g.white, g.black].every(s => typeof s === 'string' && !/[\r\n]/.test(s)) &&
-    [g.eloW, g.eloB].every(n => n === null || (Number.isInteger(n) && n >= 0 && n <= 9999)) &&
+    [g.eloW, g.eloB].every(n => n == null || (Number.isInteger(n) && n >= 0 && n <= 9999)) &&
     [g.limitW, g.limitB].every(s => s == null || (typeof s === 'string' && /^(?:Djup )?\d+(?:k|M|ms|s)?$/.test(s))) &&
     typeof g.date === 'string' && /^\d{4}\.\d\d\.\d\d(?: (?:[01]\d|2[0-3]):[0-5]\d)?$/.test(g.date) &&
     (g.startTime == null || (typeof g.startTime === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(g.startTime))) &&
@@ -150,8 +157,8 @@ function archivedAssessment(attempt, color) {
 export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lossColor) {
   const dialog = el('archive');
   const summary = el('summary');
-  const columns = ['Tidpunkt', 'VIT', 'SVART', 'eloW', 'eloB', 'Drag', 'Resultat'];
-  const values = g => [g.id, g.white, g.black, g.eloW ?? '', g.eloB ?? '',
+  const columns = ['Tidpunkt', 'VIT', 'SVART', 'Drag', 'Resultat'];
+  const values = g => [g.id, g.white, g.black,
     Math.ceil(g.moves.length / 2), g.result];
   let column = 0, direction = -1;
   let selected, chess, line;
@@ -182,8 +189,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       for (const value of values(g).slice(1, columns.indexOf('Resultat'))) row.insertCell().textContent = value ?? '–';
       const result = document.createElement('select');
       result.setAttribute('aria-label', 'Resultat för ' + g.white + ' – ' + g.black);
-      for (const [value, label] of results) result.add(new Option(label, value));
-      result.value = g.result;
+      fillResults(result, g.result);
       result.onclick = event => event.stopPropagation();
       result.onchange = () => {
         if (!changeResult(g, result.value)) {
@@ -208,6 +214,7 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
       };
       row.insertCell().append(remove);
     }
+    return games[0];
   }
 
   columns.forEach((name, i) => {
@@ -250,8 +257,8 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
     el('replay').hidden = false;
     el('save-pgn').hidden = false;
     el('players').textContent = g.white + ' – ' + g.black + '   ' + results.get(g.result);
-    seek(0);
-    el('next').focus();
+    seek(moves.length);
+    el(moves.length ? 'previous' : 'back').focus();
   }
 
   function seek(target) {
@@ -278,6 +285,11 @@ export function setupArchive(drawBoard, onDelete, changeResult, fillMoveList, lo
   }
 
   el('games').onclick = () => { list(); dialog.showModal(); };
+  el('current-game').onclick = () => {
+    const first = list();
+    dialog.showModal();
+    if (first) openGame(first);
+  };
   el('dismiss').onclick = () => dialog.close();
   el('back').onclick = () => list();
   el('previous').onclick = () => seek(line.length - 1);

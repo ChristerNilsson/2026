@@ -1,4 +1,4 @@
-import { setupArchive, saveRecord, download, results, setLichessLink } from './archive.js';
+import { setupArchive, saveRecord, results, fillResults } from './archive.js';
 import { Chess, DEFAULT_POSITION } from './vendor/chess.js';
 import { Engine, engineLabel, assessMove, uci } from './engine.js';
 import { startFen960 } from './chess960.js';
@@ -45,7 +45,6 @@ let game = {
   undoLimit: Number(form.elements.undoLimit.value),
   feedback: {},
   lastAssessment: {},
-  assessments: [],
 };
 
 
@@ -124,8 +123,8 @@ function renderControls() {
   const fixed = game.computers?.length > 0;
   const clock = el('clock-' + facing);
   if (clock.parentElement !== el('player-strip')) {
-    el('opponent-elo').before(el('clock-' + other(facing)));
-    el('own-elo').before(clock);
+    el('opponent-name').after(el('clock-' + other(facing)));
+    el('own-name').after(clock);
   }
   el('table').classList.toggle('black-turn', !fixed && facing === 'b');
   el('table').classList.toggle('black-view', fixed && facing === 'b');
@@ -224,37 +223,12 @@ function renderPlayerNames() {
   for (const color of colors) {
     const tag = color === 'w' ? 'White' : 'Black';
     const name = game.record?.[tag.toLowerCase()] ?? playerName(color);
-    el('player-' + color).textContent = name || side(color);
     // chess.js writes header values verbatim.
     if (game.phase !== 'idle') game.chess.setHeader(tag, (name || side(color)).replace(/["\\]/g, '\\$&'));
     const panel = color === viewColor() ? 'own' : 'opponent';
     el(panel + '-name').textContent = name || side(color);
-    const suffix = color.toUpperCase();
-    const elo = game.record?.['elo' + suffix];
-    if (elo) game.chess.setHeader(tag + 'Elo', String(elo));
-    else game.chess.removeHeader(tag + 'Elo');
     el(panel + '-name').classList.toggle('engine-name', !!computer(color));
-    el(panel + '-elo').textContent = elo ?? '';
   }
-}
-
-function renderExport() {
-  renderPlayerNames();
-  const active = game.phase !== 'idle';
-  const pgn = el('pgn');
-  pgn.value = active ? game.chess.pgn({ maxWidth: 78 }) : '';
-  el('download').disabled = !active;
-  const link = el('lichess');
-  link.hidden = !active;
-  if (active) setLichessLink(link, pgn.value, game.chess);
-}
-
-function renderMoveHistory() {
-  const body = el('move-history');
-  const previousCount = body.rows.length;
-  const moves = game.chess.history({ verbose: true });
-  fillMoveList(body, moves, game.assessments);
-  if (body.rows.length > previousCount) body.parentElement.parentElement.scrollTop = body.scrollHeight;
 }
 
 function fillMoveList(body, moves, assessments) {
@@ -310,6 +284,7 @@ function changeResult(record, result) {
   return true;
 }
 
+fillResults(el('results'), '*');
 el('results').addEventListener('change', event => {
   const select = event.target;
   if (!changeResult(game.record, select.value)) select.value = game.record.result;
@@ -356,8 +331,7 @@ function render() {
   renderBoard(viewColor());
   renderClocks();
   renderControls();
-  renderExport();
-  renderMoveHistory();
+  renderPlayerNames();
 }
 
 function startTurn() {
@@ -484,7 +458,6 @@ function commitMove(move, attempt, assessment) {
     if (Math.abs(earned) <= game.undoLimit) game.undoBalance = earned;
   }
   persist();
-  game.assessments.push(assessment);
   game.lastAssessment[color] = assessment;
   delete game.feedback[color];
   game.clocks[color] += game.increment;
@@ -594,7 +567,7 @@ const playerKey = color => color === 'w' ? 'white' : 'black';
 const engineName = name => /^(sf|stockfish)$/i.test(name.trim());
 const settingsKey = 'feedbackschack.settings.v1';
 const savedFields = [
-  'whiteType', 'blackType', 'white', 'black', 'eloW', 'eloB',
+  'whiteType', 'blackType', 'white', 'black',
   'undoLimit', 'minutes', 'seconds', 'limit', 'nodes', 'movetime', 'depth',
 ];
 
@@ -638,30 +611,24 @@ for (const color of colors) {
   const key = playerKey(color);
   const field = form.elements[key];
   const type = form.elements[key + 'Type'];
-  const elo = form.elements['elo' + color.toUpperCase()];
   field.dataset.humanValue = field.value;
   function updatePlayer(rememberHuman = true) {
     const isEngine = type.value === 'computer';
     if (rememberHuman && isEngine && !field.readOnly) {
       if (!engineName(field.value)) field.dataset.humanValue = field.value;
-      elo.dataset.humanValue = elo.value;
     }
-    field.readOnly = elo.readOnly = isEngine;
-    elo.placeholder = isEngine ? '' : 'Elo';
+    field.readOnly = isEngine;
     field.value = isEngine ? stockfishName() : field.dataset.humanValue;
-    elo.value = isEngine ? '' : elo.dataset.humanValue;
   }
   if (type.value === 'computer') updatePlayer();
   playerControls[color] = {
     read: () => ({
       type: type.value,
       name: field.readOnly ? field.dataset.humanValue : field.value,
-      elo: elo.readOnly ? elo.dataset.humanValue : elo.value,
     }),
     write(player) {
       type.value = player.type;
       field.dataset.humanValue = player.name;
-      elo.dataset.humanValue = player.elo;
       updatePlayer(false);
     },
   };
@@ -672,14 +639,11 @@ for (const color of colors) {
     } else field.dataset.humanValue = field.value;
   });
   type.addEventListener('change', () => updatePlayer());
-  for (const input of [field, elo]) {
-    input.addEventListener('input', () => {
-      if (!game.record || game.phase === 'over' || !input.validity.valid) return;
-      game.record[key] = playerName(color);
-      game.record[elo.name] = Number(elo.value) || null;
-      renderExport();
-    });
-  }
+  field.addEventListener('input', () => {
+    if (!game.record || game.phase === 'over' || !field.validity.valid) return;
+    game.record[key] = playerName(color);
+    renderPlayerNames();
+  });
 }
 el('flip-players').addEventListener('click', () => {
   if (!form.reportValidity()) return;
@@ -698,11 +662,6 @@ function readSettings(values) {
   const seconds = Number(values.get('seconds'));
   const computers = colors.filter(color => values.get(playerKey(color) + 'Type') === 'computer');
   const players = { white: playerName('w'), black: playerName('b'), timeControl: base + '+' + seconds };
-  for (const color of colors) {
-    const suffix = color.toUpperCase();
-    const engine = computers.includes(color);
-    players['elo' + suffix] = engine ? null : Number(values.get('elo' + suffix)) || null;
-  }
   return {
     players, computers, baseTime: base * 1000, increment: seconds * 1000,
     undoLimit: Number(values.get('undoLimit')), limit: kind + ' ' + values.get(kind),
@@ -764,13 +723,6 @@ el('toggle-settings').addEventListener('click', () => {
   showSettings(true);
 });
 
-el('current-game').addEventListener('click', () => {
-  el('game-info').showModal();
-  const scroll = el('current-moves').querySelector('.move-list-scroll');
-  scroll.scrollTop = scroll.scrollHeight;
-});
-el('close-game-info').addEventListener('click', () => el('game-info').close());
-
 form.addEventListener('submit', event => {
   event.preventDefault();
   if (form.checkValidity()) saveSettings();
@@ -812,7 +764,6 @@ form.addEventListener('submit', event => {
     undoBalance: 0,
     feedback: {},
     lastAssessment: {},
-    assessments: [],
     clocks: { w: time, b: time },
     phase: 'loading',
   };
@@ -838,7 +789,6 @@ form.addEventListener('submit', event => {
     date: chess.getHeaders().Date, startTime, ...players,
     result: '*', moves: [], undos: 0, undoHistory: [],
   };
-  el('start').textContent = 'Starta nytt parti';
   showSettings(false);
   loadEngine(current);
 });
@@ -866,10 +816,6 @@ async function loadEngine(current) {
 }
 
 
-
-el('download').addEventListener('click', () => {
-  download('parti.pgn', el('pgn').value, 'application/x-chess-pgn');
-});
 
 setupArchive(drawBoard, id => {
   if (game.record?.id === id) game.deleted = true;

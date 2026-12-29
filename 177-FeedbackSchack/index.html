@@ -22,7 +22,6 @@
       <div class="player-strip">
         <span id="opponent-name"></span>
         <output id="clock-b" class="clock" aria-label="Svarts tid">15:10</output>
-        <span id="opponent-elo"></span>
       </div>
     </div>
     <section class="seat seat-black" aria-label="Svarts sida" hidden>
@@ -38,7 +37,6 @@
       <div id="player-strip" class="player-strip">
         <span id="own-name"></span>
         <output id="clock-w" class="clock" aria-label="Vits tid">15:10</output>
-        <span id="own-elo"></span>
       </div>
     </div>
     <section class="seat" aria-label="Vits sida">
@@ -54,18 +52,13 @@
     <div class="settings-actions">
       <a href="readme.pdf" target="_blank" rel="noopener">Hjälp</a>
       <button id="games">Partier</button>
-      <button id="current-game" type="button" aria-controls="game-info" aria-haspopup="dialog">Parti</button>
-      <button id="start" type="submit" form="settings">Starta parti</button>
+      <button id="current-game" type="button" aria-controls="archive" aria-haspopup="dialog">Parti</button>
+      <button id="start" type="submit" form="settings">Nytt parti</button>
     </div>
     <section aria-labelledby="settings-heading">
       <form id="settings">
         <label>Resultat
-          <select id="results" disabled>
-            <option value="0-1">0-1</option>
-            <option value="1/2-1/2">remi</option>
-            <option value="1-0">1-0</option>
-            <option value="*" selected aria-label="Pågående eller avbrutet"></option>
-          </select>
+          <select id="results" disabled></select>
         </label>
         <label class="undo-limit">Ångergräns
           <select name="undoLimit">
@@ -91,7 +84,6 @@
                 <option value="computer">Stockfish</option>
               </select>
               <input name="white" placeholder="Namn" aria-label="Vits namn" autocomplete="off">
-              <input name="eloW" placeholder="Elo" aria-label="Elo vit" type="number" min="0" max="9999">
             </div>
           </fieldset>
           <button type="button" id="flip-players" title="Byt plats på vit och svart" aria-label="Byt plats på vit och svart">⇅</button>
@@ -103,7 +95,6 @@
                 <option value="computer">Stockfish</option>
               </select>
               <input name="black" placeholder="Namn" aria-label="Svarts namn" autocomplete="off">
-              <input name="eloB" placeholder="Elo" aria-label="Elo svart" type="number" min="0" max="9999">
             </div>
           </fieldset>
         </div>
@@ -239,31 +230,6 @@
     </section>
   </div>
 </main>
-<dialog id="game-info" aria-labelledby="game-title">
-  <header class="window-header">
-    <h2 id="game-title">Parti</h2>
-    <button id="close-game-info" aria-label="Stäng parti">×</button>
-  </header>
-  <div class="game-content">
-    <section>
-      <h3>PGN och Lichess</h3>
-      <textarea id="pgn" aria-label="Partiets PGN" readonly rows="5"></textarea>
-      <div class="actions">
-        <button id="download" type="button" disabled>Ladda ned PGN</button>
-        <a id="lichess" target="_blank" rel="noopener noreferrer" href="https://lichess.org/analysis" hidden>Analysera på Lichess</a>
-      </div>
-    </section>
-    <section class="move-list" id="current-moves">
-      <h3>Draglista</h3>
-      <div class="move-list-scroll" tabindex="0">
-        <table aria-label="Draglista">
-          <thead><tr><th scope="col">Nr</th><th id="player-w" scope="col">Vit</th><th id="player-b" scope="col">Svart</th></tr></thead>
-          <tbody id="move-history"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-</dialog>
 <p id="save-error" role="alert" hidden>Kunde inte spara lokalt. Kontrollera webbläsarens lagringsutrymme.</p>
 <dialog id="archive" aria-label="Sparade partier">
   <section id="catalog">
