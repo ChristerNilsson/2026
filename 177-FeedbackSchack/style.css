@@ -85,7 +85,8 @@ h2{font-size:1.15rem;margin:0 0 12px}
 #settings > label{grid-template-columns:var(--caption) minmax(0,1fr);align-items:center;gap:0}
 #settings .fields{gap:6px}
 #settings :is(input,select){height:39px;font-size:1rem}
-#settings .player{grid-template-columns:10rem minmax(0,1fr)}
+#settings .player{grid-template-columns:10rem minmax(0,1fr) 7rem}
+.undo-cp{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .player-settings{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 #flip-players{position:absolute;left:4rem;top:50%;transform:translateY(-50%);width:46px;height:44px;padding:0;font-size:1.75rem;line-height:1}
 #settings input::placeholder{color:#a8afa9;opacity:1}
@@ -95,7 +96,7 @@ h2{font-size:1.15rem;margin:0 0 12px}
   #settings{--caption:6.5rem;gap:5px}
   #settings fieldset:has(.player){--caption:3rem}
   #flip-players{position:static;transform:none;justify-self:center;width:5rem}
-  #settings .player{grid-template-columns:6.5rem minmax(0,1fr)}
+  #settings .player{grid-template-columns:6.5rem minmax(0,1fr) 5.5rem}
   #settings .player input{padding-inline:4px}
   #settings .player input[readonly]{padding-inline:2px}
   #settings select{padding-inline:6px 21px;background-position:right 5px center}
@@ -170,7 +171,6 @@ main{width:min(960px,100% - 16px);margin:0 auto}
   min-width:0;
   align-items:center;
 }
-.table :is(.center,#opponent-panel):has(.clock.active){background:var(--last-move)}
 .center{grid-area:3/1}
 #opponent-panel{grid-area:1/1;text-align:center}
 #opponent-panel .player-strip{grid-row:1}

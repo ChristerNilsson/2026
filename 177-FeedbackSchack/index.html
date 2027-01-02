@@ -84,6 +84,9 @@
                 <option value="computer">Stockfish</option>
               </select>
               <input name="white" placeholder="Namn" aria-label="Vits namn" autocomplete="off">
+              <label class="undo-cp" title="Vits Undo-gräns i centibönder">
+                <input name="whiteUndoThreshold" aria-label="Vits Undo-gräns (cp)" type="number" inputmode="numeric" min="0" max="9999" value="100" required>cp
+              </label>
             </div>
           </fieldset>
           <button type="button" id="flip-players" title="Byt plats på vit och svart" aria-label="Byt plats på vit och svart">⇅</button>
@@ -95,6 +98,9 @@
                 <option value="computer">Stockfish</option>
               </select>
               <input name="black" placeholder="Namn" aria-label="Svarts namn" autocomplete="off">
+              <label class="undo-cp" title="Svarts Undo-gräns i centibönder">
+                <input name="blackUndoThreshold" aria-label="Svarts Undo-gräns (cp)" type="number" inputmode="numeric" min="0" max="9999" value="100" required>cp
+              </label>
             </div>
           </fieldset>
         </div>

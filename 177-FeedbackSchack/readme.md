@@ -26,6 +26,7 @@ På iPad:
 
 * Spelarnas namn
 * Ångergräns
+* Undo-gräns (cp)
 * Startställning
 * Betänketid
 * Domarens sökgräns
@@ -109,6 +110,13 @@ Om du har valt minskad rörelse i systemet visas en ljus ram i stället.
 När två människor spelar visas svarts klocka upptill och vits nedtill.
 Båda klockorna och dragbedömningarna är vända mot den aktiva spelaren.
 
+### Undo-gräns (cp)
+
+Vit och svart har var sin gräns, båda med standardvärdet 100 cp.
+Gränserna sparas i webbläsaren och följer spelarna när de byter färg.
+Om förlusten överstiger din gräns och du har ångerrätt får du välja.
+Även med en hög gräns kan du därför få frågan om ett drag leder till matt.
+
 ### Ångergräns
 
 Ångergränsen anger hur stor skillnaden i antalet ångrade drag får vara.
@@ -158,7 +166,7 @@ det valda draget. Om länken blir för lång visas hela PGN-texten för kopierin
 1. Flytta genom att klicka på startruta och slutruta
 2. Nu analyseras draget
 3. Läs av dragets värde till vänster om inställningsknappen. På raden under visas ditt namn och din klocka.
-4. Draget godkänns automatiskt om du saknar ångerrätt eller om draget är perfekt (blå **0**).
+4. Draget godkänns automatiskt om du saknar ångerrätt eller förlusten är högst din Undo-gräns.
 5. Annars trycker du på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 
 Mittknappen visar ångersaldot med vita cirklar till vänster, en neutral
@@ -177,10 +185,10 @@ Båda klockorna börjar med grundtiden plus det första tidstillägget.
 Vid 15+10 visar de alltså 15:10. När ett drag godkänns får spelaren
 tidstillägget för sitt nästa drag.
 
-När det blir din tur är ditt bedömningsfält tomt tills du gör ett drag.
-Efter analysen visas dragets värde. När du godkänner draget står värdet
-kvar i kursiv stil med samma färg tills det blir din tur igen. Om du ångrar
-draget blir fältet tomt igen.
+Värdet för ditt senaste godkända drag står kvar i kursiv stil med samma
+färg tills ditt nästa drag analyseras. Det gäller även när draget godkänns
+automatiskt och motståndaren svarar direkt. Om du ångrar ett drag visas
+värdet för ditt senaste godkända drag igen.
 
 **Undvik stora tal.** Bästa draget får **0**. Dragvärdet är skillnaden
 mellan bästa och spelat drag ur spelarens perspektiv, som lägst 0.

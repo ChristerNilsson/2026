@@ -130,7 +130,7 @@ function renderControls() {
   el('table').classList.toggle('black-view', fixed && facing === 'b');
   renderUndoBalance();
   const opponent = other(facing);
-  showDamage(el('opponent-damage'), opponent !== activePlayer() && game.lastAssessment[opponent], true);
+  showDamage(el('opponent-damage'), game.lastAssessment[opponent], true);
   for (const color of colors) {
     el('board-' + color).parentElement.hidden = color !== facing;
     const reviewing = game.phase === 'review' && game.review.color === color;
@@ -147,8 +147,8 @@ function renderControls() {
       }
     }
     const visible = color === facing;
-    const passive = color !== activePlayer();
-    const feedback = passive ? game.lastAssessment[color] : game.feedback[color];
+    const passive = !game.feedback[color];
+    const feedback = game.feedback[color] ?? game.lastAssessment[color];
     showDamage(el('evaluation-' + color), visible && feedback, passive);
     el('promotion-' + color).hidden = !(game.phase === 'play' && game.chess.turn() === color && game.promotion);
   }
@@ -436,7 +436,7 @@ async function play(choice) {
     status(error.message);
   }
   current.phase = 'review';
-  if (!hasUndoRight(color) || current.feedback[color].cpl === 0) {
+  if (!canUndo(color)) {
     acceptMove(color);
     return;
   }
@@ -476,7 +476,9 @@ function flashMove() {
 }
 
 function canUndo(color) {
-  return game.phase === 'review' && game.review.color === color && hasUndoRight(color);
+  if (game.phase !== 'review' || game.review.color !== color || !hasUndoRight(color)) return false;
+  const loss = game.feedback[color].cpl;
+  return loss == null || loss > game.undoThreshold[color];
 }
 
 function undoMove(color) {
@@ -568,7 +570,8 @@ const engineName = name => /^(sf|stockfish)$/i.test(name.trim());
 const settingsKey = 'feedbackschack.settings.v1';
 const savedFields = [
   'whiteType', 'blackType', 'white', 'black',
-  'undoLimit', 'minutes', 'seconds', 'limit', 'nodes', 'movetime', 'depth',
+  'undoLimit', 'whiteUndoThreshold', 'blackUndoThreshold',
+  'minutes', 'seconds', 'limit', 'nodes', 'movetime', 'depth',
 ];
 
 function restoreSettings() {
@@ -611,6 +614,7 @@ for (const color of colors) {
   const key = playerKey(color);
   const field = form.elements[key];
   const type = form.elements[key + 'Type'];
+  const threshold = form.elements[key + 'UndoThreshold'];
   field.dataset.humanValue = field.value;
   function updatePlayer(rememberHuman = true) {
     const isEngine = type.value === 'computer';
@@ -624,10 +628,12 @@ for (const color of colors) {
   playerControls[color] = {
     read: () => ({
       type: type.value,
+      undoThreshold: threshold.value,
       name: field.readOnly ? field.dataset.humanValue : field.value,
     }),
     write(player) {
       type.value = player.type;
+      threshold.value = player.undoThreshold;
       field.dataset.humanValue = player.name;
       updatePlayer(false);
     },
@@ -664,7 +670,12 @@ function readSettings(values) {
   const players = { white: playerName('w'), black: playerName('b'), timeControl: base + '+' + seconds };
   return {
     players, computers, baseTime: base * 1000, increment: seconds * 1000,
-    undoLimit: Number(values.get('undoLimit')), limit: kind + ' ' + values.get(kind),
+    undoLimit: Number(values.get('undoLimit')),
+    undoThreshold: {
+      w: Number(values.get('whiteUndoThreshold')),
+      b: Number(values.get('blackUndoThreshold')),
+    },
+    limit: kind + ' ' + values.get(kind),
   };
 }
 
