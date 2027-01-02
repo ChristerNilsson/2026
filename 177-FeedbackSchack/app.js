@@ -27,6 +27,42 @@ if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && na
   }, options);
 }
 const form = el('settings');
+const settingsHelp = el('settings-help');
+const defaultHelp = settingsHelp.textContent;
+const fieldHelp = {
+  results: 'Välj resultat för att avsluta partiet eller ändra slutresultatet. Du får bekräfta valet.',
+  undoLimit: 'Maximal ångerskillnad anger hur många fler drag en spelare får ångra än den andra. Välj 0 för att stänga av ångring.',
+  startType: 'Välj klassiskt schack, en lottad eller numrerad Chess960-ställning eller en egen FEN. Valet gäller nästa nya parti.',
+  minutes: 'Grundtid i minuter för varje spelare. Ändringen gäller direkt och redan använd tid dras av.',
+  seconds: 'Tillägg i sekunder per drag. Varje spelare får tillägget redan inför sitt första drag.',
+  limit: 'Välj hur Stockfish ska begränsa sökningen. Samma gräns gäller för dragbedömning och datorspel.',
+  nodes: 'Välj hur många ställningar Stockfish får undersöka per sökning. 1k betyder tusen och 1M en miljon.',
+  movetime: 'Välj hur länge Stockfish får arbeta per sökning. Längre analystid tar mer av spelarens betänketid.',
+  depth: 'Välj sökdjup i halvdrag. Ett halvdrag är ett drag av vit eller svart. Högre djup kan ta längre tid.',
+};
+
+function showFieldHelp(event) {
+  const field = event.target;
+  if (!field.matches('select, input')) return;
+  const key = field.name || field.id;
+  const sideName = key.startsWith('white') ? 'Vit' : 'Svart';
+  if (key === 'startPosition') {
+    settingsHelp.textContent = form.elements.startType.value === 'number'
+      ? 'Ange ett Chess960-nummer från 0 till 959. Nummer 518 ger den klassiska uppställningen.'
+      : 'Klistra in en FEN-sträng eller behåll övningsställningen. Tryck på Nytt parti för att starta.';
+  } else if (key === 'white' || key === 'black') {
+    settingsHelp.textContent = field.readOnly
+      ? 'Stockfishs namn visar version och sökgräns. Välj Människa för att redigera namnet.'
+      : 'Ange ' + sideName.toLowerCase() + 's namn eller skriv SF för att låta Stockfish spela.';
+  } else if (key.endsWith('UndoThreshold')) {
+    settingsHelp.textContent = sideName + 's frågetröskel i cp. Med 100 cp godkänns drag upp till och med 100 cp automatiskt. Vid större förlust får du frågan om du har ångerrätt.';
+  } else if (key === 'whiteType' || key === 'blackType') {
+    settingsHelp.textContent = 'Välj vem som spelar ' + sideName.toLowerCase() + '. Stockfish spelar automatiskt och ångrar aldrig.';
+  } else {
+    settingsHelp.textContent = fieldHelp[key] ?? defaultHelp;
+  }
+}
+form.addEventListener('focusin', showFieldHelp);
 form.reset();
 const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p: 'bonde' };
 
@@ -716,6 +752,7 @@ form.addEventListener('change', event => {
 });
 
 function showSettings(show) {
+  if (show) settingsHelp.textContent = defaultHelp;
   if (show && !checkTimeout()) stopClock();
   el('table').hidden = show;
   el('settings-panel').hidden = !show;

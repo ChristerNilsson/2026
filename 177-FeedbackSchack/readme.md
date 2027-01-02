@@ -47,6 +47,7 @@ frågetrösklar, maximal ångerskillnad, grundtid, tillägg och sökgränser i l
 Varje nytt parti börjar med nytt ångersaldo och nya klockor.
 Vid omladdning används alltid klassisk startställning.
 Tryck på mittknappen för att öppna Inställningar och pausa klockan.
+Tryck på ett fält eller gå till det med tabbtangenten för att se hjälp längst ner på sidan.
 Tryck på **⇅** för att byta plats på vit och svart. Spelartyp, namn och frågetröskel
 följer med. Klockorna och draghistoriken ligger kvar på respektive färg.
 Välj **Parti** för att spela upp det översta partiet i **Partier** direkt.
