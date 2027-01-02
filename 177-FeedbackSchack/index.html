@@ -60,7 +60,7 @@
         <label>Resultat
           <select id="results" disabled></select>
         </label>
-        <label class="undo-limit">Ångergräns
+        <label class="undo-limit" title="Största tillåtna skillnad i antal ångrade drag mellan spelarna">Maximal ångerskillnad
           <select name="undoLimit">
             <option value="0">0</option>
             <option value="1" selected>1</option>
@@ -84,8 +84,8 @@
                 <option value="computer">Stockfish</option>
               </select>
               <input name="white" placeholder="Namn" aria-label="Vits namn" autocomplete="off">
-              <label class="undo-cp" title="Vits Undo-gräns i centibönder">
-                <input name="whiteUndoThreshold" aria-label="Vits Undo-gräns (cp)" type="number" inputmode="numeric" min="0" max="9999" value="100" required>cp
+              <label class="undo-cp" title="Vits frågetröskel i centibönder">
+                <input name="whiteUndoThreshold" aria-label="Vits frågetröskel (cp)" type="number" inputmode="numeric" min="0" max="9999" value="100" required>cp
               </label>
             </div>
           </fieldset>
@@ -98,12 +98,13 @@
                 <option value="computer">Stockfish</option>
               </select>
               <input name="black" placeholder="Namn" aria-label="Svarts namn" autocomplete="off">
-              <label class="undo-cp" title="Svarts Undo-gräns i centibönder">
-                <input name="blackUndoThreshold" aria-label="Svarts Undo-gräns (cp)" type="number" inputmode="numeric" min="0" max="9999" value="100" required>cp
+              <label class="undo-cp" title="Svarts frågetröskel i centibönder">
+                <input name="blackUndoThreshold" aria-label="Svarts frågetröskel (cp)" type="number" inputmode="numeric" min="0" max="9999" value="100" required>cp
               </label>
             </div>
           </fieldset>
         </div>
+        <small>Frågetröskel (cp) anges efter namnet. Du får frågan om du kan ångra och förlusten överstiger din tröskel.</small>
         <fieldset>
           <legend>Startställning</legend>
           <div class="fields">

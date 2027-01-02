@@ -25,8 +25,8 @@ På iPad:
 ## Indata
 
 * Spelarnas namn
-* Ångergräns
-* Undo-gräns (cp)
+* Maximal ångerskillnad
+* Frågetröskel (cp) för varje spelare
 * Startställning
 * Betänketid
 * Domarens sökgräns
@@ -43,16 +43,16 @@ Ett nytt parti startar automatiskt när du öppnar eller laddar om sidan.
 Standardpartiet startar i klassisk ställning med vit vid draget.
 Första gången spelar två människor på ett bräde med 15+10 och 1M noder.
 Webbläsaren sparar spelartyp och namn för båda färgerna samt
-ångergräns, grundtid, tillägg och sökgränser i localStorage.
+frågetrösklar, maximal ångerskillnad, grundtid, tillägg och sökgränser i localStorage.
 Varje nytt parti börjar med nytt ångersaldo och nya klockor.
 Vid omladdning används alltid klassisk startställning.
 Tryck på mittknappen för att öppna Inställningar och pausa klockan.
-Tryck på **⇅** för att byta plats på vit och svart. Spelartyp och namn
+Tryck på **⇅** för att byta plats på vit och svart. Spelartyp, namn och frågetröskel
 följer med. Klockorna och draghistoriken ligger kvar på respektive färg.
 Välj **Parti** för att spela upp det översta partiet i **Partier** direkt.
 Med standardsorteringen är det det senaste sparade partiet.
 Välj **Partier** för att öppna arkivet.
-Namn, spelartyp, sökgräns, ångergräns och betänketid gäller direkt
+Namn, spelartyp, sökgräns, frågetrösklar, maximal ångerskillnad och betänketid gäller direkt
 i pågående parti. Stäng med **×** för att fortsätta. Redan använd tid
 dras av även när du ändrar betänketiden. Om du ändrar sökgränsen
 analyseras ett ännu inte godkänt drag på nytt när du fortsätter.
@@ -95,7 +95,7 @@ Stockfish använder sin egen klocka och samma gräns för noder, tid eller
 sökdjup som domaren. Datorns bästa drag godkänns direkt och får dragvärdet 0
 eftersom samma sökning används för bedömningen. Datorn ångrar aldrig.
 Mot datorn börjar ångersaldot på 0. Varje eget godkänt drag ger dig
-ett steg till godo upp till ångergränsen. Varje ångring kostar ett steg.
+ett steg till godo upp till den maximala ångerskillnaden. Varje ångring kostar ett steg.
 Med gränsen 2 kan ditt saldo gå från −2 till +2. Efter ditt första
 godkända drag står du på +1. Stockfishs drag påverkar inte saldot.
 
@@ -110,16 +110,15 @@ Om du har valt minskad rörelse i systemet visas en ljus ram i stället.
 När två människor spelar visas svarts klocka upptill och vits nedtill.
 Båda klockorna och dragbedömningarna är vända mot den aktiva spelaren.
 
-### Undo-gräns (cp)
+### Frågetröskel (cp)
 
-Vit och svart har var sin gräns, båda med standardvärdet 100 cp.
-Gränserna sparas i webbläsaren och följer spelarna när de byter färg.
-Om förlusten överstiger din gräns och du har ångerrätt får du välja.
-Även med en hög gräns kan du därför få frågan om ett drag leder till matt.
+Ange din frågetröskel till höger om ditt namn. Med standardvärdet 100 cp
+godkänns en förlust på 100 cp automatiskt. Vid 101 cp får du frågan om
+du har ångerrätt. Även med en hög tröskel kan du få frågan om ett drag leder till matt.
 
-### Ångergräns
+### Maximal ångerskillnad
 
-Ångergränsen anger hur stor skillnaden i antalet ångrade drag får vara.
+Det här är den största tillåtna skillnaden mellan antalet drag som vit och svart har ångrat.
 Mittknappen visar det aktuella ångersaldot.
 
 * **0** stänger av ångermöjlighet. Dragbedömningen visas fortfarande.
@@ -166,7 +165,7 @@ det valda draget. Om länken blir för lång visas hela PGN-texten för kopierin
 1. Flytta genom att klicka på startruta och slutruta
 2. Nu analyseras draget
 3. Läs av dragets värde till vänster om inställningsknappen. På raden under visas ditt namn och din klocka.
-4. Draget godkänns automatiskt om du saknar ångerrätt eller förlusten är högst din Undo-gräns.
+4. Draget godkänns automatiskt om du saknar ångerrätt eller om förlusten är högst lika stor som din frågetröskel.
 5. Annars trycker du på den gröna till-rutan för att godkänna eller på den röda från-rutan för att ångra.
 
 Mittknappen visar ångersaldot med vita cirklar till vänster, en neutral
