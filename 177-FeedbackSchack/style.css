@@ -108,7 +108,7 @@ h2{font-size:1.15rem;margin:0 0 12px}
   #settings select{padding-inline:6px 21px;background-position:right 5px center}
 }
 @media(min-width:720px){
-  .ipad #settings .player{grid-template-columns:10rem minmax(0,16rem) 7rem}
+  .ipad #settings .player{grid-template-columns:26% 54% 18%;column-gap:1%}
   .game-panel{max-width:920px;padding:12px;gap:12px}
   .game-panel .window-header{grid-area:1/1/2/-1}
   .game-panel .settings-actions{grid-area:1/1/2/-1;margin:0 56px 0 165px;align-self:center}

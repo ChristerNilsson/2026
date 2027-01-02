@@ -42,8 +42,8 @@ const fieldHelp = {
 };
 
 function showFieldHelp(event) {
-  const field = event.target;
-  if (!field.matches('select, input')) return;
+  const field = event.target.closest('select, input') ?? event.target.closest('label')?.control;
+  if (!field || field.disabled) return;
   const key = field.name || field.id;
   const sideName = key.startsWith('white') ? 'Vit' : 'Svart';
   if (key === 'startPosition') {
@@ -62,7 +62,22 @@ function showFieldHelp(event) {
     settingsHelp.textContent = fieldHelp[key] ?? defaultHelp;
   }
 }
-form.addEventListener('focusin', showFieldHelp);
+// A tap can open the native picker before the select receives focus.
+for (const type of ['pointerdown', 'focus', 'change']) {
+  form.addEventListener(type, showFieldHelp, { capture: true, passive: true });
+}
+
+// Keep the sticky help inside the visible area above the iPad keyboard.
+if (document.documentElement.classList.contains('ipad') && window.visualViewport) {
+  const viewport = window.visualViewport;
+  const panel = el('settings-panel');
+  const fitSettings = () => {
+    panel.style.maxHeight = Math.max(0, viewport.height + viewport.offsetTop - 8) + 'px';
+  };
+  viewport.addEventListener('resize', fitSettings);
+  viewport.addEventListener('scroll', fitSettings);
+  fitSettings();
+}
 form.reset();
 const names = { k: 'kung', q: 'dam', r: 'torn', b: 'löpare', n: 'springare', p: 'bonde' };
 
